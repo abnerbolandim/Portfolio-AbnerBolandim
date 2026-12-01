@@ -7,7 +7,7 @@ const year = new Date().getFullYear()
 <template>
   <footer class="footer">
     <div class="container footer__inner">
-      <span>© {{ year }} {{ profile.name }}</span>
+      <span>{{ profile.location }} · Brasil</span>
       <nav class="footer__links" aria-label="Contato">
         <a
           v-for="contact in profile.contacts"
@@ -18,27 +18,41 @@ const year = new Date().getFullYear()
           >{{ contact.label }}</a
         >
       </nav>
+      <span class="footer__years">2020 — {{ year }}</span>
     </div>
   </footer>
 </template>
 
 <style scoped>
 .footer {
-  border-top: 1px solid var(--color-border);
-  color: var(--color-muted);
-  font-size: 0.875rem;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--bone-muted);
 }
 
 .footer__inner {
   display: flex;
-  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px;
-  padding-block: 24px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  padding-block: var(--space-6);
 }
 
 .footer__links {
   display: flex;
-  gap: 20px;
+  gap: var(--space-5);
+}
+
+.footer__links a {
+  padding-block: var(--space-2);
+  color: var(--bone);
+}
+
+.footer__years {
+  font-variant-numeric: tabular-nums;
 }
 </style>
