@@ -8,6 +8,8 @@ export interface Stage {
   to: string
   /** work outside of tech */
   offTech?: boolean
+  /** school, not a job */
+  school?: boolean
   note?: string
   current?: boolean
 }
@@ -20,6 +22,7 @@ export const career: Stage[] = [
     place: 'ETEC Polivalente de Americana',
     from: '2020-01',
     to: '2022-12',
+    school: true,
     note: 'Onde comecei, com React, JavaScript e Python.',
   },
   {
@@ -60,10 +63,46 @@ export const career: Stage[] = [
   {
     label: 'Full Stack',
     title: 'Desenvolvedor Full Stack Júnior',
-    place: 'AlfaTrailer, Portugal',
+    place: 'AlfaTrailer, Albergaria-a-Velha, Portugal',
     from: '2025-10',
     to: '2026-11',
     note: 'Aplicação interna em C# e React para estoque, ponto e chamados.',
     current: true,
+  },
+]
+
+export interface Course {
+  title: string
+  school: string
+  /** years, as on the CV */
+  period: string
+  status: 'concluido' | 'parcial' | 'cursando'
+}
+
+export const COURSE_STATUS: Record<Course['status'], string> = {
+  concluido: 'Concluído',
+  parcial: 'Não concluído',
+  cursando: 'Cursando',
+}
+
+// newest first
+export const education: Course[] = [
+  {
+    title: 'Análise e Desenvolvimento de Sistemas',
+    school: 'UNINTER',
+    period: 'nov 2026 — mai 2029',
+    status: 'cursando',
+  },
+  {
+    title: 'Ciência da Computação',
+    school: 'Anhanguera',
+    period: '2023 — 2024',
+    status: 'parcial',
+  },
+  {
+    title: 'Técnico em Desenvolvimento de Sistemas',
+    school: 'ETEC Polivalente de Americana',
+    period: '2020 — 2022',
+    status: 'concluido',
   },
 ]

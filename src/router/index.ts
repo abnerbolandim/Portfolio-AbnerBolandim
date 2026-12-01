@@ -23,7 +23,7 @@ const router = createRouter({
       path: '/sobre',
       name: 'about',
       component: () => import('@/views/AboutView.vue'),
-      meta: { title: 'Sobre' },
+      meta: { title: 'Trajetória' },
     },
     {
       path: '/:pathMatch(.*)*',
