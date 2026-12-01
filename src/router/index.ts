@@ -1,5 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '@/views/HomeView.vue'
+import ProjectsView from '@/views/ProjectsView.vue'
+import ProjectDetailView from '@/views/ProjectDetailView.vue'
+import AboutView from '@/views/AboutView.vue'
+import NotFoundView from '@/views/NotFoundView.vue'
 import { projects } from '@/data/projects'
 
 const router = createRouter({
@@ -9,26 +13,26 @@ const router = createRouter({
     {
       path: '/projetos',
       name: 'projects',
-      component: () => import('@/views/ProjectsView.vue'),
+      component: ProjectsView,
       meta: { title: 'Projetos' },
     },
     {
       path: '/projetos/:slug',
       name: 'project-detail',
-      component: () => import('@/views/ProjectDetailView.vue'),
+      component: ProjectDetailView,
       props: true,
       meta: { title: 'Projeto' },
     },
     {
       path: '/sobre',
       name: 'about',
-      component: () => import('@/views/AboutView.vue'),
+      component: AboutView,
       meta: { title: 'Trajetória' },
     },
     {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
-      component: () => import('@/views/NotFoundView.vue'),
+      component: NotFoundView,
       meta: { title: 'Página não encontrada' },
     },
   ],
