@@ -4,8 +4,7 @@ import { defineConfig, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import { projects } from './src/data/projects'
-
-const SITE = 'https://abnerbolandim.vercel.app'
+import { SITE } from './src/utils/head'
 
 // sitemap.xml for search engines, built from the same project list as the site
 function sitemap(): Plugin {

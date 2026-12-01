@@ -5,6 +5,7 @@ import ProjectDetailView from '@/views/ProjectDetailView.vue'
 import AboutView from '@/views/AboutView.vue'
 import NotFoundView from '@/views/NotFoundView.vue'
 import { projects } from '@/data/projects'
+import { setHead } from '@/utils/head'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -14,7 +15,11 @@ const router = createRouter({
       path: '/projetos',
       name: 'projects',
       component: ProjectsView,
-      meta: { title: 'Projetos' },
+      meta: {
+        title: 'Projetos',
+        description:
+          'Projetos de Abner Bolandim por ano: produtos, sites sob medida e estudos em C#, React, Vue, mobile e Python.',
+      },
     },
     {
       path: '/projetos/:slug',
@@ -27,7 +32,11 @@ const router = createRouter({
       path: '/sobre',
       name: 'about',
       component: AboutView,
-      meta: { title: 'Trajetória' },
+      meta: {
+        title: 'Trajetória',
+        description:
+          'Trajetória de Abner Bolandim: experiência, formação, competências, certificados, currículo e contato.',
+      },
     },
     {
       path: '/:pathMatch(.*)*',
@@ -54,8 +63,11 @@ function waitFor(selector: string, timeout = 1000) {
 
 router.afterEach((to) => {
   const project = projects.find((p) => p.slug === to.params.slug)
-  const title = project?.title ?? (to.meta.title as string | undefined)
-  document.title = title ? `${title} | Abner Bolandim` : 'Abner Bolandim'
+  setHead({
+    title: project?.title ?? (to.meta.title as string | undefined),
+    description: project?.summary ?? (to.meta.description as string | undefined),
+    path: to.path,
+  })
 })
 
 export default router
