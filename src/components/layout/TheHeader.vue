@@ -11,7 +11,7 @@ const links = [
 <template>
   <header class="header">
     <div class="container header__inner">
-      <RouterLink to="/" class="header__logo">&lt;Portfólio /&gt;</RouterLink>
+      <RouterLink to="/" class="header__logo">Abner Bolandim</RouterLink>
       <nav class="header__nav" aria-label="Navegação principal">
         <RouterLink v-for="link in links" :key="link.to" :to="link.to">
           {{ link.label }}

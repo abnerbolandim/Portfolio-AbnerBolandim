@@ -31,7 +31,7 @@ const router = createRouter({
       meta: { title: 'Página não encontrada' },
     },
   ],
-  scrollBehavior: () => ({ top: 0 }),
+  scrollBehavior: (to) => (to.hash ? { el: to.hash } : { top: 0 }),
 })
 
 router.afterEach((to) => {

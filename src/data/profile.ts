@@ -1,0 +1,46 @@
+export interface ContactLink {
+  label: string
+  text: string
+  href: string
+}
+
+export const profile = {
+  name: 'Abner Bolandim',
+  role: 'Desenvolvedor Full Stack Júnior',
+  intro:
+    'Faço aplicações web e mobile com C#, React e TypeScript. Comecei com React, JavaScript e Python, passei por PHP e Laravel e cheguei ao full stack.',
+  location: "Santa Bárbara d'Oeste, SP",
+  about: [
+    'Comecei a programar em 2020, no técnico da ETEC, com React, JavaScript e Python. No estágio na Varixx trabalhei com PHP e Laravel e com aplicações internas em C#.',
+    'Em 2024 fui para Portugal e trabalhei fora da área: controle de qualidade e empilhadeira na Grestel, depois soldador na AlfaTrailer. Lá mesmo voltei a programar, como desenvolvedor full stack júnior, numa aplicação interna em C# e React para estoque, ponto e chamados.',
+    'Hoje curso Análise e Desenvolvimento de Sistemas na UNINTER e sigo com projetos próprios, como o KodaPet, que fiz junto com o EduCsg.',
+  ],
+  skills: [
+    { area: 'Back-end', items: ['C#', '.NET', 'PHP', 'Laravel', 'Python'] },
+    { area: 'Front-end', items: ['React', 'Vue', 'TypeScript'] },
+    { area: 'Infra', items: ['Redes', 'Cisco Packet Tracer', 'Hardware'] },
+    { area: 'Ferramentas', items: ['Git e GitHub', 'Jira', 'Confluence', 'Testes'] },
+  ],
+  languages: [
+    { name: 'Português', level: 'nativo' },
+    { name: 'Inglês', level: 'intermediário' },
+    { name: 'Espanhol', level: 'intermediário' },
+  ],
+  contacts: [
+    {
+      label: 'E-mail',
+      text: 'contato.abnerbolandim@gmail.com',
+      href: 'mailto:contato.abnerbolandim@gmail.com',
+    },
+    {
+      label: 'LinkedIn',
+      text: 'in/abnerbolandim',
+      href: 'https://www.linkedin.com/in/abnerbolandim',
+    },
+    {
+      label: 'GitHub',
+      text: 'abnerbolandim',
+      href: 'https://github.com/abnerbolandim',
+    },
+  ] satisfies ContactLink[],
+}

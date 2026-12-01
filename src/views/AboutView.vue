@@ -1,25 +1,40 @@
 <script setup lang="ts">
-const skills = ['Vue 3', 'TypeScript', 'React', 'JavaScript', 'Python', 'Git']
+import { profile } from '@/data/profile'
 </script>
 
 <template>
   <section class="about">
     <h1 class="section-title">Sobre mim</h1>
-    <p>
-      Escreva aqui uma breve apresentação: quem você é, o que te motiva a programar e o que está
-      estudando agora.
-    </p>
+    <p v-for="(paragraph, i) in profile.about" :key="i">{{ paragraph }}</p>
 
     <h2>Tecnologias</h2>
-    <ul class="about__skills">
-      <li v-for="skill in skills" :key="skill">{{ skill }}</li>
+    <dl class="about__skills">
+      <div v-for="group in profile.skills" :key="group.area">
+        <dt>{{ group.area }}</dt>
+        <dd>{{ group.items.join(', ') }}</dd>
+      </div>
+    </dl>
+
+    <h2>Idiomas</h2>
+    <ul class="about__list">
+      <li v-for="lang in profile.languages" :key="lang.name">
+        {{ lang.name }} <span>{{ lang.level }}</span>
+      </li>
     </ul>
 
-    <h2>Contato</h2>
-    <p>
-      <a href="https://github.com/seu-usuario" target="_blank" rel="noopener">GitHub</a> ·
-      <a href="https://www.linkedin.com/in/seu-usuario" target="_blank" rel="noopener">LinkedIn</a>
-    </p>
+    <h2 id="contato">Contato</h2>
+    <ul class="about__list">
+      <li v-for="contact in profile.contacts" :key="contact.label">
+        {{ contact.label }}
+        <a
+          :href="contact.href"
+          :target="contact.href.startsWith('http') ? '_blank' : undefined"
+          rel="noopener"
+          >{{ contact.text }}</a
+        >
+      </li>
+    </ul>
+    <p class="about__location">{{ profile.location }}</p>
   </section>
 </template>
 
@@ -37,17 +52,39 @@ const skills = ['Vue 3', 'TypeScript', 'React', 'JavaScript', 'Python', 'Git']
 }
 
 .about__skills {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+
+.about__skills div {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  gap: 12px;
+}
+
+.about__skills dt {
+  color: var(--color-muted);
+}
+
+.about__skills dd {
+  margin: 0;
+}
+
+.about__list {
+  display: grid;
   gap: 8px;
   padding: 0;
   list-style: none;
 }
 
-.about__skills li {
-  padding: 4px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
+.about__list span,
+.about__location {
   color: var(--color-muted);
+}
+
+.about__list a {
+  margin-left: 8px;
+  overflow-wrap: anywhere;
 }
 </style>
