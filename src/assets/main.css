@@ -54,16 +54,6 @@
 
   --max-width: 1200px;
   --gutter: clamp(20px, 5vw, 96px);
-
-  /* old names, kept until every view is rebuilt */
-  --color-bg: var(--char);
-  --color-surface: var(--ash);
-  --color-border: var(--rule);
-  --color-text: var(--bone);
-  --color-muted: var(--bone-muted);
-  --color-accent: var(--em-sodium);
-  --radius: 0;
-  --font-sans: var(--font-body);
 }
 
 *,
@@ -218,12 +208,6 @@ main.container {
 .section-title {
   font-size: var(--text-2xl);
   margin-bottom: var(--space-5);
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: var(--space-5);
 }
 
 @media (prefers-reduced-motion: reduce) {
