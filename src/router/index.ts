@@ -32,8 +32,21 @@ const router = createRouter({
       meta: { title: 'Página não encontrada' },
     },
   ],
-  scrollBehavior: (to) => (to.hash ? { el: to.hash } : { top: 0 }),
+  scrollBehavior: (to) => (to.hash ? waitFor(to.hash).then((el) => ({ el })) : { top: 0 }),
 })
+
+// the page fades in after the route changes, so the anchor may not exist yet
+function waitFor(selector: string, timeout = 1000) {
+  return new Promise<string>((resolve) => {
+    const start = performance.now()
+    const check = () => {
+      if (document.querySelector(selector) || performance.now() - start > timeout) {
+        resolve(selector)
+      } else requestAnimationFrame(check)
+    }
+    check()
+  })
+}
 
 router.afterEach((to) => {
   const project = projects.find((p) => p.slug === to.params.slug)
