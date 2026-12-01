@@ -320,7 +320,7 @@ const lines = computed(() => placeProjects(store.projects))
 }
 
 .detail__private {
-  color: var(--bone-faint);
+  color: var(--bone-muted);
   font-size: var(--text-sm);
 }
 

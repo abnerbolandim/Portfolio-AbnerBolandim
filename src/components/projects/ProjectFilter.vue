@@ -73,7 +73,7 @@ button[aria-pressed='true'] {
 
 .filter__count {
   font-weight: 500;
-  color: var(--bone-faint);
+  color: var(--bone-muted);
   font-variant-numeric: tabular-nums;
 }
 </style>

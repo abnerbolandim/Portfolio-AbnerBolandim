@@ -141,8 +141,17 @@ const jobs = career.filter((s) => !s.school).reverse()
 }
 
 .entry.is-off {
-  border-left-color: var(--bone-faint);
-  border-left-style: dashed;
+  border-left-color: transparent;
+}
+
+/* same hatch as the off-tech band on the home rail */
+.entry.is-off::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 -2px;
+  width: 5px;
+  border-left: 1px solid var(--bone-faint);
+  background: repeating-linear-gradient(135deg, rgb(133 129 122 / 0.6) 0 1px, transparent 1px 4px);
 }
 
 /* the current stage keeps the doubled sodium line */

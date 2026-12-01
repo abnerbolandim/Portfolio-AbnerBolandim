@@ -167,7 +167,7 @@ const years = computed(() => {
 }
 
 .card__private {
-  color: var(--bone-faint);
+  color: var(--bone-muted);
 }
 
 @media (max-width: 720px) {

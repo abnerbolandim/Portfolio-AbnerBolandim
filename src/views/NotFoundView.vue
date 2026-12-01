@@ -20,7 +20,7 @@ import { RouterLink } from 'vue-router'
   position: relative;
   max-width: 44rem;
   padding: var(--space-7) 0 var(--space-7) var(--space-6);
-  border-left: 1px dashed var(--bone-faint);
+  border-left: 1px solid var(--bone-faint);
 }
 
 .missing__title {
