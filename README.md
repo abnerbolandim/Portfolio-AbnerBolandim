@@ -1,81 +1,81 @@
 # Portfolio-AbnerBolandim
 
-Portfólio pessoal desenvolvido com **Vue 3 + TypeScript**, apresentando projetos em diferentes tecnologias: **React**, **JavaScript**, **Python** e, futuramente, **Backend**.
+Meu portfólio pessoal: projetos, trajetória e contato.
+
+**No ar:** https://abnerbolandim.vercel.app
+
+A página inicial mostra a carreira como uma linha do tempo de 2020 até hoje, com cada projeto marcado na data em que começou, os empregos, os cursos e os certificados.
 
 ## Tecnologias
 
-- [Vue 3](https://vuejs.org/) (Composition API + `<script setup>`)
-- [TypeScript](https://www.typescriptlang.org/)
-- [Vite](https://vite.dev/) — build e servidor de desenvolvimento
-- [Vue Router](https://router.vuejs.org/) — rotas
-- [Pinia](https://pinia.vuejs.org/) — gerenciamento de estado
-- [Vitest](https://vitest.dev/) + Vue Test Utils — testes unitários
-- ESLint + Oxlint + Prettier — qualidade e formatação de código
-- GitHub Actions — CI (lint, testes e build a cada push/PR)
+- [Vue 3](https://vuejs.org/) com `<script setup>` e [TypeScript](https://www.typescriptlang.org/)
+- [Vite](https://vite.dev/), [Vue Router](https://router.vuejs.org/) e [Pinia](https://pinia.vuejs.org/)
+- [Vitest](https://vitest.dev/) + Vue Test Utils
+- ESLint + Oxlint + Prettier
+- GitHub Actions (lint, testes e build a cada push) e deploy automático na Vercel
 
 ## Como rodar
 
 Pré-requisito: Node.js `^22.18.0` ou `>=24.12.0`.
 
 ```sh
-npm install        # instala as dependências
-npm run dev        # servidor de desenvolvimento (http://localhost:5173)
-npm run build      # type-check + build de produção em /dist
-npm run preview    # pré-visualiza o build
-npm run test:unit  # testes unitários
-npm run lint       # lint com correção automática
-npm run format     # formata o código com Prettier
+npm install
+npm run dev        # http://localhost:5173
+npm run test:unit  # testes
+npm run lint
+npm run build      # type-check + build em /dist
+npm run preview    # serve o build
 ```
 
 ## Estrutura
 
 ```
 src/
-├── assets/            # CSS global e variáveis de tema
+├── assets/          # CSS global e tokens (cores, fontes, espaços)
 ├── components/
-│   ├── layout/        # TheHeader, TheFooter
-│   ├── projects/      # ProjectCard, ProjectFilter, TechBadge
-│   └── __tests__/     # testes de componentes
-├── data/
-│   └── projects.ts    # ← lista de projetos exibidos
-├── router/            # rotas da aplicação
-├── stores/            # stores Pinia (filtro e busca de projetos)
-├── types/
-│   └── project.ts     # tipos e rótulos de categoria/status
-└── views/             # páginas: Início, Projetos, Detalhe, Sobre, 404
+│   ├── home/        # TimelineRail, a linha do tempo
+│   ├── projects/    # ProjectCard, ProjectFilter, TechBadge
+│   ├── about/       # CertificateList, ContactLinks
+│   └── layout/      # TheHeader, TheFooter
+├── data/            # todo o conteúdo do site
+│   ├── profile.ts       # nome, cargo, textos, competências, contatos
+│   ├── projects.ts      # projetos
+│   ├── career.ts        # empregos e formação
+│   └── certificates.ts  # certificados
+├── router/
+├── stores/          # filtro de projetos
+├── types/project.ts # tipos e rótulos de categoria, status e contexto
+├── utils/           # datas e escala da linha do tempo
+└── views/           # Início, Projetos, Detalhe, Trajetória, 404
 ```
 
-### Rotas
-
-| Rota               | Página                         |
-| ------------------ | ------------------------------ |
-| `/`                | Início + projetos em destaque  |
-| `/projetos`        | Todos os projetos, com filtro  |
-| `/projetos/:slug`  | Detalhes de um projeto         |
-| `/sobre`           | Sobre mim e contato            |
+| Rota              | Página                                |
+| ----------------- | ------------------------------------- |
+| `/`               | Início, linha do tempo e destaques    |
+| `/projetos`       | Todos os projetos por ano, com filtro |
+| `/projetos/:slug` | Detalhe de um projeto                 |
+| `/sobre`          | Trajetória, certificados e contato    |
 
 ## Adicionando um projeto
 
-Edite [`src/data/projects.ts`](src/data/projects.ts) e adicione um objeto:
+Inclua um objeto em [`src/data/projects.ts`](src/data/projects.ts), mantendo a lista do mais novo para o mais antigo. Ele aparece na lista, no filtro e na linha do tempo:
 
 ```ts
 {
-  slug: 'meu-projeto',              // usado na URL
+  slug: 'meu-projeto',          // vira /projetos/meu-projeto
   title: 'Meu Projeto',
-  summary: 'Resumo curto para o card.',
-  description: 'Descrição completa para a página de detalhes.',
-  category: 'react',                // 'react' | 'javascript' | 'python' | 'backend'
-  technologies: ['React', 'Vite'],
-  status: 'concluido',              // 'concluido' | 'em-andamento' | 'planejado'
-  repositoryUrl: 'https://github.com/usuario/meu-projeto',
-  demoUrl: 'https://meu-projeto.vercel.app', // opcional
-  image: '/images/projetos/meu-projeto.png', // opcional (arquivo em /public)
-  featured: true,                   // opcional: aparece na página inicial
+  summary: 'Uma frase para o card.',
+  description: 'Texto da página de detalhe. Parágrafos separados por \n\n.',
+  category: 'web',              // web | vue | mobile | backend | csharp | python
+  context: 'estudo',            // produto | sob-medida | estudo
+  technologies: ['Vue', 'TypeScript'],
+  status: 'concluido',          // concluido | em-andamento | planejado
+  startedAt: '2026-01',
+  endedAt: '2026-03',           // opcional
+  repositoryUrl: 'https://github.com/abnerbolandim/meu-projeto', // ou privateRepo: true
+  demoUrl: 'https://...',       // opcional
+  featured: true,               // opcional: aparece na página inicial
 }
 ```
 
-Para criar uma nova categoria, adicione-a ao tipo `ProjectCategory` e ao objeto `CATEGORY_LABELS` em [`src/types/project.ts`](src/types/project.ts). O TypeScript vai acusar qualquer lugar que precise ser atualizado.
-
-## Licença
-
-MIT
+Os testes conferem slugs repetidos, formato e ordem das datas e a participação em projetos em dupla. Se algo ficar errado, `npm run test:unit` avisa.
