@@ -1,0 +1,366 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
+import { RouterLink } from 'vue-router'
+import { career, type Stage } from '@/data/career'
+import {
+  CATEGORY_LABELS,
+  CATEGORY_LINES,
+  CONTEXT_LABELS,
+  STATUS_LABELS,
+  type Project,
+} from '@/types/project'
+import { currentMonth, formatRange, toMonthIndex } from '@/utils/date'
+
+const props = defineProps<{ projects: Project[] }>()
+
+const FIRST_YEAR = 2020
+const start = FIRST_YEAR * 12
+const end = toMonthIndex(currentMonth()) + 1
+const pct = (month: number) => ((month - start) / (end - start)) * 100
+
+// bigger work stands taller
+const HEIGHT = { produto: 100, 'sob-medida': 72, estudo: 46 }
+// projects from the same month get pushed apart a little
+const MIN_GAP = 0.6
+
+const lines = computed(() => {
+  let last = -Infinity
+  return [...props.projects]
+    .sort((a, b) => a.startedAt.localeCompare(b.startedAt))
+    .map((project) => {
+      const at = Math.max(toMonthIndex(project.startedAt) + 0.5, last + MIN_GAP)
+      last = at
+      const height = HEIGHT[project.context] / (project.status === 'planejado' ? 2 : 1)
+      return {
+        project,
+        style: {
+          left: `${pct(at)}%`,
+          '--h': `${height}%`,
+          '--c': CATEGORY_LINES[project.category],
+        },
+      }
+    })
+})
+
+const stages = career.map((stage) => ({
+  stage,
+  style: {
+    left: `${pct(toMonthIndex(stage.from))}%`,
+    width: `${pct(toMonthIndex(stage.to) + 1) - pct(toMonthIndex(stage.from))}%`,
+  },
+}))
+
+const current = career.find((s) => s.current) ?? career[career.length - 1]!
+const currentX = `${pct(toMonthIndex(current.from) + 0.5)}%`
+
+const years = Array.from({ length: Math.floor((end - 1) / 12) - FIRST_YEAR + 1 }, (_, i) => ({
+  year: FIRST_YEAR + i,
+  left: `${pct((FIRST_YEAR + i) * 12)}%`,
+}))
+
+const active = ref<Project | Stage | null>(null)
+
+const readout = computed(() => {
+  const item = active.value ?? current
+  if ('slug' in item) {
+    return {
+      title: item.title,
+      meta: [
+        CATEGORY_LABELS[item.category],
+        CONTEXT_LABELS[item.context],
+        formatRange(item.startedAt, item.endedAt),
+      ].join(' · '),
+      text: item.summary,
+      color: CATEGORY_LINES[item.category],
+      current: false,
+    }
+  }
+  return {
+    title: item.title,
+    meta: `${item.place} · ${formatRange(item.from, item.to)}`,
+    text: item.note ?? '',
+    color: 'var(--em-sodium)',
+    current: !!item.current,
+  }
+})
+
+const lineLabel = (p: Project) =>
+  `${p.title}, ${CATEGORY_LABELS[p.category]}, ${formatRange(p.startedAt, p.endedAt)}, ${STATUS_LABELS[p.status]}`
+
+// on small screens the rail scrolls sideways; start at today
+const scroller = ref<HTMLElement>()
+onMounted(() => {
+  if (scroller.value) scroller.value.scrollLeft = scroller.value.scrollWidth
+})
+</script>
+
+<template>
+  <section class="rail" :class="{ 'has-active': active }" aria-labelledby="rail-title">
+    <h2 id="rail-title" class="sr-only">Trajetória e projetos, de {{ FIRST_YEAR }} até hoje</h2>
+
+    <div
+      class="rail__readout"
+      :class="{ 'is-current': readout.current }"
+      :style="{ '--c': readout.color }"
+      aria-hidden="true"
+    >
+      <p class="rail__readout-title">{{ readout.title }}</p>
+      <p class="rail__readout-meta label">{{ readout.meta }}</p>
+      <p class="rail__readout-text">{{ readout.text }}</p>
+    </div>
+
+    <div ref="scroller" class="rail__scroll">
+      <div class="rail__body">
+        <ol class="rail__lines" aria-label="Projetos por data">
+          <li v-for="{ project, style } in lines" :key="project.slug" :style="style">
+            <RouterLink
+              :to="{ name: 'project-detail', params: { slug: project.slug } }"
+              class="rail__line"
+              :class="{
+                'is-active': active === project,
+                'is-open': project.status === 'em-andamento',
+              }"
+              :aria-label="lineLabel(project)"
+              @mouseenter="active = project"
+              @mouseleave="active = null"
+              @focus="active = project"
+              @blur="active = null"
+            />
+          </li>
+        </ol>
+        <span
+          class="rail__now"
+          :class="{ 'is-active': !active || active === current }"
+          :style="{ left: currentX }"
+          aria-hidden="true"
+        />
+
+        <div class="rail__axis" aria-hidden="true">
+          <span v-for="y in years" :key="y.year" class="rail__year" :style="{ left: y.left }">
+            {{ y.year }}
+          </span>
+          <span class="rail__year rail__year--today">hoje</span>
+        </div>
+
+        <ol class="rail__stages" aria-label="Trajetória">
+          <li
+            v-for="{ stage, style } in stages"
+            :key="stage.from"
+            :class="{ 'is-current': stage.current }"
+            :style="style"
+            @mouseenter="active = stage"
+            @mouseleave="active = null"
+          >
+            <span aria-hidden="true">{{ stage.label }}</span>
+            <span class="sr-only">
+              {{ stage.title }}, {{ stage.place }}, {{ formatRange(stage.from, stage.to) }}
+            </span>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.rail__readout {
+  position: relative;
+  min-height: 6.75rem;
+  max-width: 44rem;
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--c);
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+/* the current stage keeps the doubled line */
+.rail__readout.is-current {
+  border-left-width: 1px;
+}
+
+.rail__readout.is-current::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 2px;
+  width: 1px;
+  background: var(--c);
+}
+
+.rail__readout-title {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.rail__readout-meta {
+  margin-top: var(--space-1);
+}
+
+.rail__readout-text {
+  margin-top: var(--space-2);
+  color: var(--bone-muted);
+  font-size: var(--text-sm);
+}
+
+.rail__scroll {
+  margin-top: var(--space-5);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+
+.rail__body {
+  position: relative;
+  min-width: 720px;
+  padding-bottom: var(--space-2);
+}
+
+.rail__lines {
+  position: relative;
+  height: 128px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--bone);
+}
+
+.rail__lines li {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.rail__line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -5px;
+  width: 10px;
+}
+
+.rail__line::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  bottom: 0;
+  width: 2px;
+  height: var(--h);
+  background: var(--c);
+  transition: opacity var(--dur) var(--ease-out);
+}
+
+.rail__line.is-open::before {
+  background: repeating-linear-gradient(to top, var(--c) 0 6px, transparent 6px 10px);
+}
+
+.rail__line:focus-visible {
+  outline-offset: 2px;
+}
+
+.has-active .rail__line:not(.is-active)::before,
+.has-active .rail__now:not(.is-active) {
+  opacity: 0.28;
+}
+
+.rail__now {
+  position: absolute;
+  top: -12px;
+  height: 140px;
+  width: 1px;
+  margin-left: -2px;
+  background: var(--em-sodium);
+  box-shadow: 3px 0 0 var(--em-sodium);
+  pointer-events: none;
+  transition: opacity var(--dur) var(--ease-out);
+}
+
+.rail__axis {
+  position: relative;
+  height: 2rem;
+}
+
+.rail__year {
+  position: absolute;
+  top: var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  color: var(--bone-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.rail__year::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: calc(-1 * var(--space-2));
+  height: 5px;
+  width: 1px;
+  background: var(--bone);
+}
+
+.rail__year--today {
+  right: 0;
+  text-transform: uppercase;
+  color: var(--bone);
+}
+
+.rail__year--today::before {
+  left: auto;
+  right: 0;
+}
+
+.rail__stages {
+  position: relative;
+  height: 2.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rail__stages li {
+  position: absolute;
+  top: 0;
+  padding: var(--space-2) var(--space-2) 0 0;
+  border-top: 1px solid var(--bone-faint);
+  border-left: 1px solid var(--bone-faint);
+  font-family: var(--font-display);
+  font-size: var(--text-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bone-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rail__stages li > span:first-child {
+  padding-left: var(--space-2);
+}
+
+.rail__stages li.is-current {
+  border-top-color: var(--em-sodium);
+  border-left-color: var(--em-sodium);
+  box-shadow:
+    inset 0 2px 0 var(--char),
+    inset 0 3px 0 var(--em-sodium);
+  color: var(--bone);
+}
+
+/* the rail is wider than the screen here; fade the edge so it reads as scrollable */
+@media (max-width: 800px) {
+  .rail__scroll {
+    mask-image: linear-gradient(to right, transparent, #000 32px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail__line::before,
+  .rail__now,
+  .rail__readout {
+    transition: none;
+  }
+}
+</style>

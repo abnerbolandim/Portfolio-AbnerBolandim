@@ -9,6 +9,16 @@ export const CATEGORY_LABELS: Record<ProjectCategory, string> = {
   python: 'Python',
 }
 
+// one emission line per category; sodium stays free for "current"
+export const CATEGORY_LINES: Record<ProjectCategory, string> = {
+  web: 'var(--em-cyan)',
+  vue: 'var(--em-green)',
+  mobile: 'var(--em-violet)',
+  backend: 'var(--em-orange)',
+  csharp: 'var(--em-indigo)',
+  python: 'var(--em-red)',
+}
+
 export type ProjectStatus = 'concluido' | 'em-andamento' | 'planejado'
 
 export const STATUS_LABELS: Record<ProjectStatus, string> = {
