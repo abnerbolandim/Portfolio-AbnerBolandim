@@ -3,7 +3,7 @@ let introPlayed = false
 </script>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { career, type Stage } from '@/data/career'
 import { AREA_LABELS, certificates, type Certificate } from '@/data/certificates'
@@ -16,18 +16,32 @@ import {
 } from '@/types/project'
 import { formatMonth, formatRange, toMonthIndex } from '@/utils/date'
 import {
+  compactPct,
   FIRST_YEAR,
   placeProjects,
   railEnd as end,
-  railPct as pct,
+  railPct,
   railSpan,
   spread,
 } from '@/utils/rail'
 
 const props = defineProps<{ projects: Project[] }>()
 
+// phones get a squeezed 2020-22 so the whole path fits without scrolling
+const compact = ref(false)
+let media: MediaQueryList | undefined
+const syncMedia = () => (compact.value = !!media?.matches)
+onMounted(() => {
+  media = window.matchMedia?.('(max-width: 800px)')
+  syncMedia()
+  media?.addEventListener('change', syncMedia)
+})
+onBeforeUnmount(() => media?.removeEventListener('change', syncMedia))
+
+const pct = computed(() => (compact.value ? compactPct : railPct))
+
 const lines = computed(() =>
-  placeProjects(props.projects).map(({ project, x, height }, i) => ({
+  placeProjects(props.projects, pct.value).map(({ project, x, height }, i) => ({
     project,
     style: {
       left: `${x}%`,
@@ -59,29 +73,46 @@ const track = career.reduce<{ label: string; from: string; to: string; stages: S
   },
   [],
 )
-const trackMarks = track.map((mark) => ({
-  ...mark,
-  current: mark.stages.some((s) => s.current),
-  style: percent(railSpan(mark.from, mark.to)),
-}))
+const trackMarks = computed(() =>
+  track.map((mark) => ({
+    ...mark,
+    current: mark.stages.some((s) => s.current),
+    style: percent(railSpan(mark.from, mark.to, pct.value)),
+  })),
+)
 
 // jobs outside of tech: a quiet band so 2024-25 doesn't read as empty
-const offTech = career
-  .filter((s) => s.offTech)
-  .map((stage) => ({ stage, style: percent(railSpan(stage.from, stage.to)) }))
+const offTech = computed(() =>
+  career
+    .filter((s) => s.offTech)
+    .map((stage) => ({ stage, style: percent(railSpan(stage.from, stage.to, pct.value)) })),
+)
 
-const certMarks = spread(certificates, (c) => c.issuedAt).map(({ item, x }) => ({
-  cert: item,
-  style: { left: `${x}%` },
-}))
+const certMarks = computed(() =>
+  spread(certificates, (c) => c.issuedAt, pct.value).map(({ item, x }) => ({
+    cert: item,
+    style: { left: `${x}%` },
+  })),
+)
 
 const current = career.find((s) => s.current) ?? career[career.length - 1]!
-const currentX = `${pct(toMonthIndex(current.from) + 0.5)}%`
+const currentX = computed(() => `${pct.value(toMonthIndex(current.from) + 0.5)}%`)
 
-const years = Array.from({ length: Math.floor((end - 1) / 12) - FIRST_YEAR + 1 }, (_, i) => ({
-  year: FIRST_YEAR + i,
-  left: `${pct((FIRST_YEAR + i) * 12)}%`,
-}))
+// skip a year label when the squeezed scale puts it on top of the last one
+const years = computed(() => {
+  const all = Array.from({ length: Math.floor((end - 1) / 12) - FIRST_YEAR + 1 }, (_, i) => ({
+    year: FIRST_YEAR + i,
+    x: pct.value((FIRST_YEAR + i) * 12),
+  }))
+  let lastX = -Infinity
+  return all
+    .filter(({ x }) => {
+      if (x - lastX < 9) return false
+      lastX = x
+      return true
+    })
+    .map(({ year, x }) => ({ year, left: `${x}%` }))
+})
 
 const active = ref<Project | Stage | Certificate | null>(null)
 
@@ -111,7 +142,8 @@ const readout = computed(() => {
   }
   return {
     title: item.title,
-    meta: `${item.place} · ${formatRange(item.from, item.to)}`,
+    // just the company, the full place is on /sobre
+    meta: `${item.place.split(',')[0]} · ${formatRange(item.from, item.to)}`,
     text: item.note ?? '',
     color: item.current ? 'var(--em-sodium)' : item.offTech ? 'var(--bone-faint)' : 'var(--bone)',
     current: !!item.current,
@@ -120,12 +152,6 @@ const readout = computed(() => {
 
 const lineLabel = (p: Project) =>
   `${p.title}, ${CATEGORY_LABELS[p.category]}, ${formatRange(p.startedAt, p.endedAt)}, ${STATUS_LABELS[p.status]}`
-
-// on small screens the rail scrolls sideways; start at today
-const scroller = ref<HTMLElement>()
-onMounted(() => {
-  if (scroller.value) scroller.value.scrollLeft = scroller.value.scrollWidth
-})
 </script>
 
 <template>
@@ -148,93 +174,101 @@ onMounted(() => {
       <p class="rail__readout-text">{{ readout.text }}</p>
     </div>
 
-    <div ref="scroller" class="rail__scroll">
-      <div class="rail__body">
-        <ol class="rail__work" aria-label="Trabalhos fora de TI">
-          <li
-            v-for="{ stage, style } in offTech"
-            :key="stage.from"
-            :class="{ 'is-active': active === stage }"
-            :style="style"
-            @mouseenter="active = stage"
-            @mouseleave="active = null"
-          >
-            <span class="sr-only">
-              {{ stage.title }}, {{ stage.place }}, {{ formatRange(stage.from, stage.to) }}
-            </span>
-          </li>
-        </ol>
-
-        <ol class="rail__lines" aria-label="Projetos por data">
-          <li v-for="{ project, style } in lines" :key="project.slug" :style="style">
-            <RouterLink
-              :to="{ name: 'project-detail', params: { slug: project.slug } }"
-              class="rail__line"
-              :class="{
-                'is-active': active === project,
-                'is-open': project.status === 'em-andamento',
-              }"
-              :aria-label="lineLabel(project)"
-              @mouseenter="active = project"
-              @mouseleave="active = null"
-              @focus="active = project"
-              @blur="active = null"
-            />
-          </li>
-        </ol>
-        <ol class="rail__certs" aria-label="Certificados">
-          <li
-            v-for="{ cert, style } in certMarks"
-            :key="cert.title"
-            :class="{ 'is-active': active === cert }"
-            :style="style"
-            @mouseenter="active = cert"
-            @mouseleave="active = null"
-          >
-            <span class="sr-only">
-              {{ cert.title }}, {{ cert.issuer }}, {{ formatMonth(cert.issuedAt) }}
-            </span>
-          </li>
-        </ol>
-        <span
-          class="rail__now"
-          :class="{ 'is-active': !active || active === current }"
-          :style="{ left: currentX }"
-          aria-hidden="true"
-        />
-
-        <div class="rail__axis" aria-hidden="true">
-          <span v-for="y in years" :key="y.year" class="rail__year" :style="{ left: y.left }">
-            {{ y.year }}
+    <div class="rail__body">
+      <ol class="rail__work" aria-label="Trabalhos fora de TI">
+        <li
+          v-for="{ stage, style } in offTech"
+          :key="stage.from"
+          :class="{ 'is-active': active === stage }"
+          :style="style"
+          @mouseenter="active = stage"
+          @mouseleave="active = null"
+        >
+          <span class="sr-only">
+            {{ stage.title }}, {{ stage.place }}, {{ formatRange(stage.from, stage.to) }}
           </span>
-          <span class="rail__year rail__year--today">hoje</span>
-        </div>
+        </li>
+      </ol>
 
-        <ol class="rail__stages" aria-label="Trajetória">
-          <li
-            v-for="mark in trackMarks"
-            :key="mark.from"
-            :class="{ 'is-current': mark.current }"
-            :style="mark.style"
-            @mouseenter="active = mark.stages[mark.stages.length - 1]!"
+      <ol class="rail__lines" aria-label="Projetos por data">
+        <li v-for="{ project, style } in lines" :key="project.slug" :style="style">
+          <RouterLink
+            :to="{ name: 'project-detail', params: { slug: project.slug } }"
+            class="rail__line"
+            :class="{
+              'is-active': active === project,
+              'is-open': project.status === 'em-andamento',
+            }"
+            :aria-label="lineLabel(project)"
+            @mouseenter="active = project"
             @mouseleave="active = null"
-          >
-            <span aria-hidden="true">{{ mark.label }}</span>
-            <span v-for="stage in mark.stages" :key="stage.from" class="sr-only">
-              {{ stage.title }}, {{ stage.place }}, {{ formatRange(stage.from, stage.to) }}.
-            </span>
-          </li>
-        </ol>
+            @focus="active = project"
+            @blur="active = null"
+          />
+        </li>
+      </ol>
+      <ol class="rail__certs" aria-label="Certificados">
+        <li
+          v-for="{ cert, style } in certMarks"
+          :key="cert.title"
+          :class="{ 'is-active': active === cert }"
+          :style="style"
+          @mouseenter="active = cert"
+          @mouseleave="active = null"
+        >
+          <span class="sr-only">
+            {{ cert.title }}, {{ cert.issuer }}, {{ formatMonth(cert.issuedAt) }}
+          </span>
+        </li>
+      </ol>
+      <span
+        class="rail__now"
+        :class="{ 'is-active': !active || active === current }"
+        :style="{ left: currentX }"
+        aria-hidden="true"
+      />
+
+      <div class="rail__axis" aria-hidden="true">
+        <span v-for="y in years" :key="y.year" class="rail__year" :style="{ left: y.left }">
+          {{ y.year }}
+        </span>
+        <span class="rail__year rail__year--today">hoje</span>
       </div>
+
+      <ol class="rail__stages" aria-label="Trajetória">
+        <li
+          v-for="mark in trackMarks"
+          :key="mark.from"
+          :class="{ 'is-current': mark.current }"
+          :style="mark.style"
+          @mouseenter="active = mark.stages[mark.stages.length - 1]!"
+          @mouseleave="active = null"
+        >
+          <span aria-hidden="true">{{ mark.label }}</span>
+          <span v-for="stage in mark.stages" :key="stage.from" class="sr-only">
+            {{ stage.title }}, {{ stage.place }}, {{ formatRange(stage.from, stage.to) }}.
+          </span>
+        </li>
+      </ol>
     </div>
   </section>
 </template>
 
 <style scoped>
-.rail__readout {
+.rail {
+  --band: 150px;
   position: relative;
-  min-height: 6.75rem;
-  max-width: 56rem;
+}
+
+/* sits over the empty school years (2020-22), so the rail stays in the first screen */
+.rail__readout {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: min(34%, 24rem);
+  max-height: var(--band);
+  overflow: hidden;
   padding-left: var(--space-4);
   border-left: 2px solid var(--c);
   transition: border-color var(--dur-fast) var(--ease-out);
@@ -268,32 +302,41 @@ onMounted(() => {
 }
 
 .rail__readout-text {
+  display: -webkit-box;
   margin-top: var(--space-2);
+  overflow: hidden;
   color: var(--bone-muted);
   font-size: var(--text-sm);
-}
-
-.rail__scroll {
-  margin-top: var(--space-5);
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: thin;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .rail__body {
   position: relative;
-  min-width: 720px;
   padding-bottom: var(--space-2);
 }
 
 .rail__lines {
   position: relative;
-  height: 128px;
+  height: var(--band);
   margin: 0;
   padding: 0;
   list-style: none;
-  border-bottom: 1px solid var(--bone);
   pointer-events: none;
+}
+
+/* the baseline runs edge to edge of the screen; marks stay in the container */
+.rail__lines::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  border-image-source: conic-gradient(var(--bone) 0 0);
+  border-image-slice: 0 fill;
+  border-image-outset: 0 100vw;
 }
 
 .rail__lines li {
@@ -342,7 +385,7 @@ onMounted(() => {
 .rail__work {
   position: absolute;
   inset: 0 0 auto;
-  height: 128px;
+  height: var(--band);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -373,7 +416,7 @@ onMounted(() => {
 .rail__certs {
   position: absolute;
   inset: 0 0 auto;
-  height: 128px;
+  height: var(--band);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -411,8 +454,9 @@ onMounted(() => {
 
 .rail__now {
   position: absolute;
-  top: -12px;
-  height: 140px;
+  /* the tallest line on the rail: today */
+  top: -24px;
+  height: calc(var(--band) + 24px);
   width: 1px;
   margin-left: -2px;
   background: var(--em-sodium);
@@ -494,10 +538,30 @@ onMounted(() => {
   color: var(--bone);
 }
 
-/* the rail is wider than the screen here; fade the edge so it reads as scrollable */
+/* phones: the text goes back above the rail and the labels get tighter */
 @media (max-width: 800px) {
-  .rail__scroll {
-    mask-image: linear-gradient(to right, transparent, #000 32px);
+  .rail {
+    --band: 110px;
+  }
+
+  .rail__readout {
+    position: relative;
+    width: auto;
+    max-height: none;
+    margin-bottom: var(--space-6);
+  }
+
+  .rail__year {
+    letter-spacing: 0.08em;
+  }
+
+  .rail__stages li {
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+  }
+
+  .rail__stages li > span:first-child {
+    padding-left: var(--space-1);
   }
 }
 

@@ -15,17 +15,17 @@ const projectYears = computed(() => {
 </script>
 
 <template>
-  <section class="hero">
-    <div class="hero__plate">
-      <h1 class="hero__title">
+  <div class="hero">
+    <section class="hero__plate" aria-labelledby="hero-title">
+      <h1 id="hero-title" class="hero__title">
         <span class="sr-only">{{ profile.name }}, </span>Full Stack Júnior
       </h1>
-      <p class="hero__intro">{{ profile.intro }}</p>
+      <p class="hero__intro">{{ profile.headline }}</p>
       <div class="hero__actions">
         <RouterLink to="/projetos" class="button button--primary">Ver projetos</RouterLink>
         <RouterLink to="/sobre#contato" class="button">Contato</RouterLink>
       </div>
-    </div>
+    </section>
 
     <dl class="hero__facts">
       <div>
@@ -44,9 +44,9 @@ const projectYears = computed(() => {
         </dd>
       </div>
     </dl>
-  </section>
 
-  <TimelineRail :projects="store.projects" class="home__rail" />
+    <TimelineRail :projects="store.projects" class="hero__rail" />
+  </div>
 
   <section class="featured">
     <h2 class="section-title">Projetos em destaque</h2>
@@ -61,14 +61,19 @@ const projectYears = computed(() => {
 </template>
 
 <style scoped>
+/* plate and facts on top, the rail across the bottom of the first screen */
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem);
-  gap: var(--space-7) var(--space-8);
+  grid-template-areas:
+    'plate facts'
+    'rail rail';
+  gap: var(--space-6) var(--space-8);
   align-items: start;
 }
 
 .hero__plate {
+  grid-area: plate;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -95,21 +100,21 @@ const projectYears = computed(() => {
 }
 
 .hero__intro {
-  margin-top: var(--space-5);
+  margin-top: var(--space-4);
   font-size: var(--text-lg);
   line-height: 1.5;
   color: var(--bone-muted);
-  max-width: 40ch;
 }
 
 .hero__actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
-  margin-top: var(--space-7);
+  margin-top: var(--space-6);
 }
 
 .hero__facts {
+  grid-area: facts;
   display: grid;
   gap: var(--space-5);
   margin: 0;
@@ -136,8 +141,9 @@ const projectYears = computed(() => {
   margin-left: var(--space-2);
 }
 
-.home__rail {
-  margin-top: var(--space-8);
+.hero__rail {
+  grid-area: rail;
+  margin-top: var(--space-5);
 }
 
 .featured {
@@ -152,6 +158,10 @@ const projectYears = computed(() => {
 @media (max-width: 860px) {
   .hero {
     grid-template-columns: 1fr;
+    grid-template-areas:
+      'plate'
+      'rail'
+      'facts';
   }
 
   .hero__plate {
