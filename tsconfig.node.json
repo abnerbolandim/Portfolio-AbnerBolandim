@@ -14,6 +14,7 @@
     "module": "preserve",
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
+    "paths": { "@/*": ["./src/*"] },
 
     // Include Node.js types and avoid accidentally including other `@types/*` packages.
     "types": ["node"],
