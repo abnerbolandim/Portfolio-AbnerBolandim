@@ -1,0 +1,42 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import HomeView from '@/views/HomeView.vue'
+
+const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes: [
+    { path: '/', name: 'home', component: HomeView, meta: { title: 'Início' } },
+    {
+      path: '/projetos',
+      name: 'projects',
+      component: () => import('@/views/ProjectsView.vue'),
+      meta: { title: 'Projetos' },
+    },
+    {
+      path: '/projetos/:slug',
+      name: 'project-detail',
+      component: () => import('@/views/ProjectDetailView.vue'),
+      props: true,
+      meta: { title: 'Projeto' },
+    },
+    {
+      path: '/sobre',
+      name: 'about',
+      component: () => import('@/views/AboutView.vue'),
+      meta: { title: 'Sobre' },
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'not-found',
+      component: () => import('@/views/NotFoundView.vue'),
+      meta: { title: 'Página não encontrada' },
+    },
+  ],
+  scrollBehavior: () => ({ top: 0 }),
+})
+
+router.afterEach((to) => {
+  const title = to.meta.title as string | undefined
+  document.title = title ? `${title} | Abner Bolandim` : 'Abner Bolandim'
+})
+
+export default router
