@@ -1,3 +1,7 @@
+<script lang="ts">
+let introPlayed = false
+</script>
+
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -23,11 +27,20 @@ import {
 const props = defineProps<{ projects: Project[] }>()
 
 const lines = computed(() =>
-  placeProjects(props.projects).map(({ project, x, height }) => ({
+  placeProjects(props.projects).map(({ project, x, height }, i) => ({
     project,
-    style: { left: `${x}%`, '--h': `${height}%`, '--c': CATEGORY_LINES[project.category] },
+    style: {
+      left: `${x}%`,
+      '--h': `${height}%`,
+      '--c': CATEGORY_LINES[project.category],
+      '--i': i,
+    },
   })),
 )
+
+// the lines draw in once per visit, not every time you come back home
+const intro = !introPlayed
+introPlayed = true
 
 const percent = ({ left, width }: { left: number; width: number }) => ({
   left: `${left}%`,
@@ -116,7 +129,12 @@ onMounted(() => {
 </script>
 
 <template>
-  <section class="rail" :class="{ 'has-active': active }" aria-labelledby="rail-title">
+  <section
+    class="rail"
+    :class="{ 'has-active': active, 'is-intro': intro }"
+    :style="{ '--n': lines.length }"
+    aria-labelledby="rail-title"
+  >
     <h2 id="rail-title" class="sr-only">Trajetória e projetos, de {{ FIRST_YEAR }} até hoje</h2>
 
     <div
@@ -216,7 +234,7 @@ onMounted(() => {
 .rail__readout {
   position: relative;
   min-height: 6.75rem;
-  max-width: 44rem;
+  max-width: 56rem;
   padding-left: var(--space-4);
   border-left: 2px solid var(--c);
   transition: border-color var(--dur-fast) var(--ease-out);
@@ -246,6 +264,7 @@ onMounted(() => {
 
 .rail__readout-meta {
   margin-top: var(--space-1);
+  max-width: none;
 }
 
 .rail__readout-text {
@@ -303,7 +322,7 @@ onMounted(() => {
   width: 2px;
   height: var(--h);
   background: var(--c);
-  transition: opacity var(--dur) var(--ease-out);
+  transition: opacity var(--dur-fast) var(--ease-out);
 }
 
 .rail__line.is-open::before {
@@ -339,7 +358,7 @@ onMounted(() => {
   background: repeating-linear-gradient(135deg, rgb(133 129 122 / 0.45) 0 1px, transparent 1px 5px);
   opacity: 0.7;
   pointer-events: auto;
-  transition: opacity var(--dur) var(--ease-out);
+  transition: opacity var(--dur-fast) var(--ease-out);
 }
 
 .rail__work li.is-active {
@@ -378,7 +397,7 @@ onMounted(() => {
   background: var(--char);
   border: 1px solid var(--bone-muted);
   transition:
-    opacity var(--dur) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out),
     background-color var(--dur-fast) var(--ease-out);
 }
 
@@ -399,7 +418,7 @@ onMounted(() => {
   background: var(--em-sodium);
   box-shadow: 3px 0 0 var(--em-sodium);
   pointer-events: none;
-  transition: opacity var(--dur) var(--ease-out);
+  transition: opacity var(--dur-fast) var(--ease-out);
 }
 
 .rail__axis {
@@ -482,11 +501,50 @@ onMounted(() => {
   }
 }
 
+/* first visit: lines draw up from the rail, oldest to newest, then today's line */
+.is-intro .rail__line::before {
+  animation: rail-draw 520ms var(--ease-out) both;
+  animation-delay: calc(var(--i) * 30ms);
+}
+
+.is-intro .rail__now {
+  animation: rail-draw 520ms var(--ease-out) both;
+  animation-delay: calc(var(--n) * 30ms);
+}
+
+.is-intro .rail__work li,
+.is-intro .rail__certs li::before {
+  animation: rail-fade 400ms var(--ease-out) both;
+  animation-delay: 200ms;
+}
+
+@keyframes rail-draw {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes rail-fade {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rail__line::before,
   .rail__now,
   .rail__readout {
     transition: none;
+  }
+
+  .is-intro .rail__line::before,
+  .is-intro .rail__now,
+  .is-intro .rail__work li,
+  .is-intro .rail__certs li::before {
+    animation: none;
   }
 }
 </style>

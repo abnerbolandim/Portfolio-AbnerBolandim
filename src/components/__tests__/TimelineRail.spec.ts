@@ -58,6 +58,11 @@ describe('TimelineRail', () => {
     expect(labels).toEqual(['ETEC', 'Varixx', 'Grestel', 'Solda', 'Full Stack'])
   })
 
+  it('só anima a entrada na primeira vez que aparece', () => {
+    mountRail()
+    expect(mountRail().classes()).not.toContain('is-intro')
+  })
+
   it('dá um nome legível para cada linha', () => {
     const labels = mountRail()
       .findAll('.rail__line')
