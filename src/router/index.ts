@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '@/views/HomeView.vue'
+import { projects } from '@/data/projects'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -35,7 +36,8 @@ const router = createRouter({
 })
 
 router.afterEach((to) => {
-  const title = to.meta.title as string | undefined
+  const project = projects.find((p) => p.slug === to.params.slug)
+  const title = project?.title ?? (to.meta.title as string | undefined)
   document.title = title ? `${title} | Abner Bolandim` : 'Abner Bolandim'
 })
 

@@ -109,37 +109,6 @@ const projectYears = computed(() => {
   margin-top: var(--space-7);
 }
 
-.button {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: var(--space-2) var(--space-5);
-  border: 1px solid var(--rule);
-  border-left: 2px solid var(--bone-faint);
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  text-decoration: none;
-  transition: border-color var(--dur-fast) var(--ease-out);
-}
-
-.button:hover {
-  border-color: var(--bone-muted);
-}
-
-.button--primary,
-.button--primary:hover {
-  border-left-color: var(--em-sodium);
-}
-
-.button:focus-visible {
-  outline: none;
-  border-style: dashed;
-  border-color: var(--em-sodium);
-}
-
 .hero__facts {
   display: grid;
   gap: var(--space-5);
