@@ -8,11 +8,9 @@ defineProps<{ label: string }>()
 
 <style scoped>
 .badge {
-  display: inline-block;
-  padding: 2px 10px;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  font-size: 0.75rem;
-  color: var(--color-muted);
+  padding: 2px var(--space-2);
+  border: 1px solid var(--rule);
+  font-size: var(--text-label);
+  color: var(--bone-muted);
 }
 </style>

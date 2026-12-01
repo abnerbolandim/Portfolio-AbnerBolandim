@@ -50,7 +50,7 @@ const projectYears = computed(() => {
 
   <section class="featured">
     <h2 class="section-title">Projetos em destaque</h2>
-    <div class="grid">
+    <div class="featured__list">
       <ProjectCard
         v-for="project in store.featuredProjects"
         :key="project.slug"
@@ -173,6 +173,11 @@ const projectYears = computed(() => {
 
 .featured {
   margin-top: var(--space-9);
+}
+
+.featured__list {
+  display: grid;
+  gap: var(--space-3);
 }
 
 @media (max-width: 860px) {
