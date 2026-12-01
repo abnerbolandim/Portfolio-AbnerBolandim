@@ -1,15 +1,12 @@
-/**
- * Categorias usadas para agrupar e filtrar os projetos do portfólio.
- * Para adicionar uma nova categoria (ex.: 'mobile'), inclua aqui
- * e adicione o rótulo correspondente em `CATEGORY_LABELS`.
- */
-export type ProjectCategory = 'react' | 'javascript' | 'python' | 'backend'
+export type ProjectCategory = 'web' | 'vue' | 'mobile' | 'backend' | 'csharp' | 'python'
 
 export const CATEGORY_LABELS: Record<ProjectCategory, string> = {
-  react: 'React',
-  javascript: 'JavaScript',
-  python: 'Python',
+  web: 'Web',
+  vue: 'Vue',
+  mobile: 'Mobile',
   backend: 'Backend',
+  csharp: 'C#',
+  python: 'Python',
 }
 
 export type ProjectStatus = 'concluido' | 'em-andamento' | 'planejado'
@@ -20,21 +17,40 @@ export const STATUS_LABELS: Record<ProjectStatus, string> = {
   planejado: 'Planejado',
 }
 
+export type ProjectContext = 'produto' | 'sob-medida' | 'estudo'
+
+export const CONTEXT_LABELS: Record<ProjectContext, string> = {
+  produto: 'Produto',
+  'sob-medida': 'Site sob medida',
+  estudo: 'Estudo',
+}
+
+export interface Collaborator {
+  name: string
+  url?: string
+}
+
 export interface Project {
-  /** Identificador único, usado na URL (/projetos/:slug). */
   slug: string
   title: string
-  /** Resumo curto exibido no card. */
   summary: string
-  /** Descrição completa exibida na página de detalhes. */
   description: string
   category: ProjectCategory
-  /** Tecnologias usadas (ex.: ['React', 'Vite', 'Tailwind']). */
+  context: ProjectContext
   technologies: string[]
   status: ProjectStatus
+  /** 'YYYY-MM' */
+  startedAt: string
+  endedAt?: string
   repositoryUrl?: string
+  /** repo exists but can't be shared */
+  privateRepo?: boolean
   demoUrl?: string
-  /** Caminho de imagem em /public (ex.: '/images/projetos/meu-app.png'). */
   image?: string
   featured?: boolean
+  /** links the parts of one product, e.g. KodaPet */
+  group?: string
+  collaborators?: Collaborator[]
+  /** rough share of the work done by Abner, 0-100 */
+  contribution?: number
 }

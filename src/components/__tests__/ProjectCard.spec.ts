@@ -8,9 +8,11 @@ const project: Project = {
   title: 'Projeto Teste',
   summary: 'Resumo do teste',
   description: 'Descrição',
-  category: 'react',
+  category: 'web',
+  context: 'estudo',
   technologies: ['React', 'Vite'],
   status: 'concluido',
+  startedAt: '2024-01',
   repositoryUrl: 'https://github.com/exemplo/teste',
 }
 
