@@ -42,4 +42,8 @@ export const profile = {
       href: 'https://github.com/abnerbolandim',
     },
   ] satisfies ContactLink[],
+  cv: [
+    { text: 'Português', href: '/cv/abner-bolandim-cv.pdf', lang: 'pt-BR' },
+    { text: 'English', href: '/cv/abner-bolandim-cv-en.pdf', lang: 'en' },
+  ],
 }

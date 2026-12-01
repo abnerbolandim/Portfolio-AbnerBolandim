@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import AboutView from '../AboutView.vue'
+import { existsSync } from 'node:fs'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -23,6 +24,17 @@ describe('AboutView', () => {
   it('tem a âncora de contato com os três canais', () => {
     const contact = mount(AboutView).find('#contato')
     expect(contact.findAll('.contacts__link')).toHaveLength(3)
+  })
+
+  it('oferece o CV em PDF no topo e no contato, em português e inglês', () => {
+    const wrapper = mount(AboutView)
+    const expected = ['/cv/abner-bolandim-cv.pdf', '/cv/abner-bolandim-cv-en.pdf']
+    const hrefs = (selector: string) =>
+      wrapper.findAll(`${selector} a`).map((a) => a.attributes('href'))
+
+    expect(hrefs('.about__cv')).toEqual(expected)
+    expect(hrefs('#contato .cv')).toEqual(expected)
+    for (const href of expected) expect(existsSync(`public${href}`)).toBe(true)
   })
 
   it('copia o e-mail e avisa', async () => {

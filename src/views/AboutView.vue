@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import CertificateList from '@/components/about/CertificateList.vue'
 import ContactLinks from '@/components/about/ContactLinks.vue'
+import CvLinks from '@/components/about/CvLinks.vue'
 import { career, COURSE_STATUS, education } from '@/data/career'
 import { profile } from '@/data/profile'
 import { formatRange } from '@/utils/date'
@@ -14,6 +15,7 @@ const jobs = career.filter((s) => !s.school).reverse()
   <div class="about__intro">
     <p v-for="(paragraph, i) in profile.about" :key="i">{{ paragraph }}</p>
   </div>
+  <CvLinks class="about__cv" />
 
   <section class="block" aria-labelledby="exp">
     <h2 id="exp" class="block__title">Experiência</h2>
@@ -85,6 +87,7 @@ const jobs = career.filter((s) => !s.school).reverse()
         Aberto a vagas de desenvolvimento e a projetos freelance. Escolha o canal que preferir.
       </p>
       <ContactLinks />
+      <CvLinks class="contact__cv" />
       <p class="contact__place label">{{ profile.location }} · Brasil</p>
     </div>
   </section>
@@ -105,6 +108,11 @@ const jobs = career.filter((s) => !s.school).reverse()
   background: var(--ash);
   font-size: var(--text-lg);
   line-height: 1.55;
+}
+
+.about__cv,
+.contact__cv {
+  margin-top: var(--space-5);
 }
 
 .block {
