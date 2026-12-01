@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { career, type Stage } from '@/data/career'
+import { AREA_LABELS, certificates, type Certificate } from '@/data/certificates'
 import {
   CATEGORY_LABELS,
   CATEGORY_LINES,
@@ -9,45 +10,56 @@ import {
   STATUS_LABELS,
   type Project,
 } from '@/types/project'
-import { currentMonth, formatRange, toMonthIndex } from '@/utils/date'
+import { formatMonth, formatRange, toMonthIndex } from '@/utils/date'
+import {
+  FIRST_YEAR,
+  placeProjects,
+  railEnd as end,
+  railPct as pct,
+  railSpan,
+  spread,
+} from '@/utils/rail'
 
 const props = defineProps<{ projects: Project[] }>()
 
-const FIRST_YEAR = 2020
-const start = FIRST_YEAR * 12
-const end = toMonthIndex(currentMonth()) + 1
-const pct = (month: number) => ((month - start) / (end - start)) * 100
+const lines = computed(() =>
+  placeProjects(props.projects).map(({ project, x, height }) => ({
+    project,
+    style: { left: `${x}%`, '--h': `${height}%`, '--c': CATEGORY_LINES[project.category] },
+  })),
+)
 
-// bigger work stands taller
-const HEIGHT = { produto: 100, 'sob-medida': 72, estudo: 46 }
-// projects from the same month get pushed apart a little
-const MIN_GAP = 0.6
-
-const lines = computed(() => {
-  let last = -Infinity
-  return [...props.projects]
-    .sort((a, b) => a.startedAt.localeCompare(b.startedAt))
-    .map((project) => {
-      const at = Math.max(toMonthIndex(project.startedAt) + 0.5, last + MIN_GAP)
-      last = at
-      const height = HEIGHT[project.context] / (project.status === 'planejado' ? 2 : 1)
-      return {
-        project,
-        style: {
-          left: `${pct(at)}%`,
-          '--h': `${height}%`,
-          '--c': CATEGORY_LINES[project.category],
-        },
-      }
-    })
+const percent = ({ left, width }: { left: number; width: number }) => ({
+  left: `${left}%`,
+  width: `${width}%`,
 })
 
-const stages = career.map((stage) => ({
-  stage,
-  style: {
-    left: `${pct(toMonthIndex(stage.from))}%`,
-    width: `${pct(toMonthIndex(stage.to) + 1) - pct(toMonthIndex(stage.from))}%`,
+// stages in a row with the same label (Grestel) share one mark under the rail
+const track = career.reduce<{ label: string; from: string; to: string; stages: Stage[] }[]>(
+  (acc, stage) => {
+    const last = acc[acc.length - 1]
+    if (last?.label === stage.label) {
+      last.to = stage.to
+      last.stages.push(stage)
+    } else acc.push({ label: stage.label, from: stage.from, to: stage.to, stages: [stage] })
+    return acc
   },
+  [],
+)
+const trackMarks = track.map((mark) => ({
+  ...mark,
+  current: mark.stages.some((s) => s.current),
+  style: percent(railSpan(mark.from, mark.to)),
+}))
+
+// jobs outside of tech: a quiet band so 2024-25 doesn't read as empty
+const offTech = career
+  .filter((s) => s.offTech)
+  .map((stage) => ({ stage, style: percent(railSpan(stage.from, stage.to)) }))
+
+const certMarks = spread(certificates, (c) => c.issuedAt).map(({ item, x }) => ({
+  cert: item,
+  style: { left: `${x}%` },
 }))
 
 const current = career.find((s) => s.current) ?? career[career.length - 1]!
@@ -58,10 +70,19 @@ const years = Array.from({ length: Math.floor((end - 1) / 12) - FIRST_YEAR + 1 }
   left: `${pct((FIRST_YEAR + i) * 12)}%`,
 }))
 
-const active = ref<Project | Stage | null>(null)
+const active = ref<Project | Stage | Certificate | null>(null)
 
 const readout = computed(() => {
   const item = active.value ?? current
+  if ('issuer' in item) {
+    return {
+      title: item.title,
+      meta: `Certificado · ${item.issuer} · ${formatMonth(item.issuedAt)}`,
+      text: item.note ?? AREA_LABELS[item.area],
+      color: 'var(--bone-muted)',
+      current: false,
+    }
+  }
   if ('slug' in item) {
     return {
       title: item.title,
@@ -79,7 +100,7 @@ const readout = computed(() => {
     title: item.title,
     meta: `${item.place} · ${formatRange(item.from, item.to)}`,
     text: item.note ?? '',
-    color: 'var(--em-sodium)',
+    color: item.current ? 'var(--em-sodium)' : item.offTech ? 'var(--bone-faint)' : 'var(--bone)',
     current: !!item.current,
   }
 })
@@ -111,6 +132,21 @@ onMounted(() => {
 
     <div ref="scroller" class="rail__scroll">
       <div class="rail__body">
+        <ol class="rail__work" aria-label="Trabalhos fora de TI">
+          <li
+            v-for="{ stage, style } in offTech"
+            :key="stage.from"
+            :class="{ 'is-active': active === stage }"
+            :style="style"
+            @mouseenter="active = stage"
+            @mouseleave="active = null"
+          >
+            <span class="sr-only">
+              {{ stage.title }}, {{ stage.place }}, {{ formatRange(stage.from, stage.to) }}
+            </span>
+          </li>
+        </ol>
+
         <ol class="rail__lines" aria-label="Projetos por data">
           <li v-for="{ project, style } in lines" :key="project.slug" :style="style">
             <RouterLink
@@ -126,6 +162,20 @@ onMounted(() => {
               @focus="active = project"
               @blur="active = null"
             />
+          </li>
+        </ol>
+        <ol class="rail__certs" aria-label="Certificados">
+          <li
+            v-for="{ cert, style } in certMarks"
+            :key="cert.title"
+            :class="{ 'is-active': active === cert }"
+            :style="style"
+            @mouseenter="active = cert"
+            @mouseleave="active = null"
+          >
+            <span class="sr-only">
+              {{ cert.title }}, {{ cert.issuer }}, {{ formatMonth(cert.issuedAt) }}
+            </span>
           </li>
         </ol>
         <span
@@ -144,16 +194,16 @@ onMounted(() => {
 
         <ol class="rail__stages" aria-label="Trajetória">
           <li
-            v-for="{ stage, style } in stages"
-            :key="stage.from"
-            :class="{ 'is-current': stage.current }"
-            :style="style"
-            @mouseenter="active = stage"
+            v-for="mark in trackMarks"
+            :key="mark.from"
+            :class="{ 'is-current': mark.current }"
+            :style="mark.style"
+            @mouseenter="active = mark.stages[mark.stages.length - 1]!"
             @mouseleave="active = null"
           >
-            <span aria-hidden="true">{{ stage.label }}</span>
-            <span class="sr-only">
-              {{ stage.title }}, {{ stage.place }}, {{ formatRange(stage.from, stage.to) }}
+            <span aria-hidden="true">{{ mark.label }}</span>
+            <span v-for="stage in mark.stages" :key="stage.from" class="sr-only">
+              {{ stage.title }}, {{ stage.place }}, {{ formatRange(stage.from, stage.to) }}.
             </span>
           </li>
         </ol>
@@ -224,6 +274,11 @@ onMounted(() => {
   padding: 0;
   list-style: none;
   border-bottom: 1px solid var(--bone);
+  pointer-events: none;
+}
+
+.rail__lines li {
+  pointer-events: auto;
 }
 
 .rail__lines li {
@@ -262,6 +317,77 @@ onMounted(() => {
 .has-active .rail__line:not(.is-active)::before,
 .has-active .rail__now:not(.is-active) {
   opacity: 0.28;
+}
+
+/* off-tech work: low hatched band, deliberately quiet */
+.rail__work {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 128px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.rail__work li {
+  position: absolute;
+  bottom: 1px;
+  height: 22px;
+  border-top: 1px solid var(--bone-faint);
+  border-right: 1px solid var(--char);
+  background: repeating-linear-gradient(135deg, rgb(133 129 122 / 0.45) 0 1px, transparent 1px 5px);
+  opacity: 0.7;
+  pointer-events: auto;
+  transition: opacity var(--dur) var(--ease-out);
+}
+
+.rail__work li.is-active {
+  opacity: 1;
+}
+
+.has-active .rail__work li:not(.is-active) {
+  opacity: 0.3;
+}
+
+/* certificates: small marks sitting on the rail */
+.rail__certs {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 128px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+.rail__certs li {
+  position: absolute;
+  bottom: -6px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  pointer-events: auto;
+  cursor: default;
+}
+
+.rail__certs li::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  background: var(--char);
+  border: 1px solid var(--bone-muted);
+  transition:
+    opacity var(--dur) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out);
+}
+
+.rail__certs li.is-active::before {
+  background: var(--bone);
+}
+
+.has-active .rail__certs li:not(.is-active)::before {
+  opacity: 0.3;
 }
 
 .rail__now {

@@ -1,11 +1,13 @@
 export interface Stage {
-  /** short text that fits under the rail */
+  /** short text under the rail; stages in a row with the same label share it */
   label: string
   title: string
   place: string
   /** 'YYYY-MM' */
   from: string
   to: string
+  /** work outside of tech */
+  offTech?: boolean
   note?: string
   current?: boolean
 }
@@ -30,18 +32,30 @@ export const career: Stage[] = [
   },
   {
     label: 'Grestel',
-    title: 'Qualidade e empilhadeira',
-    place: 'Grestel, Portugal',
+    title: 'Controle de Qualidade',
+    place: 'Grestel, Vagos, Portugal',
     from: '2024-01',
+    to: '2024-03',
+    offTech: true,
+    note: 'Primeiro trabalho em Portugal, numa fábrica de cerâmica.',
+  },
+  {
+    label: 'Grestel',
+    title: 'Operador de Empilhadeira',
+    place: 'Grestel, Vagos, Portugal',
+    from: '2024-03',
     to: '2025-03',
-    note: 'Controle de qualidade e depois operador de empilhadeira.',
+    offTech: true,
+    note: 'Logística e movimentação de carga na mesma fábrica.',
   },
   {
     label: 'Solda',
     title: 'Soldador MIG/MAG',
-    place: 'AlfaTrailer, Portugal',
+    place: 'AlfaTrailer, Albergaria-a-Velha, Portugal',
     from: '2025-03',
     to: '2025-10',
+    offTech: true,
+    note: 'Solda na produção. Depois passei para o desenvolvimento na mesma empresa.',
   },
   {
     label: 'Full Stack',

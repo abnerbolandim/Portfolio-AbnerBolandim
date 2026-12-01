@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CertificateList from '@/components/about/CertificateList.vue'
 import { profile } from '@/data/profile'
 </script>
 
@@ -21,6 +22,9 @@ import { profile } from '@/data/profile'
         {{ lang.name }} <span>{{ lang.level }}</span>
       </li>
     </ul>
+
+    <h2>Certificados e cursos</h2>
+    <CertificateList />
 
     <h2 id="contato">Contato</h2>
     <ul class="about__list">
