@@ -30,7 +30,7 @@ describe('TheHeader', () => {
     expect(current(await mountAt('/sobre#contato'))).toEqual(['Trajetória'])
   })
 
-  it('não marca nada na página inicial', async () => {
-    expect(current(await mountAt('/'))).toEqual([])
+  it('marca só Partidas na página inicial', async () => {
+    expect(current(await mountAt('/'))).toEqual(['Partidas'])
   })
 })
