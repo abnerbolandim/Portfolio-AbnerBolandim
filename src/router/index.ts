@@ -10,7 +10,7 @@ import { setHead } from '@/utils/head'
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    { path: '/', name: 'home', component: HomeView, meta: { title: 'Início' } },
+    { path: '/', name: 'home', component: HomeView, meta: { title: 'Início', partidas: true } },
     {
       path: '/projetos',
       name: 'projects',

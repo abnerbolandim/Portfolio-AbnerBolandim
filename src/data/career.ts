@@ -3,6 +3,8 @@ export interface Stage {
   label: string
   title: string
   place: string
+  /** city shown in the LOCAL column of the board */
+  city: string
   /** 'YYYY-MM' */
   from: string
   to: string
@@ -20,6 +22,7 @@ export const career: Stage[] = [
     label: 'ETEC',
     title: 'Técnico em Desenvolvimento de Sistemas',
     place: 'ETEC Polivalente de Americana',
+    city: 'Americana',
     from: '2020-01',
     to: '2022-12',
     school: true,
@@ -29,6 +32,7 @@ export const career: Stage[] = [
     label: 'Varixx',
     title: 'Estágio em Desenvolvimento Full Stack',
     place: 'Varixx, Piracicaba',
+    city: 'Piracicaba',
     from: '2023-02',
     to: '2024-01',
     note: 'PHP e Laravel, e aplicações internas em C#.',
@@ -37,6 +41,7 @@ export const career: Stage[] = [
     label: 'Grestel',
     title: 'Controle de Qualidade',
     place: 'Grestel, Vagos, Portugal',
+    city: 'Vagos',
     from: '2024-01',
     to: '2024-03',
     offTech: true,
@@ -46,6 +51,7 @@ export const career: Stage[] = [
     label: 'Grestel',
     title: 'Operador de Empilhadeira',
     place: 'Grestel, Vagos, Portugal',
+    city: 'Vagos',
     from: '2024-03',
     to: '2025-03',
     offTech: true,
@@ -55,6 +61,7 @@ export const career: Stage[] = [
     label: 'Solda',
     title: 'Soldador MIG/MAG',
     place: 'AlfaTrailer, Albergaria-a-Velha, Portugal',
+    city: 'Albergaria-a-Velha',
     from: '2025-03',
     to: '2025-10',
     offTech: true,
@@ -64,6 +71,7 @@ export const career: Stage[] = [
     label: 'Full Stack',
     title: 'Desenvolvedor Full Stack Júnior',
     place: 'AlfaTrailer, Albergaria-a-Velha, Portugal',
+    city: 'Albergaria-a-Velha',
     from: '2025-10',
     to: '2026-11',
     note: 'Aplicação interna em C# e React para estoque, ponto e chamados.',

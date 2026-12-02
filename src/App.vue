@@ -9,7 +9,7 @@ import TheFooter from '@/components/layout/TheFooter.vue'
   <main class="container">
     <RouterView v-slot="{ Component, route }">
       <Transition name="page" mode="out-in">
-        <div :key="route.path">
+        <div :key="route.path" :class="{ 'is-partidas': route.meta.partidas }">
           <component :is="Component" />
         </div>
       </Transition>

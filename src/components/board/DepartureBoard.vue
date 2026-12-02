@@ -1,0 +1,238 @@
+<script setup lang="ts">
+import { RouterLink, type RouteLocationRaw } from 'vue-router'
+
+export type StatusTone = 'now' | 'done' | 'off' | 'planned'
+
+export interface DepartureRow {
+  id: string
+  time: string
+  destination: string
+  /** smaller line under the destination, e.g. the company */
+  detail?: string
+  place: string
+  status: string
+  tone: StatusTone
+  to?: RouteLocationRaw
+}
+
+defineProps<{
+  rows: DepartureRow[]
+  /** column heads: time, destination, place, status */
+  columns: [string, string, string, string]
+  labelledby?: string
+}>()
+</script>
+
+<template>
+  <table class="board" :aria-labelledby="labelledby">
+    <thead>
+      <tr>
+        <th scope="col">{{ columns[0] }}</th>
+        <th scope="col">{{ columns[1] }}</th>
+        <th scope="col">{{ columns[2] }}</th>
+        <th scope="col">{{ columns[3] }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr v-for="row in rows" :key="row.id" :class="`is-${row.tone}`">
+        <td class="board__time">{{ row.time }}</td>
+        <td class="board__destination">
+          <RouterLink v-if="row.to" :to="row.to" class="board__link">{{
+            row.destination
+          }}</RouterLink>
+          <template v-else>{{ row.destination }}</template>
+          <span v-if="row.detail" class="board__detail">{{ row.detail }}</span>
+        </td>
+        <td class="board__place">{{ row.place }}</td>
+        <td class="board__status">{{ row.status }}</td>
+      </tr>
+    </tbody>
+  </table>
+</template>
+
+<style scoped>
+.board {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 4px;
+  font-family: var(--font-board);
+  text-transform: uppercase;
+}
+
+th {
+  padding: 0 var(--space-4) var(--space-1);
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-align: left;
+}
+
+/* the first column leaves room for the row lamp */
+th:first-child {
+  padding-left: calc(var(--space-4) + 22px);
+}
+
+tr {
+  position: relative;
+}
+
+td {
+  padding: var(--space-3) var(--space-4);
+  background: var(--board);
+  color: var(--letter);
+  font-size: clamp(1.125rem, 1.6vw, 1.625rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  vertical-align: top;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+tbody tr:hover td,
+tbody tr:focus-within td {
+  background: #1a1b1d;
+}
+
+.board__time {
+  position: relative;
+  padding-left: calc(var(--space-4) + 22px);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* each row's lamp: dark at rest, lit on hover or focus, amber while current */
+.board__time::before {
+  content: '';
+  position: absolute;
+  left: var(--space-4);
+  top: calc(var(--space-3) + 0.35em);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #34363a;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+tbody tr:hover .board__time::before,
+tbody tr:focus-within .board__time::before {
+  background: var(--letter);
+}
+
+tr.is-now .board__time::before {
+  background: var(--amber);
+  animation: lamp 2.4s ease-in-out infinite;
+}
+
+@keyframes lamp {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.board__link {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* the whole row is the link's hit area */
+.board__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.board__link:focus-visible {
+  outline: none;
+}
+
+tbody tr:has(.board__link:focus-visible) td {
+  box-shadow:
+    inset 0 2px 0 var(--amber),
+    inset 0 -2px 0 var(--amber);
+}
+
+.board__detail {
+  display: block;
+  margin-top: 2px;
+  color: var(--letter-dim);
+  font-size: 0.75em;
+  letter-spacing: 0.08em;
+}
+
+.board__place {
+  color: var(--letter);
+}
+
+.board__status {
+  white-space: nowrap;
+}
+
+tr.is-now .board__status {
+  color: var(--amber);
+}
+
+tr.is-off .board__status,
+tr.is-planned .board__status {
+  color: var(--letter-dim);
+}
+
+@media (max-width: 720px) {
+  thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  tbody tr {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    margin-bottom: 4px;
+    background: var(--board);
+  }
+
+  td {
+    padding: var(--space-1) var(--space-4);
+    background: transparent;
+  }
+
+  tbody tr:hover td,
+  tbody tr:focus-within td {
+    background: transparent;
+  }
+
+  .board__time {
+    padding-top: var(--space-3);
+  }
+
+  .board__time::before {
+    top: calc(var(--space-3) + 0.35em);
+  }
+
+  .board__destination {
+    padding-top: var(--space-3);
+  }
+
+  .board__place {
+    grid-column: 2;
+    padding-bottom: var(--space-3);
+    color: var(--letter-dim);
+    font-size: 1rem;
+  }
+
+  .board__status {
+    grid-column: 1;
+    grid-row: 2;
+    padding-left: calc(var(--space-4) + 22px);
+    font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  tr.is-now .board__time::before {
+    animation: none;
+  }
+}
+</style>
