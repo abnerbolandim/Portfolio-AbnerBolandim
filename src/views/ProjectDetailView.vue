@@ -373,44 +373,21 @@ const statusTone = computed(() => {
   font-size: 0.9375rem;
 }
 
-.sign {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 52px;
-  padding: var(--space-2) var(--space-6);
-  background: var(--board);
-  color: var(--letter);
-  font-family: var(--font-board);
-  font-size: 1.125rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  text-decoration: none;
-  transition: background-color var(--dur-fast) var(--ease-out);
-}
-
 .info .sign {
   outline: 2px solid var(--steel);
   outline-offset: -2px;
 }
 
-.sign:hover {
-  background: var(--steel-dark);
-}
-
-.sign--amber,
 .info .sign--amber {
   background: var(--amber);
   color: var(--ink);
   outline: 0;
 }
 
-.sign--amber:hover {
+.info .sign--amber:hover {
   background: #ffb940;
 }
 
-.sign:focus-visible,
 .info .sign:focus-visible {
   outline: 3px solid var(--letter);
   outline-offset: 2px;

@@ -10,14 +10,13 @@ import { setHead } from '@/utils/head'
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    { path: '/', name: 'home', component: HomeView, meta: { title: 'Início', partidas: true } },
+    { path: '/', name: 'home', component: HomeView, meta: { title: 'Início' } },
     {
       path: '/projetos',
       name: 'projects',
       component: ProjectsView,
       meta: {
         title: 'Projetos',
-        partidas: true,
         description:
           'Projetos de Abner Bolandim por ano: produtos, sites sob medida e estudos em C#, React, Vue, mobile e Python.',
       },
@@ -27,7 +26,7 @@ const router = createRouter({
       name: 'project-detail',
       component: ProjectDetailView,
       props: true,
-      meta: { title: 'Projeto', partidas: true },
+      meta: { title: 'Projeto' },
     },
     {
       path: '/sobre',
@@ -35,7 +34,6 @@ const router = createRouter({
       component: AboutView,
       meta: {
         title: 'Trajetória',
-        partidas: true,
         description:
           'Trajetória de Abner Bolandim: experiência, formação, competências, certificados, currículo e contato.',
       },

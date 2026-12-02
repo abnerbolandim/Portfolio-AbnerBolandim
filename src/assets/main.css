@@ -1,5 +1,3 @@
-@import '@fontsource-variable/sofia-sans';
-@import '@fontsource-variable/sofia-sans-condensed';
 @import '@fontsource/barlow-condensed/latin-500.css';
 @import '@fontsource/barlow-condensed/latin-700.css';
 @import '@fontsource/barlow-condensed/latin-800.css';
@@ -7,58 +5,10 @@
 @import '@fontsource/barlow/latin-500.css';
 @import '@fontsource/barlow/latin-600.css';
 
+/* painel de partidas: a station concourse in daylight */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* charcoal continuum */
-  --char-deep: #151618;
-  --char: #1b1c1e;
-  --ash: #25272a;
-  --ash-raised: #2d2f33;
-  --rule: #3a3c41;
-
-  /* bone ink */
-  --bone: #e9e4d8;
-  --bone-muted: #aaa598;
-  --bone-faint: #85817a;
-
-  /* emission lines, the only colour on the page */
-  --em-violet: #9277ff;
-  --em-indigo: #7385ff;
-  --em-cyan: #56c5e2;
-  --em-green: #84d37f;
-  --em-sodium: #f4c430;
-  --em-orange: #f08c3e;
-  --em-red: #e65a50;
-
-  --font-display: 'Sofia Sans Condensed Variable', 'Arial Narrow', sans-serif;
-  --font-body: 'Sofia Sans Variable', system-ui, sans-serif;
-
-  --text-label: 0.8125rem;
-  --text-sm: 0.9375rem;
-  --text-base: 1.0625rem;
-  --text-lg: 1.25rem;
-  --text-xl: 1.75rem;
-  --text-2xl: 2.75rem;
-  --text-display: clamp(3.25rem, 9vw, 6rem);
-  --tracking-label: 0.2em;
-
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --space-7: 48px;
-  --space-8: 64px;
-  --space-9: 96px;
-  --space-10: 128px;
-
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-fast: 150ms;
-  --dur: 280ms;
-
-  /* painel de partidas: concourse in daylight */
   --alu: #cdd0d4;
   --alu-hi: #e4e6e9;
   --alu-lo: #b3b7bd;
@@ -77,6 +27,19 @@
   --font-board: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   --font-text: 'Barlow', system-ui, sans-serif;
 
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 150ms;
+
   --max-width: 1200px;
   --gutter: clamp(20px, 5vw, 96px);
 }
@@ -89,33 +52,19 @@
 }
 
 html {
-  scrollbar-color: var(--rule) var(--char-deep);
+  scrollbar-color: var(--steel) var(--alu-lo);
 }
 
+/* brushed aluminium: fine horizontal grain over a soft top-to-bottom sheen */
 body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  color: var(--bone);
-  font-family: var(--font-body);
-  font-size: var(--text-base);
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-  /* faint vertical banding, like the grey continuum on a spectrogram plate */
-  background:
-    repeating-linear-gradient(
-      90deg,
-      transparent 0 3px,
-      rgb(255 255 255 / 0.012) 3px 7px,
-      rgb(0 0 0 / 0.06) 7px 12px
-    ),
-    var(--char);
-}
-
-/* pages already on the board world switch the whole ground to aluminium */
-body:has(.is-partidas) {
   color: var(--ink);
   font-family: var(--font-text);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
   background:
     repeating-linear-gradient(
       180deg,
@@ -126,18 +75,9 @@ body:has(.is-partidas) {
     linear-gradient(180deg, var(--alu-hi), var(--alu) 45%, var(--alu-lo));
 }
 
-body:has(.is-partidas) ::selection {
+::selection {
   background: var(--amber);
   color: var(--ink);
-}
-
-html:has(.is-partidas) {
-  scrollbar-color: var(--steel) var(--alu-lo);
-}
-
-::selection {
-  background: var(--em-sodium);
-  color: var(--char-deep);
 }
 
 #app {
@@ -149,11 +89,10 @@ html:has(.is-partidas) {
 h1,
 h2,
 h3 {
-  font-family: var(--font-display);
-  font-weight: 600;
+  font-family: var(--font-board);
+  font-weight: 800;
   line-height: 0.95;
   text-transform: uppercase;
-  letter-spacing: 0.01em;
   text-wrap: balance;
 }
 
@@ -163,21 +102,13 @@ p {
 }
 
 a {
-  color: var(--bone);
-  text-decoration: underline;
-  text-decoration-color: var(--rule);
-  text-decoration-thickness: 1px;
+  color: inherit;
   text-underline-offset: 0.3em;
-  transition: text-decoration-color var(--dur-fast) var(--ease-out);
-}
-
-a:hover {
-  text-decoration-color: var(--em-sodium);
 }
 
 :focus-visible {
-  outline: 1px dashed var(--em-sodium);
-  outline-offset: 4px;
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
 }
 
 input,
@@ -188,48 +119,45 @@ select {
 }
 
 input {
-  caret-color: var(--em-sodium);
+  caret-color: var(--amber);
 }
 
-.label {
-  font-size: var(--text-label);
-  font-weight: 500;
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  color: var(--bone-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-/* outlined plate with one hairline on the left; focus turns it dashed */
-.button {
+/* actions are signs: black plates, the main one lit amber */
+.sign {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  padding: var(--space-2) var(--space-5);
-  border: 1px solid var(--rule);
-  border-left: 2px solid var(--bone-faint);
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  justify-content: center;
+  min-height: 52px;
+  padding: var(--space-2) var(--space-6);
+  background: var(--board);
+  color: var(--letter);
+  font-family: var(--font-board);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   text-decoration: none;
-  transition: border-color var(--dur-fast) var(--ease-out);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
 }
 
-.button:hover {
-  border-color: var(--bone-muted);
+.sign:hover {
+  background: var(--steel-dark);
 }
 
-.button--primary,
-.button--primary:hover {
-  border-left-color: var(--em-sodium);
+.sign--amber {
+  background: var(--amber);
+  color: var(--ink);
 }
 
-.button:focus-visible {
-  outline: none;
-  border-style: dashed;
-  border-color: var(--em-sodium);
+.sign--amber:hover {
+  background: #ffb940;
+}
+
+.sign:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
 }
 
 .sr-only {
@@ -251,11 +179,6 @@ input {
 main.container {
   flex: 1;
   padding-block: var(--space-7) var(--space-9);
-}
-
-.section-title {
-  font-size: var(--text-2xl);
-  margin-bottom: var(--space-5);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -138,43 +138,6 @@ const featured = computed(() => projectRows(store.featuredProjects))
   gap: var(--space-3);
 }
 
-/* actions are signs: black plates, the primary one lit amber */
-.sign {
-  display: inline-flex;
-  align-items: center;
-  min-height: 52px;
-  padding: var(--space-2) var(--space-6);
-  background: var(--board);
-  color: var(--letter);
-  font-family: var(--font-board);
-  font-size: 1.125rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  text-decoration: none;
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out);
-}
-
-.sign:hover {
-  background: var(--steel-dark);
-}
-
-.sign--amber {
-  background: var(--amber);
-  color: var(--ink);
-}
-
-.sign--amber:hover {
-  background: #ffb940;
-}
-
-.sign:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 3px;
-}
-
 .block {
   margin-top: var(--space-9);
 }
