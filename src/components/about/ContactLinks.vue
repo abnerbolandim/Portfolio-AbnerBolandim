@@ -114,8 +114,9 @@ async function copyEmail(email: string) {
 
 .contacts__link:focus-visible,
 .contacts__copy:focus-visible {
-  outline: 2px solid var(--amber);
-  outline-offset: 3px;
+  outline: 3px solid var(--amber);
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px var(--ink);
 }
 
 .contacts__copy {

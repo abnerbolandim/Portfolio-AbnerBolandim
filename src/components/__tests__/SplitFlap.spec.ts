@@ -33,6 +33,17 @@ describe('SplitFlap', () => {
     expect(wrapper.findAll('.flaps__word')).toHaveLength(2)
   })
 
+  it('não deixa um separador sozinho no fim da linha', () => {
+    const wrapper = mount(SplitFlap, {
+      props: { segments: [{ text: 'KodaPet · App' }], animate: false },
+    })
+    const words = wrapper.findAll('.flaps__word')
+    expect(words).toHaveLength(2)
+    // "·" travels with "App", with a gap between them
+    expect(words[1]!.findAll('.flap__top').map((f) => f.text())).toEqual(['·', 'A', 'P', 'P'])
+    expect(words[1]!.find('.flaps__gap').exists()).toBe(true)
+  })
+
   it('gira as palhetas e termina no texto certo', async () => {
     vi.useFakeTimers()
     const wrapper = mount(SplitFlap, { props: { segments: [{ text: 'Júnior' }] } })

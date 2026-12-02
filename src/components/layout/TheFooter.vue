@@ -65,8 +65,9 @@ const year = new Date().getFullYear()
 }
 
 .footer__links a:focus-visible {
-  outline: 2px solid var(--amber);
-  outline-offset: 2px;
+  outline: 3px solid var(--amber);
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px var(--ink);
 }
 
 .footer__years {

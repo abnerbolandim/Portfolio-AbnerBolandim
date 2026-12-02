@@ -66,13 +66,9 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   background:
-    repeating-linear-gradient(
-      180deg,
-      rgb(255 255 255 / 0.16) 0 1px,
-      transparent 1px 2px,
-      rgb(0 0 0 / 0.03) 2px 3px
-    ),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='320'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.7' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
     linear-gradient(180deg, var(--alu-hi), var(--alu) 45%, var(--alu-lo));
+  background-blend-mode: soft-light, normal;
 }
 
 ::selection {
@@ -107,8 +103,9 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 3px;
+  outline: 3px solid var(--amber);
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px var(--ink);
 }
 
 input,
@@ -156,8 +153,9 @@ input {
 }
 
 .sign:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 3px;
+  outline: 3px solid var(--amber);
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px var(--ink);
 }
 
 .sr-only {

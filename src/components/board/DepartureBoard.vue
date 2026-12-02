@@ -187,6 +187,11 @@ tbody tr:has(.board__link:focus-visible) td {
   flex-wrap: nowrap;
 }
 
+/* small flaps read better a step lighter */
+.board__status :deep(.flap) {
+  font-weight: 700;
+}
+
 @media (max-width: 720px) {
   thead {
     position: absolute;

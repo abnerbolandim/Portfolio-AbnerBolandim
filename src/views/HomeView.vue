@@ -51,7 +51,10 @@ const featured = computed(() => projectRows(store.featuredProjects))
         <SplitFlap :segments="[{ text: 'Abner' }, { text: 'Bolandim' }]" :animate="playIntro" />
       </h1>
       <p class="hero__role">
-        <SplitFlap :segments="[{ text: 'Full Stack Júnior', amber: true }]" :animate="playIntro" />
+        <SplitFlap
+          :segments="[{ text: 'Full Stack', amber: true }, { text: '· C# + React' }]"
+          :animate="playIntro"
+        />
       </p>
     </div>
 
@@ -188,7 +191,8 @@ const featured = computed(() => projectRows(store.featuredProjects))
 }
 
 .block__more:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 3px;
+  outline: 3px solid var(--amber);
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px var(--ink);
 }
 </style>

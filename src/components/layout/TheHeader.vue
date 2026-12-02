@@ -117,8 +117,9 @@ const isCurrent = (match?: string) =>
 
 .header__name:focus-visible,
 .header__link:focus-visible {
-  outline: 2px solid var(--amber);
-  outline-offset: 2px;
+  outline: 3px solid var(--amber);
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px var(--ink);
 }
 
 @media (max-width: 960px) {
@@ -128,14 +129,17 @@ const isCurrent = (match?: string) =>
 }
 
 @media (max-width: 600px) {
+  /* phones: the four signs fit one row under the name */
   .header__nav {
-    gap: 0 var(--space-4);
-    font-size: 0.9375rem;
-    letter-spacing: 0.1em;
+    flex-wrap: nowrap;
+    gap: 0 var(--space-3);
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
   }
 
   .header__link {
-    min-height: 40px;
+    gap: 0.4em;
+    min-height: 44px;
   }
 }
 </style>

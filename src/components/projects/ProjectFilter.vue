@@ -75,8 +75,9 @@ button[aria-pressed='true']::before {
 }
 
 button:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 2px;
+  outline: 3px solid var(--amber);
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px var(--ink);
 }
 
 .filter__count {

@@ -328,8 +328,9 @@ const statusTone = computed(() => {
 }
 
 .info__facts a:focus-visible {
-  outline: 2px solid var(--amber);
-  outline-offset: 2px;
+  outline: 3px solid var(--amber);
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px var(--ink);
 }
 
 /* share of the work as a row of lamps, lit up to the share */
@@ -389,8 +390,9 @@ const statusTone = computed(() => {
 }
 
 .info .sign:focus-visible {
-  outline: 3px solid var(--letter);
-  outline-offset: 2px;
+  outline: 3px solid var(--amber);
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px var(--ink);
 }
 
 .detail__group {
@@ -431,8 +433,9 @@ const statusTone = computed(() => {
 }
 
 .pager:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 3px;
+  outline: 3px solid var(--amber);
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px var(--ink);
 }
 
 .pager__label {

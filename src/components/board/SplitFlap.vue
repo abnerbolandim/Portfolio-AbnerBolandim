@@ -87,14 +87,26 @@ function settled(): Cell[] {
   return next
 }
 
-// words never break across lines; the gap between them is one cell wide
+// words never break across lines; the gap between them is one cell wide.
+// a lone separator like "·" or "+" rides with the next word (-1 marks the gap inside)
 const words = computed(() => {
   const list: number[][] = [[]]
   cells.value.forEach((cell, i) => {
     if (cell.char === ' ') list.push([])
     else list[list.length - 1]!.push(i)
   })
-  return list.filter((w) => w.length)
+  const grouped: number[][] = []
+  let carry: number[] = []
+  for (const word of list.filter((w) => w.length)) {
+    const symbolOnly = word.every((i) => !/[\p{L}\p{N}]/u.test(cells.value[i]!.char))
+    if (symbolOnly) carry = [...carry, ...word, -1]
+    else {
+      grouped.push([...carry, ...word])
+      carry = []
+    }
+  }
+  if (carry.length) grouped.push(carry.slice(0, -1))
+  return grouped
 })
 
 function play() {
@@ -146,22 +158,28 @@ onBeforeUnmount(() => {
     <span class="sr-only">{{ segments.map((s) => s.text).join(' ') }}</span>
     <span class="flaps__row" aria-hidden="true">
       <span v-for="(word, w) in words" :key="w" class="flaps__word">
-        <span
-          v-for="i in word"
-          :key="i"
-          class="flap"
-          :class="{ 'is-amber': cells[i]!.amber, 'is-dim': cells[i]!.dim, 'is-red': cells[i]!.red }"
-        >
-          <span class="flap__half flap__top"
-            ><span>{{ cells[i]!.shown }}</span></span
+        <template v-for="(i, n) in word" :key="i < 0 ? `gap-${n}` : i">
+          <span v-if="i < 0" class="flaps__gap" />
+          <span
+            v-else
+            class="flap"
+            :class="{
+              'is-amber': cells[i]!.amber,
+              'is-dim': cells[i]!.dim,
+              'is-red': cells[i]!.red,
+            }"
           >
-          <span class="flap__half flap__bottom"
-            ><span>{{ cells[i]!.falling ?? cells[i]!.shown }}</span></span
-          >
-          <span v-if="cells[i]!.falling" class="flap__half flap__fall"
-            ><span>{{ cells[i]!.falling }}</span></span
-          >
-        </span>
+            <span class="flap__half flap__top"
+              ><span>{{ cells[i]!.shown }}</span></span
+            >
+            <span class="flap__half flap__bottom"
+              ><span>{{ cells[i]!.falling ?? cells[i]!.shown }}</span></span
+            >
+            <span v-if="cells[i]!.falling" class="flap__half flap__fall"
+              ><span>{{ cells[i]!.falling }}</span></span
+            >
+          </span>
+        </template>
       </span>
     </span>
   </span>
@@ -181,6 +199,11 @@ onBeforeUnmount(() => {
 .flaps__word {
   display: flex;
   gap: calc(var(--cell, 64px) * 0.06);
+}
+
+/* the space inside a word group, as wide as the space between words */
+.flaps__gap {
+  width: calc(var(--cell, 64px) * 0.88);
 }
 
 .flap {

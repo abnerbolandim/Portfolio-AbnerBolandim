@@ -7,7 +7,7 @@ export interface ContactLink {
 export const profile = {
   name: 'Abner Bolandim',
   role: 'Desenvolvedor Full Stack Júnior',
-  headline: 'Um ano de C# e React em produção na AlfaTrailer.',
+  headline: 'Um ano de C# e React em produção na AlfaTrailer, até novembro de 2026.',
   location: "Santa Bárbara d'Oeste, SP",
   about: [
     'Comecei a programar em 2020, no técnico da ETEC, com React, JavaScript e Python. No estágio na Varixx trabalhei com PHP e Laravel e com aplicações internas em C#.',
