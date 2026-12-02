@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
-import ProjectCard from '@/components/projects/ProjectCard.vue'
+import SplitFlap from '@/components/board/SplitFlap.vue'
+import DepartureBoard from '@/components/board/DepartureBoard.vue'
 import ProjectFilter from '@/components/projects/ProjectFilter.vue'
 import { useProjectsStore } from '@/stores/projects'
-import type { Project } from '@/types/project'
+import { CATEGORY_LABELS } from '@/types/project'
+import { projectRows } from '@/utils/board'
 
 const store = useProjectsStore()
 const { projects, selectedCategory, filteredProjects, availableCategories } = storeToRefs(store)
@@ -15,25 +17,27 @@ const counts = computed(() => {
   return result
 })
 
-// the list is already newest first, so groups come out in order
-const byYear = computed(() => {
-  const groups: { year: string; items: Project[] }[] = []
-  for (const p of filteredProjects.value) {
-    const year = p.startedAt.slice(0, 4)
-    const last = groups[groups.length - 1]
-    if (last?.year === year) last.items.push(p)
-    else groups.push({ year, items: [p] })
-  }
-  return groups
+const rows = computed(() => projectRows(filteredProjects.value))
+
+// the small board over the list flips to the chosen platform and its count
+const headline = computed(() => {
+  const n = filteredProjects.value.length
+  const platform =
+    selectedCategory.value === 'all' ? 'Todos' : CATEGORY_LABELS[selectedCategory.value]
+  return [{ text: platform, amber: true }, { text: `${n} ${n === 1 ? 'projeto' : 'projetos'}` }]
 })
 </script>
 
 <template>
-  <section>
-    <h1 class="projects__title">Projetos</h1>
+  <section aria-labelledby="projects-title">
+    <h1 id="projects-title" class="projects__title">Projetos</h1>
     <p class="projects__intro">
       Do primeiro site feito na ETEC ao KodaPet. Os mais novos vêm primeiro.
     </p>
+
+    <div class="projects__board" aria-hidden="true">
+      <SplitFlap :segments="headline" />
+    </div>
 
     <ProjectFilter
       v-model="selectedCategory"
@@ -43,74 +47,41 @@ const byYear = computed(() => {
     />
     <p class="sr-only" aria-live="polite">{{ filteredProjects.length }} projetos na lista</p>
 
-    <template v-if="filteredProjects.length">
-      <section
-        v-for="group in byYear"
-        :key="group.year"
-        class="projects__year"
-        :aria-labelledby="`ano-${group.year}`"
-      >
-        <h2 :id="`ano-${group.year}`" class="projects__year-label">{{ group.year }}</h2>
-        <div class="projects__list">
-          <ProjectCard v-for="project in group.items" :key="project.slug" :project="project" />
-        </div>
-      </section>
-    </template>
-    <p v-else class="projects__empty">Nenhum projeto nesta categoria ainda.</p>
+    <DepartureBoard
+      :key="selectedCategory"
+      :rows="rows"
+      :columns="['Início', 'Projeto', 'Plataforma', 'Status']"
+      labelledby="projects-title"
+    />
   </section>
 </template>
 
 <style scoped>
 .projects__title {
-  font-size: var(--text-display);
-  font-weight: 700;
+  color: var(--ink);
+  font-family: var(--font-board);
+  font-size: clamp(3.5rem, 9vw, 6rem);
+  font-weight: 800;
+  line-height: 0.88;
 }
 
 .projects__intro {
   margin-top: var(--space-4);
-  color: var(--bone-muted);
-  font-size: var(--text-lg);
+  color: var(--ink-soft);
+  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+  font-weight: 500;
+}
+
+.projects__board {
+  --cell: clamp(18px, 3.4vw, 40px);
+  display: inline-block;
+  margin-top: var(--space-6);
+  padding: clamp(10px, 1.4vw, 16px);
+  background: var(--board);
+  border: 5px solid var(--steel);
 }
 
 .projects__filter {
-  margin-block: var(--space-7) var(--space-6);
-}
-
-.projects__year {
-  display: grid;
-  grid-template-columns: 6rem minmax(0, 1fr);
-  gap: var(--space-5);
-  padding-block: var(--space-5);
-  border-top: 1px solid var(--rule);
-}
-
-.projects__year-label {
-  position: sticky;
-  top: var(--space-5);
-  align-self: start;
-  font-size: var(--text-xl);
-  font-weight: 500;
-  color: var(--bone-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.projects__list {
-  display: grid;
-  gap: var(--space-2);
-}
-
-.projects__empty {
-  color: var(--bone-muted);
-}
-
-@media (max-width: 720px) {
-  .projects__year {
-    grid-template-columns: 1fr;
-    gap: var(--space-3);
-  }
-
-  .projects__year-label {
-    position: static;
-  }
+  margin-block: var(--space-5) var(--space-6);
 }
 </style>

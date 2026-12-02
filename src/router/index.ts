@@ -17,6 +17,7 @@ const router = createRouter({
       component: ProjectsView,
       meta: {
         title: 'Projetos',
+        partidas: true,
         description:
           'Projetos de Abner Bolandim por ano: produtos, sites sob medida e estudos em C#, React, Vue, mobile e Python.',
       },
