@@ -41,6 +41,14 @@ describe('ProjectDetailView', () => {
     expect(pager).not.toContain('Mais novo')
   })
 
+  it('mostra início, plataforma, tipo e status no portão', () => {
+    const strip = mountDetail('koda-mobile').find('.gate__strip').text()
+    expect(strip).toContain('abr 2026')
+    expect(strip).toContain('Mobile')
+    expect(strip).toContain('Produto')
+    expect(strip).toContain('Concluído')
+  })
+
   it('avisa quando o projeto não existe', () => {
     expect(mountDetail('nao-existe').text()).toContain('Projeto não encontrado')
   })

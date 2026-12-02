@@ -27,7 +27,7 @@ const router = createRouter({
       name: 'project-detail',
       component: ProjectDetailView,
       props: true,
-      meta: { title: 'Projeto' },
+      meta: { title: 'Projeto', partidas: true },
     },
     {
       path: '/sobre',

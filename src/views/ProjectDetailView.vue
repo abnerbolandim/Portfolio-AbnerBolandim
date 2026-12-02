@@ -1,17 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
-import TechBadge from '@/components/projects/TechBadge.vue'
+import SplitFlap from '@/components/board/SplitFlap.vue'
+import DepartureBoard from '@/components/board/DepartureBoard.vue'
 import { useProjectsStore } from '@/stores/projects'
-import {
-  CATEGORY_LABELS,
-  CATEGORY_LINES,
-  CONTEXT_LABELS,
-  STATUS_LABELS,
-  type Project,
-} from '@/types/project'
-import { formatRange } from '@/utils/date'
-import { FIRST_YEAR, placeProjects } from '@/utils/rail'
+import { CATEGORY_LABELS, CONTEXT_LABELS, STATUS_LABELS, type Project } from '@/types/project'
+import { projectRows } from '@/utils/board'
+import { formatMonth, formatRange } from '@/utils/date'
 
 const props = defineProps<{ slug: string }>()
 const store = useProjectsStore()
@@ -24,7 +19,7 @@ const groupName = computed(() => project.value?.title.split(' · ')[0])
 const siblings = computed(() => {
   const current = project.value
   if (!current?.group) return []
-  return store.projects.filter((p) => p.group === current.group && p !== current)
+  return projectRows(store.projects.filter((p) => p.group === current.group && p !== current))
 })
 
 // list is newest first
@@ -32,46 +27,44 @@ const index = computed(() => store.projects.findIndex((p) => p.slug === props.sl
 const newer = computed<Project | undefined>(() => store.projects[index.value - 1])
 const older = computed<Project | undefined>(() => store.projects[index.value + 1])
 
-const lines = computed(() => placeProjects(store.projects))
+const statusTone = computed(() => {
+  const status = project.value?.status
+  return { amber: status === 'em-andamento', dim: status === 'planejado' }
+})
 </script>
 
 <template>
-  <article
-    v-if="project"
-    :key="project.slug"
-    class="detail"
-    :style="{ '--c': CATEGORY_LINES[project.category] }"
-  >
-    <RouterLink to="/projetos" class="detail__back">← Todos os projetos</RouterLink>
+  <article v-if="project" :key="project.slug" class="detail">
+    <RouterLink to="/projetos" class="detail__back">Todas as partidas</RouterLink>
 
-    <header class="detail__head">
-      <h1 class="detail__title">{{ project.title }}</h1>
-      <p class="detail__summary">{{ project.summary }}</p>
+    <!-- the gate screen: name on flaps, the departure facts in a strip below -->
+    <header class="gate">
+      <h1 class="gate__title">
+        <SplitFlap :segments="[{ text: project.title }]" />
+      </h1>
+      <dl class="gate__strip">
+        <div>
+          <dt>Início</dt>
+          <dd>{{ formatMonth(project.startedAt) }}</dd>
+        </div>
+        <div>
+          <dt>Plataforma</dt>
+          <dd>{{ CATEGORY_LABELS[project.category] }}</dd>
+        </div>
+        <div>
+          <dt>Tipo</dt>
+          <dd>{{ CONTEXT_LABELS[project.context] }}</dd>
+        </div>
+        <div>
+          <dt>Status</dt>
+          <dd class="gate__status">
+            <SplitFlap :segments="[{ text: STATUS_LABELS[project.status], ...statusTone }]" />
+          </dd>
+        </div>
+      </dl>
     </header>
 
-    <!-- where this one sits on the 2020 → today rail -->
-    <div class="mini" aria-hidden="true">
-      <div class="mini__lines">
-        <span
-          v-for="line in lines"
-          :key="line.project.slug"
-          class="mini__line"
-          :class="{
-            'is-this': line.project === project,
-            'is-open': line.project.status === 'em-andamento',
-          }"
-          :style="{
-            left: `${line.x}%`,
-            height: `${line.height}%`,
-            '--c': CATEGORY_LINES[line.project.category],
-          }"
-        />
-      </div>
-      <div class="mini__axis label">
-        <span>{{ FIRST_YEAR }}</span>
-        <span>hoje</span>
-      </div>
-    </div>
+    <p class="detail__summary">{{ project.summary }}</p>
 
     <div class="detail__body">
       <div class="detail__plate">
@@ -84,22 +77,14 @@ const lines = computed(() => placeProjects(store.projects))
         <p v-for="(text, i) in paragraphs" :key="i">{{ text }}</p>
       </div>
 
-      <aside class="detail__aside">
-        <dl class="detail__facts">
+      <aside class="info" aria-label="Ficha do projeto">
+        <dl class="info__facts">
           <div>
-            <dt class="label">Período</dt>
+            <dt>Período</dt>
             <dd>{{ formatRange(project.startedAt, project.endedAt) }}</dd>
           </div>
-          <div>
-            <dt class="label">Tipo</dt>
-            <dd>{{ CONTEXT_LABELS[project.context] }} · {{ CATEGORY_LABELS[project.category] }}</dd>
-          </div>
-          <div>
-            <dt class="label">Status</dt>
-            <dd>{{ STATUS_LABELS[project.status] }}</dd>
-          </div>
           <div v-if="project.collaborators?.length">
-            <dt class="label">Feito com</dt>
+            <dt>Feito com</dt>
             <dd>
               <template v-for="(person, i) in project.collaborators" :key="person.name">
                 <template v-if="i">, </template>
@@ -111,27 +96,29 @@ const lines = computed(() => placeProjects(store.projects))
             </dd>
           </div>
           <div v-if="project.contribution !== undefined">
-            <dt class="label">Minha parte</dt>
+            <dt>Minha parte</dt>
             <dd>
               cerca de {{ project.contribution }}%
-              <span class="detail__share" :style="{ '--share': `${project.contribution}%` }" />
+              <span class="info__share" :style="{ '--share': `${project.contribution}%` }" />
             </dd>
           </div>
           <div>
-            <dt class="label">Tecnologias</dt>
-            <dd class="detail__techs">
-              <TechBadge v-for="tech in project.technologies" :key="tech" :label="tech" />
+            <dt>Tecnologias</dt>
+            <dd>
+              <ul class="info__techs">
+                <li v-for="tech in project.technologies" :key="tech">{{ tech }}</li>
+              </ul>
             </dd>
           </div>
         </dl>
 
-        <div class="detail__links">
+        <div class="info__links">
           <a
             v-if="project.demoUrl"
             :href="project.demoUrl"
             target="_blank"
             rel="noopener"
-            class="button button--primary"
+            class="sign sign--amber"
             >Ver no ar</a
           >
           <a
@@ -139,11 +126,11 @@ const lines = computed(() => placeProjects(store.projects))
             :href="project.repositoryUrl"
             target="_blank"
             rel="noopener"
-            class="button"
-            :class="{ 'button--primary': !project.demoUrl }"
+            class="sign"
+            :class="{ 'sign--amber': !project.demoUrl }"
             >Ver código</a
           >
-          <p v-else-if="project.privateRepo" class="detail__private">
+          <p v-else-if="project.privateRepo" class="info__private">
             O código fica num repositório privado.
           </p>
         </div>
@@ -151,233 +138,340 @@ const lines = computed(() => placeProjects(store.projects))
     </div>
 
     <section v-if="siblings.length" class="detail__group" aria-labelledby="group-title">
-      <h2 id="group-title" class="detail__group-title">Também no {{ groupName }}</h2>
-      <ul>
-        <li v-for="p in siblings" :key="p.slug" :style="{ '--c': CATEGORY_LINES[p.category] }">
-          <RouterLink :to="{ name: 'project-detail', params: { slug: p.slug } }">{{
-            p.title
-          }}</RouterLink>
-          <span>{{ p.summary }}</span>
-        </li>
-      </ul>
+      <h2 id="group-title" class="detail__heading">Também no {{ groupName }}</h2>
+      <DepartureBoard
+        :rows="siblings"
+        :columns="['Início', 'Projeto', 'Plataforma', 'Status']"
+        labelledby="group-title"
+      />
     </section>
 
     <nav class="detail__pager" aria-label="Outros projetos">
       <RouterLink
         v-if="older"
         :to="{ name: 'project-detail', params: { slug: older.slug } }"
-        class="detail__pager-link"
+        class="pager"
       >
-        <span class="label">← Mais antigo</span>
-        {{ older.title }}
+        <span class="pager__label">Mais antigo</span>
+        <span class="pager__title">{{ older.title }}</span>
       </RouterLink>
       <RouterLink
         v-if="newer"
         :to="{ name: 'project-detail', params: { slug: newer.slug } }"
-        class="detail__pager-link detail__pager-link--next"
+        class="pager pager--next"
       >
-        <span class="label">Mais novo →</span>
-        {{ newer.title }}
+        <span class="pager__label">Mais novo</span>
+        <span class="pager__title">{{ newer.title }}</span>
       </RouterLink>
     </nav>
   </article>
 
   <section v-else class="missing">
-    <h1 class="detail__title">Projeto não encontrado</h1>
+    <div class="gate">
+      <h1 class="gate__title">
+        <SplitFlap :segments="[{ text: 'Projeto não encontrado' }]" />
+      </h1>
+    </div>
     <p>Esse endereço não leva a nenhum projeto. Talvez o nome tenha mudado.</p>
-    <RouterLink to="/projetos" class="button">Ver todos os projetos</RouterLink>
+    <RouterLink to="/projetos" class="sign sign--amber">Ver todos os projetos</RouterLink>
   </section>
 </template>
 
 <style scoped>
 .detail__back {
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
-  letter-spacing: 0.12em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 44px;
+  color: var(--ink);
+  font-family: var(--font-board);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--bone-muted);
   text-decoration: none;
 }
 
+/* a small arrow plate pointing back to the board */
+.detail__back::before {
+  content: '';
+  width: 0.7em;
+  height: 0.7em;
+  background: var(--ink);
+  clip-path: polygon(100% 0, 0 50%, 100% 100%);
+}
+
 .detail__back:hover {
-  color: var(--bone);
+  text-decoration: underline;
+  text-decoration-color: var(--amber);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.35em;
 }
 
-.detail__head {
-  margin-top: var(--space-6);
+.gate {
+  margin-top: var(--space-4);
+  background: var(--board);
+  border: 6px solid var(--steel);
+  box-shadow:
+    inset 0 0 0 2px #000,
+    0 24px 48px -24px rgb(22 23 26 / 0.55);
 }
 
-.detail__title {
-  font-size: clamp(2.5rem, 7vw, 4.5rem);
+.gate__title {
+  --cell: clamp(18px, calc((min(100vw, var(--max-width)) - 2 * var(--gutter) - 56px) / 22), 52px);
+  padding: clamp(12px, 2vw, 24px);
+}
+
+.gate__strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  border-top: 2px solid #000;
+  font-family: var(--font-board);
+  text-transform: uppercase;
+}
+
+.gate__strip div {
+  padding: var(--space-3) clamp(12px, 2vw, 24px);
+}
+
+.gate__strip div + div {
+  border-left: 2px solid #000;
+}
+
+.gate__strip dt {
+  color: var(--letter-dim);
+  font-size: 0.8125rem;
   font-weight: 700;
-  max-width: 16ch;
+  letter-spacing: 0.2em;
+}
+
+.gate__strip dd {
+  margin: var(--space-1) 0 0;
+  color: var(--letter);
+  font-size: clamp(1.125rem, 1.8vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.gate__status {
+  --cell: clamp(0.9rem, 1.4vw, 1.2rem);
 }
 
 .detail__summary {
-  margin-top: var(--space-4);
-  font-size: var(--text-lg);
-  color: var(--bone-muted);
-}
-
-.mini {
-  margin-top: var(--space-7);
-}
-
-.mini__lines {
-  position: relative;
-  height: 40px;
-  border-bottom: 1px solid var(--bone-faint);
-}
-
-.mini__line {
-  position: absolute;
-  bottom: 0;
-  width: 1px;
-  background: var(--bone-faint);
-  opacity: 0.6;
-}
-
-.mini__line.is-this {
-  width: 2px;
-  margin-left: -0.5px;
-  background: var(--c);
-  opacity: 1;
-}
-
-.mini__line.is-this.is-open {
-  background: repeating-linear-gradient(to top, var(--c) 0 4px, transparent 4px 7px);
-}
-
-.mini__axis {
-  display: flex;
-  justify-content: space-between;
-  margin-top: var(--space-2);
+  max-width: 44ch;
+  margin-top: var(--space-6);
+  color: var(--ink);
+  font-size: clamp(1.25rem, 2vw, 1.625rem);
+  font-weight: 500;
+  line-height: 1.3;
 }
 
 .detail__body {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(15rem, 20rem);
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
   gap: var(--space-7);
   margin-top: var(--space-7);
   align-items: start;
 }
 
 .detail__plate {
-  position: relative;
   display: grid;
   gap: var(--space-4);
-  padding: var(--space-6) var(--space-7);
-  background: var(--ash);
-}
-
-.detail__plate::before {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 2px;
-  background: var(--c);
+  color: var(--ink);
+  font-size: 1.125rem;
+  line-height: 1.6;
 }
 
 .detail__image {
   width: 100%;
   height: auto;
-  border: 1px solid var(--rule);
+  border: 6px solid var(--steel);
 }
 
-.detail__facts {
-  display: grid;
-  gap: var(--space-4);
+/* the info panel: a small black board with ruled rows */
+.info {
+  background: var(--board);
+  color: var(--letter);
+}
+
+.info__facts {
   margin: 0;
 }
 
-.detail__facts div {
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--rule);
+.info__facts div {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 2px solid #000;
 }
 
-.detail__facts dd {
+.info__facts dt {
+  color: var(--letter-dim);
+  font-family: var(--font-board);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.info__facts dd {
   margin: var(--space-1) 0 0;
+  font-family: var(--font-board);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
 }
 
-.detail__share {
+.info__facts a {
+  color: var(--amber);
+  text-decoration-color: var(--amber);
+  text-underline-offset: 0.25em;
+}
+
+.info__facts a:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+
+/* share of the work as a row of lamps, lit up to the share */
+.info__share {
   display: block;
-  height: 2px;
+  height: 8px;
   margin-top: var(--space-2);
-  background: linear-gradient(to right, var(--c) var(--share), var(--rule) var(--share));
+  background:
+    repeating-linear-gradient(
+      to right,
+      transparent 0 calc(10% - 3px),
+      var(--board) calc(10% - 3px) 10%
+    ),
+    linear-gradient(to right, var(--amber) var(--share), #34363a var(--share));
 }
 
-.detail__techs {
+.info__techs {
   display: flex;
   flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+  padding: 0;
+  list-style: none;
+}
+
+.info__techs li {
+  padding: 2px var(--space-2);
+  background: var(--flap);
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+}
+
+.info__links {
+  display: grid;
   gap: var(--space-2);
+  padding: var(--space-4);
 }
 
-.detail__links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-top: var(--space-6);
+.info__private {
+  color: var(--letter-dim);
+  font-size: 0.9375rem;
 }
 
-.detail__private {
-  color: var(--bone-muted);
-  font-size: var(--text-sm);
+.sign {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: var(--space-2) var(--space-6);
+  background: var(--board);
+  color: var(--letter);
+  font-family: var(--font-board);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.info .sign {
+  outline: 2px solid var(--steel);
+  outline-offset: -2px;
+}
+
+.sign:hover {
+  background: var(--steel-dark);
+}
+
+.sign--amber,
+.info .sign--amber {
+  background: var(--amber);
+  color: var(--ink);
+  outline: 0;
+}
+
+.sign--amber:hover {
+  background: #ffb940;
+}
+
+.sign:focus-visible,
+.info .sign:focus-visible {
+  outline: 3px solid var(--letter);
+  outline-offset: 2px;
 }
 
 .detail__group {
   margin-top: var(--space-9);
 }
 
-.detail__group-title {
-  font-size: var(--text-xl);
-}
-
-.detail__group ul {
-  display: grid;
-  gap: var(--space-2);
-  margin-top: var(--space-4);
-  padding: 0;
-  list-style: none;
-}
-
-.detail__group li {
-  display: grid;
-  gap: var(--space-1);
-  padding: var(--space-2) 0 var(--space-2) var(--space-4);
-  border-left: 2px solid var(--c);
-}
-
-.detail__group li span {
-  color: var(--bone-muted);
-  font-size: var(--text-sm);
+.detail__heading {
+  margin-bottom: var(--space-4);
+  color: var(--ink);
+  font-family: var(--font-board);
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  font-weight: 800;
+  line-height: 0.9;
 }
 
 .detail__pager {
   display: flex;
   justify-content: space-between;
-  gap: var(--space-5);
+  gap: var(--space-3);
   margin-top: var(--space-9);
-  padding-top: var(--space-5);
-  border-top: 1px solid var(--rule);
 }
 
-.detail__pager-link {
+.pager {
   display: grid;
   gap: var(--space-1);
-  max-width: 45%;
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-weight: 600;
+  max-width: 48%;
+  padding: var(--space-4) var(--space-5);
+  background: var(--board);
+  color: var(--letter);
+  font-family: var(--font-board);
   text-transform: uppercase;
   text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease-out);
 }
 
-.detail__pager-link:hover {
-  text-decoration: underline;
-  text-decoration-color: var(--em-sodium);
+.pager:hover {
+  background: var(--steel-dark);
 }
 
-.detail__pager-link--next {
+.pager:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.pager__label {
+  color: var(--amber);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.pager__title {
+  font-size: clamp(1.125rem, 1.8vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.pager--next {
   margin-left: auto;
   text-align: right;
 }
@@ -386,15 +480,43 @@ const lines = computed(() => placeProjects(store.projects))
   display: grid;
   gap: var(--space-5);
   justify-items: start;
+  color: var(--ink);
+  font-size: 1.125rem;
+}
+
+.missing .gate {
+  margin-top: 0;
 }
 
 @media (max-width: 860px) {
   .detail__body {
     grid-template-columns: 1fr;
   }
+}
 
-  .detail__plate {
-    padding: var(--space-5);
+@media (max-width: 600px) {
+  .gate__title {
+    --cell: calc((100vw - 2 * var(--gutter) - 36px) / 11);
+  }
+
+  .gate__strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gate__strip div:nth-child(3) {
+    border-left: 0;
+  }
+
+  .gate__strip div:nth-child(n + 3) {
+    border-top: 2px solid #000;
+  }
+
+  .detail__pager {
+    flex-direction: column;
+  }
+
+  .pager {
+    max-width: none;
   }
 }
 </style>
