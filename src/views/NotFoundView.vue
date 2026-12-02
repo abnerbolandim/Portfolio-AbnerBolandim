@@ -1,37 +1,99 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
+import SplitFlap from '@/components/board/SplitFlap.vue'
+
+const route = useRoute()
 </script>
 
 <template>
-  <section class="missing">
-    <h1 class="missing__title">Página não encontrada</h1>
+  <section class="missing" aria-labelledby="missing-title">
+    <div class="missing__board">
+      <h1 id="missing-title" class="missing__title">
+        <SplitFlap :segments="[{ text: 'Partida cancelada', red: true }]" />
+        <span class="sr-only">: página não encontrada</span>
+      </h1>
+      <dl class="missing__strip">
+        <div>
+          <dt>Destino</dt>
+          <dd>{{ route.path }}</dd>
+        </div>
+        <div>
+          <dt>Status</dt>
+          <dd class="missing__status">Página não encontrada</dd>
+        </div>
+      </dl>
+    </div>
+
     <p class="missing__text">
-      Nada registrado neste endereço. Talvez o link esteja errado ou a página tenha mudado de lugar.
+      Nada sai deste endereço. Talvez o link esteja errado ou a página tenha mudado de lugar.
     </p>
     <div class="missing__actions">
-      <RouterLink to="/" class="button button--primary">Ir para o início</RouterLink>
-      <RouterLink to="/projetos" class="button">Ver projetos</RouterLink>
+      <RouterLink to="/" class="sign sign--amber">Ir para as partidas</RouterLink>
+      <RouterLink to="/projetos" class="sign">Ver projetos</RouterLink>
     </div>
   </section>
 </template>
 
 <style scoped>
-.missing {
-  position: relative;
-  max-width: 44rem;
-  padding: var(--space-7) 0 var(--space-7) var(--space-6);
-  border-left: 1px solid var(--bone-faint);
+.missing__board {
+  background: var(--board);
+  border: 6px solid var(--steel);
+  box-shadow:
+    inset 0 0 0 2px #000,
+    0 24px 48px -24px rgb(22 23 26 / 0.55);
 }
 
 .missing__title {
-  font-size: clamp(2.5rem, 7vw, 4.5rem);
+  --cell: clamp(20px, calc((min(100vw, var(--max-width)) - 2 * var(--gutter) - 56px) / 18), 64px);
+  padding: clamp(12px, 2vw, 24px);
+}
+
+.missing__strip {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  margin: 0;
+  border-top: 2px solid #000;
+  font-family: var(--font-board);
+  text-transform: uppercase;
+}
+
+.missing__strip div {
+  padding: var(--space-3) clamp(12px, 2vw, 24px);
+}
+
+.missing__strip div + div {
+  border-left: 2px solid #000;
+}
+
+.missing__strip dt {
+  color: var(--letter-dim);
+  font-size: 0.8125rem;
   font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.missing__strip dd {
+  margin: var(--space-1) 0 0;
+  overflow-wrap: anywhere;
+  color: var(--letter);
+  font-size: clamp(1.125rem, 1.8vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.missing__strip .missing__status {
+  color: var(--signal-red);
+  text-transform: uppercase;
 }
 
 .missing__text {
-  margin-top: var(--space-4);
-  font-size: var(--text-lg);
-  color: var(--bone-muted);
+  max-width: 40ch;
+  margin-top: var(--space-6);
+  color: var(--ink);
+  font-size: clamp(1.25rem, 2vw, 1.625rem);
+  font-weight: 500;
+  line-height: 1.3;
 }
 
 .missing__actions {
@@ -39,5 +101,20 @@ import { RouterLink } from 'vue-router'
   flex-wrap: wrap;
   gap: var(--space-3);
   margin-top: var(--space-6);
+}
+
+@media (max-width: 600px) {
+  .missing__title {
+    --cell: calc((100vw - 2 * var(--gutter) - 36px) / 10);
+  }
+
+  .missing__strip {
+    grid-template-columns: 1fr;
+  }
+
+  .missing__strip div + div {
+    border-left: 0;
+    border-top: 2px solid #000;
+  }
 }
 </style>

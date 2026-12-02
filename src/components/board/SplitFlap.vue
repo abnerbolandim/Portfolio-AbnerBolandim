@@ -6,6 +6,8 @@ export interface FlapSegment {
   amber?: boolean
   /** greyed letters, e.g. work outside tech */
   dim?: boolean
+  /** signal red, for something cancelled */
+  red?: boolean
 }
 
 const props = withDefaults(
@@ -32,6 +34,7 @@ interface Cell {
   char: string
   amber: boolean
   dim: boolean
+  red: boolean
   shown: string
   falling: string | null
 }
@@ -70,9 +73,16 @@ function settled(): Cell[] {
   const next: Cell[] = []
   for (const segment of props.segments) {
     for (const char of segment.text.toUpperCase()) {
-      next.push({ char, amber: !!segment.amber, dim: !!segment.dim, shown: char, falling: null })
+      next.push({
+        char,
+        amber: !!segment.amber,
+        dim: !!segment.dim,
+        red: !!segment.red,
+        shown: char,
+        falling: null,
+      })
     }
-    next.push({ char: ' ', amber: false, dim: false, shown: ' ', falling: null })
+    next.push({ char: ' ', amber: false, dim: false, red: false, shown: ' ', falling: null })
   }
   return next
 }
@@ -140,7 +150,7 @@ onBeforeUnmount(() => {
           v-for="i in word"
           :key="i"
           class="flap"
-          :class="{ 'is-amber': cells[i]!.amber, 'is-dim': cells[i]!.dim }"
+          :class="{ 'is-amber': cells[i]!.amber, 'is-dim': cells[i]!.dim, 'is-red': cells[i]!.red }"
         >
           <span class="flap__half flap__top"
             ><span>{{ cells[i]!.shown }}</span></span
@@ -191,6 +201,10 @@ onBeforeUnmount(() => {
 
 .flap.is-dim {
   color: var(--letter-dim);
+}
+
+.flap.is-red {
+  color: var(--signal-red);
 }
 
 .flap__half {
