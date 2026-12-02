@@ -1,5 +1,11 @@
 @import '@fontsource-variable/sofia-sans';
 @import '@fontsource-variable/sofia-sans-condensed';
+@import '@fontsource/barlow-condensed/latin-500.css';
+@import '@fontsource/barlow-condensed/latin-700.css';
+@import '@fontsource/barlow-condensed/latin-800.css';
+@import '@fontsource/barlow/latin-400.css';
+@import '@fontsource/barlow/latin-500.css';
+@import '@fontsource/barlow/latin-600.css';
 
 :root {
   color-scheme: dark;
@@ -52,6 +58,25 @@
   --dur-fast: 150ms;
   --dur: 280ms;
 
+  /* painel de partidas: concourse in daylight */
+  --alu: #cdd0d4;
+  --alu-hi: #e4e6e9;
+  --alu-lo: #b3b7bd;
+  --steel: #5b6068;
+  --steel-dark: #3e4247;
+  --board: #101112;
+  --flap: #1d1e20;
+  --flap-dark: #161719;
+  --letter: #f2f0ea;
+  --letter-dim: #8f8c84;
+  --amber: #f5a623;
+  --signal-red: #e0574a;
+  --ink: #16171a;
+  --ink-soft: #464a50;
+
+  --font-board: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-text: 'Barlow', system-ui, sans-serif;
+
   --max-width: 1200px;
   --gutter: clamp(20px, 5vw, 96px);
 }
@@ -85,6 +110,29 @@ body {
       rgb(0 0 0 / 0.06) 7px 12px
     ),
     var(--char);
+}
+
+/* pages already on the board world switch the whole ground to aluminium */
+body:has(.is-partidas) {
+  color: var(--ink);
+  font-family: var(--font-text);
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgb(255 255 255 / 0.16) 0 1px,
+      transparent 1px 2px,
+      rgb(0 0 0 / 0.03) 2px 3px
+    ),
+    linear-gradient(180deg, var(--alu-hi), var(--alu) 45%, var(--alu-lo)) fixed;
+}
+
+body:has(.is-partidas) ::selection {
+  background: var(--amber);
+  color: var(--ink);
+}
+
+html:has(.is-partidas) {
+  scrollbar-color: var(--steel) var(--alu-lo);
 }
 
 ::selection {

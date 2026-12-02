@@ -1,0 +1,194 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+
+export interface FlapSegment {
+  text: string
+  amber?: boolean
+}
+
+const props = withDefaults(
+  defineProps<{
+    segments: FlapSegment[]
+    /** spin the letters into place; off renders them settled */
+    animate?: boolean
+  }>(),
+  { animate: true },
+)
+
+const ALPHABET = ' ABCDEFGHIJKLMNOPQRSTUVWXYZÁÂÃÉÊÍÓÔÕÚÇ0123456789#+·-.'
+const FLIP_MS = 70
+const STEP_MS = 75
+
+interface Cell {
+  char: string
+  amber: boolean
+  shown: string
+  falling: string | null
+}
+
+const cells = ref<Cell[]>([])
+let timers: ReturnType<typeof setTimeout>[] = []
+
+function clearTimers() {
+  timers.forEach(clearTimeout)
+  timers = []
+}
+
+function later(fn: () => void, ms: number) {
+  timers.push(setTimeout(fn, ms))
+}
+
+function spin(cell: Cell, index: number) {
+  const target = ALPHABET.indexOf(cell.char)
+  // later letters travel a little further, so the word settles left to right
+  const steps = 6 + ((index * 3) % 9)
+  const start = (target - steps + ALPHABET.length * 3) % ALPHABET.length
+  cell.shown = ALPHABET[start] ?? cell.char
+  let k = 0
+  const tick = () => {
+    k++
+    const next = k >= steps ? cell.char : (ALPHABET[(start + k) % ALPHABET.length] ?? cell.char)
+    cell.falling = cell.shown
+    cell.shown = next
+    later(() => (cell.falling = null), FLIP_MS)
+    if (k < steps) later(tick, STEP_MS)
+  }
+  later(tick, 200 + index * 40)
+}
+
+function settled(): Cell[] {
+  const next: Cell[] = []
+  for (const segment of props.segments) {
+    for (const char of segment.text.toUpperCase()) {
+      next.push({ char, amber: !!segment.amber, shown: char, falling: null })
+    }
+    next.push({ char: ' ', amber: false, shown: ' ', falling: null })
+  }
+  return next
+}
+
+// words never break across lines; the gap between them is one cell wide
+const words = computed(() => {
+  const list: number[][] = [[]]
+  cells.value.forEach((cell, i) => {
+    if (cell.char === ' ') list.push([])
+    else list[list.length - 1]!.push(i)
+  })
+  return list.filter((w) => w.length)
+})
+
+function play() {
+  clearTimers()
+  cells.value = settled()
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  if (!props.animate || reduce) return
+  cells.value.forEach((cell, i) => {
+    if (cell.char !== ' ') spin(cell, i)
+  })
+}
+
+// letters are in place from the first render; the spin starts once mounted
+cells.value = settled()
+onMounted(play)
+watch(() => props.segments.map((s) => s.text).join('|'), play)
+onBeforeUnmount(clearTimers)
+</script>
+
+<template>
+  <span class="flaps">
+    <span class="sr-only">{{ segments.map((s) => s.text).join(' ') }}</span>
+    <span class="flaps__row" aria-hidden="true">
+      <span v-for="(word, w) in words" :key="w" class="flaps__word">
+        <span v-for="i in word" :key="i" class="flap" :class="{ 'is-amber': cells[i]!.amber }">
+          <span class="flap__half flap__top"
+            ><span>{{ cells[i]!.shown }}</span></span
+          >
+          <span class="flap__half flap__bottom"
+            ><span>{{ cells[i]!.falling ?? cells[i]!.shown }}</span></span
+          >
+          <span v-if="cells[i]!.falling" class="flap__half flap__fall"
+            ><span>{{ cells[i]!.falling }}</span></span
+          >
+        </span>
+      </span>
+    </span>
+  </span>
+</template>
+
+<style scoped>
+.flaps {
+  display: block;
+}
+
+.flaps__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--cell, 64px) * 0.16) calc(var(--cell, 64px) * 1.06);
+}
+
+.flaps__word {
+  display: flex;
+  gap: calc(var(--cell, 64px) * 0.06);
+}
+
+.flap {
+  position: relative;
+  width: var(--cell, 64px);
+  height: calc(var(--cell, 64px) * 1.42);
+  font-family: var(--font-board);
+  font-size: calc(var(--cell, 64px) * 1.18);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--letter);
+  perspective: calc(var(--cell, 64px) * 5);
+}
+
+.flap.is-amber {
+  color: var(--amber);
+}
+
+.flap__half {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  background: var(--flap);
+  border-radius: calc(var(--cell, 64px) * 0.05);
+}
+
+.flap__half > span {
+  display: flex;
+  align-items: center;
+  height: 200%;
+}
+
+.flap__top {
+  top: 0;
+  border-bottom: 1px solid #000;
+}
+
+.flap__bottom {
+  bottom: 0;
+  background: var(--flap-dark);
+}
+
+.flap__bottom > span {
+  transform: translateY(-50%);
+}
+
+.flap__fall {
+  top: 0;
+  transform-origin: bottom;
+  backface-visibility: hidden;
+  animation: fall 70ms ease-in forwards;
+}
+
+@keyframes fall {
+  to {
+    transform: rotateX(-90deg);
+  }
+}
+</style>
