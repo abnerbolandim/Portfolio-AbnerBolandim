@@ -6,13 +6,20 @@ import { projects } from '@/data/projects'
 describe('careerRows', () => {
   const rows = careerRows(career)
 
-  it('começa pela etapa atual e termina na ETEC', () => {
+  it('começa pela faculdade em andamento e termina na ETEC', () => {
     expect(rows[0]).toMatchObject({
-      destination: 'Desenvolvedor Full Stack Júnior',
+      destination: 'Análise e Desenvolvimento de Sistemas',
+      place: "Santa Bárbara d'Oeste",
+      status: 'Cursando',
       tone: 'now',
-      status: 'Atual',
     })
     expect(rows[rows.length - 1]).toMatchObject({ place: 'Americana', status: 'Concluído' })
+  })
+
+  it('não mostra a AlfaTrailer como atual', () => {
+    const dev = rows.find((r) => r.destination === 'Desenvolvedor Full Stack Júnior')
+    expect(dev).toMatchObject({ detail: 'AlfaTrailer', status: 'Concluído', tone: 'done' })
+    expect(rows.filter((r) => r.tone === 'now')).toHaveLength(1)
   })
 
   it('marca os três trabalhos fora de TI', () => {
@@ -24,8 +31,8 @@ describe('careerRows', () => {
   })
 
   it('não repete a escola como empresa', () => {
+    expect(rows[0]!.detail).toBeUndefined()
     expect(rows[rows.length - 1]!.detail).toBeUndefined()
-    expect(rows[0]!.detail).toBe('AlfaTrailer')
   })
 })
 

@@ -74,7 +74,17 @@ export const career: Stage[] = [
     city: 'Albergaria-a-Velha',
     from: '2025-10',
     to: '2026-11',
-    note: 'Aplicação interna em C# e React para estoque, ponto e chamados.',
+    note: 'Aplicação interna em C# e React para estoque, ponto e chamados. Saí em novembro de 2026, quando voltei para o Brasil.',
+  },
+  {
+    label: 'UNINTER',
+    title: 'Análise e Desenvolvimento de Sistemas',
+    place: 'UNINTER',
+    city: "Santa Bárbara d'Oeste",
+    from: '2026-11',
+    to: '2029-05',
+    school: true,
+    note: 'De volta ao Brasil, cursando e procurando a próxima vaga.',
     current: true,
   },
 ]

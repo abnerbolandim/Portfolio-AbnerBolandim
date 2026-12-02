@@ -4,7 +4,7 @@ import { CATEGORY_LABELS, STATUS_LABELS, type Project } from '@/types/project'
 import { formatMonth } from './date'
 
 function stageStatus(stage: Stage): [string, StatusTone] {
-  if (stage.current) return ['Atual', 'now']
+  if (stage.current) return [stage.school ? 'Cursando' : 'Atual', 'now']
   if (stage.offTech) return ['Fora de TI', 'off']
   return ['Concluído', 'done']
 }
