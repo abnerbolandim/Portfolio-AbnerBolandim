@@ -24,13 +24,16 @@ const year = new Date().getFullYear()
 </template>
 
 <style scoped>
+/* the clock band at the foot of the concourse */
 .footer {
-  border-top: 1px solid var(--rule);
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
-  letter-spacing: var(--tracking-label);
+  background: var(--board);
+  border-top: 4px solid var(--steel);
+  color: var(--letter-dim);
+  font-family: var(--font-board);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--bone-muted);
 }
 
 .footer__inner {
@@ -38,21 +41,36 @@ const year = new Date().getFullYear()
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3) var(--space-6);
-  padding-block: var(--space-6);
+  gap: var(--space-2) var(--space-6);
+  padding-block: var(--space-4);
 }
 
 .footer__links {
   display: flex;
-  gap: var(--space-5);
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
 }
 
 .footer__links a {
-  padding-block: var(--space-2);
-  color: var(--bone);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--letter);
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.footer__links a:hover {
+  color: var(--amber);
+}
+
+.footer__links a:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
 }
 
 .footer__years {
+  color: var(--amber);
   font-variant-numeric: tabular-nums;
 }
 </style>
