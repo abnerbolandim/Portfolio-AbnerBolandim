@@ -53,4 +53,19 @@ describe('SplitFlap', () => {
     await vi.runAllTimersAsync()
     expect(letters(wrapper)).toBe('MOBILE')
   })
+
+  it('numa troca, só vira as letras que mudaram', async () => {
+    vi.useFakeTimers()
+    const wrapper = mount(SplitFlap, { props: { segments: [{ text: '10:59' }] } })
+    await vi.runAllTimersAsync()
+
+    await wrapper.setProps({ segments: [{ text: '10:58' }] })
+    await wrapper.vm.$nextTick()
+    // first letters stay put, only the last one is turning
+    expect(letters(wrapper).slice(0, 4)).toBe('10:5')
+    expect(letters(wrapper)).not.toBe('10:58')
+
+    await vi.runAllTimersAsync()
+    expect(letters(wrapper)).toBe('10:58')
+  })
 })

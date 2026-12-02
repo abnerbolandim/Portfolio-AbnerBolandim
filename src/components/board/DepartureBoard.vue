@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
+import SplitFlap from './SplitFlap.vue'
 
 export type StatusTone = 'now' | 'done' | 'off' | 'planned'
 
@@ -34,7 +35,7 @@ defineProps<{
       </tr>
     </thead>
     <tbody>
-      <tr v-for="row in rows" :key="row.id" :class="`is-${row.tone}`">
+      <tr v-for="(row, i) in rows" :key="row.id" :class="`is-${row.tone}`">
         <td class="board__time">{{ row.time }}</td>
         <td class="board__destination">
           <RouterLink v-if="row.to" :to="row.to" class="board__link">{{
@@ -44,7 +45,19 @@ defineProps<{
           <span v-if="row.detail" class="board__detail">{{ row.detail }}</span>
         </td>
         <td class="board__place">{{ row.place }}</td>
-        <td class="board__status">{{ row.status }}</td>
+        <td class="board__status">
+          <SplitFlap
+            :segments="[
+              {
+                text: row.status,
+                amber: row.tone === 'now',
+                dim: row.tone === 'off' || row.tone === 'planned',
+              },
+            ]"
+            when="visible"
+            :delay="i * 120"
+          />
+        </td>
       </tr>
     </tbody>
   </table>
@@ -164,17 +177,14 @@ tbody tr:has(.board__link:focus-visible) td {
   color: var(--letter);
 }
 
+/* the status column is real flaps; they rattle into place when the board comes into view */
 .board__status {
-  white-space: nowrap;
+  --cell: 1.3rem;
+  padding-top: calc(var(--space-3) - 3px);
 }
 
-tr.is-now .board__status {
-  color: var(--amber);
-}
-
-tr.is-off .board__status,
-tr.is-planned .board__status {
-  color: var(--letter-dim);
+.board__status :deep(.flaps__row) {
+  flex-wrap: nowrap;
 }
 
 @media (max-width: 720px) {
@@ -188,7 +198,7 @@ tr.is-planned .board__status {
 
   tbody tr {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: 6.75rem 1fr;
     margin-bottom: 4px;
     background: var(--board);
   }
@@ -217,16 +227,15 @@ tr.is-planned .board__status {
 
   .board__place {
     grid-column: 2;
-    padding-bottom: var(--space-3);
     color: var(--letter-dim);
     font-size: 1rem;
   }
 
   .board__status {
-    grid-column: 1;
-    grid-row: 2;
-    padding-left: calc(var(--space-4) + 22px);
-    font-size: 1rem;
+    --cell: 1rem;
+    grid-column: 2;
+    padding-top: var(--space-1);
+    padding-bottom: var(--space-3);
   }
 }
 

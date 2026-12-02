@@ -4,10 +4,10 @@ let introPlayed = false
 </script>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import SplitFlap from '@/components/board/SplitFlap.vue'
-import DepartureBoard from '@/components/board/DepartureBoard.vue'
+import DepartureBoard, { type DepartureRow } from '@/components/board/DepartureBoard.vue'
 import { career } from '@/data/career'
 import { profile } from '@/data/profile'
 import { useProjectsStore } from '@/stores/projects'
@@ -17,7 +17,30 @@ const store = useProjectsStore()
 const playIntro = !introPlayed
 introPlayed = true
 
-const departures = careerRows(career)
+// the top row is the open seat: the next destination is the reader's team
+const NEXT_STATUS = ['Embarque', 'Fale comigo']
+const nextStatus = ref(0)
+let swap: ReturnType<typeof setInterval> | undefined
+
+onMounted(() => {
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+  swap = setInterval(() => (nextStatus.value = (nextStatus.value + 1) % NEXT_STATUS.length), 7000)
+})
+onBeforeUnmount(() => clearInterval(swap))
+
+const departures = computed<DepartureRow[]>(() => [
+  {
+    id: 'next',
+    time: 'Agora',
+    destination: 'Próximo destino: a sua equipe',
+    detail: 'Vaga de dev ou projeto freelance',
+    place: 'A definir',
+    status: NEXT_STATUS[nextStatus.value]!,
+    tone: 'now',
+    to: '/sobre#contato',
+  },
+  ...careerRows(career),
+])
 const featured = computed(() => projectRows(store.featuredProjects))
 </script>
 

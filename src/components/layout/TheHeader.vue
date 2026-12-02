@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { RouterLink, useRoute } from 'vue-router'
+import StationClock from '@/components/board/StationClock.vue'
 import { profile } from '@/data/profile'
 
 const route = useRoute()
@@ -19,7 +20,10 @@ const isCurrent = (match?: string) =>
 <template>
   <header class="header">
     <div class="container header__inner">
-      <RouterLink to="/" class="header__name">{{ profile.name }}</RouterLink>
+      <div class="header__brand">
+        <RouterLink to="/" class="header__name">{{ profile.name }}</RouterLink>
+        <StationClock class="header__clock" />
+      </div>
       <nav class="header__nav" aria-label="Navegação principal">
         <template v-for="link in links" :key="link.to">
           <RouterLink v-slot="{ href, navigate }" :to="link.to" custom>
@@ -54,6 +58,12 @@ const isCurrent = (match?: string) =>
   justify-content: space-between;
   gap: var(--space-2) var(--space-6);
   padding-block: var(--space-3);
+}
+
+.header__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
 }
 
 .header__name {
@@ -109,6 +119,12 @@ const isCurrent = (match?: string) =>
 .header__link:focus-visible {
   outline: 2px solid var(--amber);
   outline-offset: 2px;
+}
+
+@media (max-width: 960px) {
+  .header__clock {
+    display: none;
+  }
 }
 
 @media (max-width: 600px) {
