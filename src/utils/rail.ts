@@ -49,5 +49,7 @@ export function placeProjects(projects: Project[], pct: Scale = railPct) {
 /** start (%) and width (%) of a span of months, both ends included */
 export function railSpan(from: string, to: string, pct: Scale = railPct) {
   const left = pct(toMonthIndex(from))
-  return { left, width: pct(toMonthIndex(to) + 1) - left }
+  // a stage that runs into the future stops at today
+  const end = Math.min(toMonthIndex(to) + 1, railEnd)
+  return { left, width: pct(end) - left }
 }

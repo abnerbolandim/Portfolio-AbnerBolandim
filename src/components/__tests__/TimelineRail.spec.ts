@@ -16,7 +16,9 @@ describe('TimelineRail', () => {
   })
 
   it('mostra a etapa atual quando nada está em foco', () => {
-    expect(mountRail().find('.rail__readout').text()).toContain('Desenvolvedor Full Stack Júnior')
+    const readout = mountRail().find('.rail__readout').text()
+    expect(readout).toContain('Análise e Desenvolvimento de Sistemas')
+    expect(readout).not.toContain('Desenvolvedor Full Stack Júnior')
   })
 
   it('troca o texto ao passar o mouse numa linha', async () => {
@@ -55,7 +57,7 @@ describe('TimelineRail', () => {
     const labels = mountRail()
       .findAll('.rail__stages li > span:first-child')
       .map((s) => s.text())
-    expect(labels).toEqual(['ETEC', 'Varixx', 'Grestel', 'Solda', 'Full Stack'])
+    expect(labels).toEqual(['ETEC', 'Varixx', 'Grestel', 'Solda', 'Full Stack', 'UNINTER'])
   })
 
   it('só anima a entrada na primeira vez que aparece', () => {

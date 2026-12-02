@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { compactPct, FIRST_YEAR, placeProjects, railEnd, railPct } from '../rail'
+import { compactPct, FIRST_YEAR, placeProjects, railEnd, railPct, railSpan } from '../rail'
 import { toMonthIndex } from '../date'
 import { projects } from '@/data/projects'
 
@@ -27,5 +27,10 @@ describe('rail scale', () => {
 
   it('nenhum projeto fica tão alto quanto a linha de hoje', () => {
     expect(Math.max(...placeProjects(projects).map((l) => l.height))).toBeLessThan(100)
+  })
+
+  it('corta em hoje uma etapa que termina no futuro', () => {
+    const span = railSpan('2026-11', '2029-05')
+    expect(span.left + span.width).toBeCloseTo(100)
   })
 })
