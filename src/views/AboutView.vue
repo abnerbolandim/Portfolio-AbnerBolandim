@@ -2,6 +2,7 @@
 import CertificateList from '@/components/about/CertificateList.vue'
 import ContactLinks from '@/components/about/ContactLinks.vue'
 import CvLinks from '@/components/about/CvLinks.vue'
+import SplitFlap from '@/components/board/SplitFlap.vue'
 import { career, COURSE_STATUS, education } from '@/data/career'
 import { profile } from '@/data/profile'
 import { formatRange } from '@/utils/date'
@@ -12,6 +13,16 @@ const jobs = career.filter((s) => !s.school).reverse()
 
 <template>
   <h1 class="about__title">Trajetória</h1>
+  <p class="about__route board-plate">
+    <SplitFlap
+      :segments="[
+        { text: 'Brasil' },
+        { text: '· Portugal' },
+        { text: '·' },
+        { text: 'Brasil', amber: true },
+      ]"
+    />
+  </p>
   <div class="about__intro">
     <p v-for="(paragraph, i) in profile.about" :key="i">{{ paragraph }}</p>
   </div>
@@ -100,6 +111,13 @@ const jobs = career.filter((s) => !s.school).reverse()
   font-size: clamp(3.5rem, 9vw, 6rem);
   font-weight: 800;
   line-height: 0.88;
+}
+
+/* the route on flaps: out to Portugal and back, the last stop lit */
+.about__route {
+  --cell: clamp(16px, 3vw, 36px);
+  max-width: none;
+  margin-top: var(--space-6);
 }
 
 .about__intro {
@@ -255,6 +273,11 @@ const jobs = career.filter((s) => !s.school).reverse()
 }
 
 @media (max-width: 760px) {
+  /* one stop per row so the flaps stay readable */
+  .about__route {
+    --cell: calc((100vw - 2 * var(--gutter) - 48px) / 10.5);
+  }
+
   .block,
   .entry,
   .skills div {

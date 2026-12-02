@@ -15,6 +15,12 @@ describe('AboutView', () => {
     expect(titles).not.toContain('Técnico em Desenvolvimento de Sistemas')
   })
 
+  it('mostra a rota Brasil, Portugal e de volta ao Brasil no painel', () => {
+    const route = mount(AboutView).find('.about__route')
+    expect(route.find('.sr-only').text()).toBe('Brasil · Portugal · Brasil')
+    expect(route.findAll('.flap.is-amber')).toHaveLength(6)
+  })
+
   it('deixa claro o que foi trabalho fora de TI', () => {
     const off = mount(AboutView).findAll('.entry.is-off')
     expect(off).toHaveLength(3)
