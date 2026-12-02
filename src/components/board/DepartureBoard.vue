@@ -180,6 +180,8 @@ tbody tr:has(.board__link:focus-visible) td {
 /* the status column is real flaps; they rattle into place when the board comes into view */
 .board__status {
   --cell: 1.3rem;
+  /* room for the longest status, so a swap like EMBARQUE / FALE COMIGO never moves the columns */
+  min-width: calc(var(--cell) * 13 + 2 * var(--space-4));
   padding-top: calc(var(--space-3) - 3px);
 }
 
@@ -238,6 +240,7 @@ tbody tr:has(.board__link:focus-visible) td {
 
   .board__status {
     --cell: 1rem;
+    min-width: 0;
     grid-column: 2;
     padding-top: var(--space-1);
     padding-bottom: var(--space-3);
