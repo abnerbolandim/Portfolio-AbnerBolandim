@@ -104,7 +104,7 @@ td {
 
 tbody tr:hover td,
 tbody tr:focus-within td {
-  background: #1a1b1d;
+  background: var(--board-hover);
 }
 
 .board__time {
@@ -123,7 +123,7 @@ tbody tr:focus-within td {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #34363a;
+  background: var(--lamp-off);
   transition: background-color var(--dur-fast) var(--ease-out);
 }
 

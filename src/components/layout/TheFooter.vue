@@ -64,12 +64,6 @@ const year = new Date().getFullYear()
   color: var(--amber);
 }
 
-.footer__links a:focus-visible {
-  outline: 3px solid var(--amber);
-  outline-offset: 0;
-  box-shadow: 0 0 0 6px var(--ink);
-}
-
 .footer__years {
   color: var(--amber);
   font-variant-numeric: tabular-nums;

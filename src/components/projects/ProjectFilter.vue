@@ -57,13 +57,13 @@ button::before {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #34363a;
+  background: var(--lamp-off);
   transition: background-color var(--dur-fast) var(--ease-out);
 }
 
 button:hover {
   color: var(--letter);
-  background: #1a1b1d;
+  background: var(--board-hover);
 }
 
 button[aria-pressed='true'] {
@@ -72,12 +72,6 @@ button[aria-pressed='true'] {
 
 button[aria-pressed='true']::before {
   background: var(--amber);
-}
-
-button:focus-visible {
-  outline: 3px solid var(--amber);
-  outline-offset: 0;
-  box-shadow: 0 0 0 6px var(--ink);
 }
 
 .filter__count {

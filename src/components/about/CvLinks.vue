@@ -68,10 +68,4 @@ const labelId = useId()
 .cv__link:hover {
   background: var(--steel-dark);
 }
-
-.cv__link:focus-visible {
-  outline: 3px solid var(--amber);
-  outline-offset: 0;
-  box-shadow: 0 0 0 6px var(--ink);
-}
 </style>

@@ -103,7 +103,7 @@ const featured = computed(() => projectRows(store.featuredProjects))
   background: var(--board);
   border: 6px solid var(--steel);
   box-shadow:
-    inset 0 0 0 2px #000,
+    inset 0 0 0 2px var(--hinge),
     0 24px 48px -24px rgb(22 23 26 / 0.55);
 }
 
@@ -188,11 +188,5 @@ const featured = computed(() => projectRows(store.featuredProjects))
   text-decoration-color: var(--amber);
   text-decoration-thickness: 3px;
   text-underline-offset: 0.35em;
-}
-
-.block__more:focus-visible {
-  outline: 3px solid var(--amber);
-  outline-offset: 0;
-  box-shadow: 0 0 0 6px var(--ink);
 }
 </style>

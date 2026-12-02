@@ -250,7 +250,7 @@ onBeforeUnmount(() => {
 
 .flap__top {
   top: 0;
-  border-bottom: 1px solid #000;
+  border-bottom: 1px solid var(--hinge);
 }
 
 .flap__bottom {

@@ -69,7 +69,7 @@ async function copyEmail(email: string) {
 
 .contacts__item:hover,
 .contacts__item:focus-within {
-  background: #1a1b1d;
+  background: var(--board-hover);
 }
 
 .contacts__label {
@@ -89,7 +89,7 @@ async function copyEmail(email: string) {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #34363a;
+  background: var(--lamp-off);
   transition: background-color var(--dur-fast) var(--ease-out);
 }
 
@@ -110,13 +110,6 @@ async function copyEmail(email: string) {
 
 .contacts__link:hover {
   color: var(--amber);
-}
-
-.contacts__link:focus-visible,
-.contacts__copy:focus-visible {
-  outline: 3px solid var(--amber);
-  outline-offset: 0;
-  box-shadow: 0 0 0 6px var(--ink);
 }
 
 .contacts__copy {

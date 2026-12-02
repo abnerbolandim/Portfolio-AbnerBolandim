@@ -39,7 +39,7 @@ const route = useRoute()
   background: var(--board);
   border: 6px solid var(--steel);
   box-shadow:
-    inset 0 0 0 2px #000,
+    inset 0 0 0 2px var(--hinge),
     0 24px 48px -24px rgb(22 23 26 / 0.55);
 }
 
@@ -52,7 +52,7 @@ const route = useRoute()
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   margin: 0;
-  border-top: 2px solid #000;
+  border-top: 2px solid var(--hinge);
   font-family: var(--font-board);
   text-transform: uppercase;
 }
@@ -62,7 +62,7 @@ const route = useRoute()
 }
 
 .missing__strip div + div {
-  border-left: 2px solid #000;
+  border-left: 2px solid var(--hinge);
 }
 
 .missing__strip dt {
@@ -114,7 +114,7 @@ const route = useRoute()
 
   .missing__strip div + div {
     border-left: 0;
-    border-top: 2px solid #000;
+    border-top: 2px solid var(--hinge);
   }
 }
 </style>

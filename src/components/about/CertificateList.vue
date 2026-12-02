@@ -84,13 +84,6 @@ const groups = order
   text-underline-offset: 0.25em;
 }
 
-.certs li a:focus-visible,
-.certs__all:focus-visible {
-  outline: 3px solid var(--amber);
-  outline-offset: 0;
-  box-shadow: 0 0 0 6px var(--ink);
-}
-
 .certs__meta {
   color: var(--ink-soft);
   font-size: 1rem;

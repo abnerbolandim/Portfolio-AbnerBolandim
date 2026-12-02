@@ -35,7 +35,7 @@ const headline = computed(() => {
       Do primeiro site feito na ETEC ao KodaPet. Os mais novos vêm primeiro.
     </p>
 
-    <div class="projects__board" aria-hidden="true">
+    <div class="projects__board board-plate" aria-hidden="true">
       <SplitFlap :segments="headline" />
     </div>
 
@@ -74,11 +74,7 @@ const headline = computed(() => {
 
 .projects__board {
   --cell: clamp(18px, 3.4vw, 40px);
-  display: inline-block;
   margin-top: var(--space-6);
-  padding: clamp(10px, 1.4vw, 16px);
-  background: var(--board);
-  border: 5px solid var(--steel);
 }
 
 .projects__filter {

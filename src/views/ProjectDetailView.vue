@@ -213,7 +213,7 @@ const statusTone = computed(() => {
   background: var(--board);
   border: 6px solid var(--steel);
   box-shadow:
-    inset 0 0 0 2px #000,
+    inset 0 0 0 2px var(--hinge),
     0 24px 48px -24px rgb(22 23 26 / 0.55);
 }
 
@@ -226,7 +226,7 @@ const statusTone = computed(() => {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 0;
-  border-top: 2px solid #000;
+  border-top: 2px solid var(--hinge);
   font-family: var(--font-board);
   text-transform: uppercase;
 }
@@ -236,7 +236,7 @@ const statusTone = computed(() => {
 }
 
 .gate__strip div + div {
-  border-left: 2px solid #000;
+  border-left: 2px solid var(--hinge);
 }
 
 .gate__strip dt {
@@ -301,7 +301,7 @@ const statusTone = computed(() => {
 
 .info__facts div {
   padding: var(--space-3) var(--space-4);
-  border-bottom: 2px solid #000;
+  border-bottom: 2px solid var(--hinge);
 }
 
 .info__facts dt {
@@ -327,12 +327,6 @@ const statusTone = computed(() => {
   text-underline-offset: 0.25em;
 }
 
-.info__facts a:focus-visible {
-  outline: 3px solid var(--amber);
-  outline-offset: 0;
-  box-shadow: 0 0 0 6px var(--ink);
-}
-
 /* share of the work as a row of lamps, lit up to the share */
 .info__share {
   display: block;
@@ -344,7 +338,7 @@ const statusTone = computed(() => {
       transparent 0 calc(10% - 3px),
       var(--board) calc(10% - 3px) 10%
     ),
-    linear-gradient(to right, var(--amber) var(--share), #34363a var(--share));
+    linear-gradient(to right, var(--amber) var(--share), var(--lamp-off) var(--share));
 }
 
 .info__techs {
@@ -386,7 +380,7 @@ const statusTone = computed(() => {
 }
 
 .info .sign--amber:hover {
-  background: #ffb940;
+  background: var(--amber-hover);
 }
 
 .info .sign:focus-visible {
@@ -430,12 +424,6 @@ const statusTone = computed(() => {
 
 .pager:hover {
   background: var(--steel-dark);
-}
-
-.pager:focus-visible {
-  outline: 3px solid var(--amber);
-  outline-offset: 0;
-  box-shadow: 0 0 0 6px var(--ink);
 }
 
 .pager__label {
@@ -488,7 +476,7 @@ const statusTone = computed(() => {
   }
 
   .gate__strip div:nth-child(n + 3) {
-    border-top: 2px solid #000;
+    border-top: 2px solid var(--hinge);
   }
 
   .detail__pager {

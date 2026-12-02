@@ -99,7 +99,7 @@ const isCurrent = (match?: string) =>
   width: 0.5em;
   height: 0.5em;
   border-radius: 1px;
-  background: #34363a;
+  background: var(--lamp-off);
   transition: background-color var(--dur-fast) var(--ease-out);
 }
 
@@ -113,13 +113,6 @@ const isCurrent = (match?: string) =>
 
 .header__link[aria-current='page']::before {
   background: var(--amber);
-}
-
-.header__name:focus-visible,
-.header__link:focus-visible {
-  outline: 3px solid var(--amber);
-  outline-offset: 0;
-  box-shadow: 0 0 0 6px var(--ink);
 }
 
 @media (max-width: 960px) {
