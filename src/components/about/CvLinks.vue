@@ -8,7 +8,7 @@ const labelId = useId()
 
 <template>
   <div class="cv">
-    <span :id="labelId" class="label">Currículo em PDF</span>
+    <span :id="labelId" class="cv__label">Currículo em PDF</span>
     <ul class="cv__list" :aria-labelledby="labelId">
       <li v-for="file in profile.cv" :key="file.href">
         <a
@@ -17,7 +17,7 @@ const labelId = useId()
           :lang="file.lang"
           target="_blank"
           rel="noopener"
-          class="button"
+          class="cv__link"
           >{{ file.text }}</a
         >
       </li>
@@ -33,10 +33,44 @@ const labelId = useId()
   gap: var(--space-3) var(--space-5);
 }
 
+.cv__label {
+  color: var(--ink-soft);
+  font-family: var(--font-board);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
 .cv__list {
   display: flex;
   gap: var(--space-2);
   padding: 0;
   list-style: none;
+}
+
+.cv__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: var(--space-2) var(--space-5);
+  background: var(--board);
+  color: var(--letter);
+  font-family: var(--font-board);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.cv__link:hover {
+  background: var(--steel-dark);
+}
+
+.cv__link:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
 }
 </style>

@@ -35,6 +35,7 @@ const router = createRouter({
       component: AboutView,
       meta: {
         title: 'Trajetória',
+        partidas: true,
         description:
           'Trajetória de Abner Bolandim: experiência, formação, competências, certificados, currículo e contato.',
       },

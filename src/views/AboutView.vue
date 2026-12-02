@@ -26,7 +26,7 @@ const jobs = career.filter((s) => !s.school).reverse()
         class="entry"
         :class="{ 'is-current': job.current, 'is-off': job.offTech }"
       >
-        <span class="entry__when label">{{ formatRange(job.from, job.to) }}</span>
+        <span class="entry__when">{{ formatRange(job.from, job.to) }}</span>
         <div>
           <h3 class="entry__title">{{ job.title }}</h3>
           <p class="entry__place">
@@ -47,7 +47,7 @@ const jobs = career.filter((s) => !s.school).reverse()
         class="entry"
         :class="{ 'is-current': course.status === 'cursando' }"
       >
-        <span class="entry__when label">{{ course.period }}</span>
+        <span class="entry__when">{{ course.period }}</span>
         <div>
           <h3 class="entry__title">{{ course.title }}</h3>
           <p class="entry__place">{{ course.school }} · {{ COURSE_STATUS[course.status] }}</p>
@@ -60,11 +60,11 @@ const jobs = career.filter((s) => !s.school).reverse()
     <h2 id="skills" class="block__title">Competências</h2>
     <dl class="skills">
       <div v-for="group in profile.skills" :key="group.area">
-        <dt class="label">{{ group.area }}</dt>
+        <dt>{{ group.area }}</dt>
         <dd>{{ group.items.join(' · ') }}</dd>
       </div>
       <div>
-        <dt class="label">Idiomas</dt>
+        <dt>Idiomas</dt>
         <dd>
           <template v-for="(lang, i) in profile.languages" :key="lang.name">
             <template v-if="i"> · </template>{{ lang.name }}
@@ -88,117 +88,115 @@ const jobs = career.filter((s) => !s.school).reverse()
       </p>
       <ContactLinks />
       <CvLinks class="contact__cv" />
-      <p class="contact__place label">{{ profile.location }} · Brasil</p>
+      <p class="contact__place">{{ profile.location }} · Brasil</p>
     </div>
   </section>
 </template>
 
 <style scoped>
 .about__title {
-  font-size: var(--text-display);
-  font-weight: 700;
+  color: var(--ink);
+  font-family: var(--font-board);
+  font-size: clamp(3.5rem, 9vw, 6rem);
+  font-weight: 800;
+  line-height: 0.88;
 }
 
 .about__intro {
   display: grid;
   gap: var(--space-4);
-  max-width: 48rem;
+  max-width: 46rem;
   margin-top: var(--space-6);
-  padding: var(--space-6) var(--space-7);
-  background: var(--ash);
-  font-size: var(--text-lg);
+  color: var(--ink);
+  font-size: clamp(1.125rem, 1.6vw, 1.3125rem);
   line-height: 1.55;
 }
 
 .about__cv,
 .contact__cv {
-  margin-top: var(--space-5);
+  margin-top: var(--space-6);
 }
 
+/* each section: a steel rule, the name in the margin, the content beside it */
 .block {
   display: grid;
-  grid-template-columns: 10rem minmax(0, 1fr);
+  grid-template-columns: 12.5rem minmax(0, 1fr);
   gap: var(--space-5);
-  margin-top: var(--space-8);
+  margin-top: var(--space-9);
   padding-top: var(--space-5);
-  border-top: 1px solid var(--rule);
+  border-top: 4px solid var(--steel);
   scroll-margin-top: var(--space-6);
 }
 
 .block__title {
-  font-size: var(--text-lg);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: var(--bone-muted);
+  color: var(--ink);
+  font-family: var(--font-board);
+  font-size: clamp(1.625rem, 2.2vw, 2rem);
+  font-weight: 800;
+  line-height: 0.95;
 }
 
+/* a timetable row: black date plate, then what happened there */
 .entries {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-5);
   padding: 0;
   list-style: none;
 }
 
 .entry {
-  position: relative;
   display: grid;
-  grid-template-columns: 13.5rem minmax(0, 1fr);
+  grid-template-columns: 13rem minmax(0, 1fr);
   gap: var(--space-5);
-  padding: var(--space-3) 0 var(--space-3) var(--space-5);
-  border-left: 2px solid var(--bone-muted);
-}
-
-.entry.is-off {
-  border-left-color: transparent;
-}
-
-/* same hatch as the off-tech band on the home rail */
-.entry.is-off::before {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 -2px;
-  width: 5px;
-  border-left: 1px solid var(--bone-faint);
-  background: repeating-linear-gradient(135deg, rgb(133 129 122 / 0.6) 0 1px, transparent 1px 4px);
-}
-
-/* the current stage keeps the doubled sodium line */
-.entry.is-current {
-  border-left: 1px solid var(--em-sodium);
-}
-
-.entry.is-current::before {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 2px;
-  width: 1px;
-  background: var(--em-sodium);
+  align-items: start;
 }
 
 .entry__when {
-  padding-top: 0.2em;
+  padding: var(--space-2) var(--space-3);
+  background: var(--board);
+  color: var(--letter);
+  font-family: var(--font-board);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
+.entry.is-current .entry__when {
+  background: var(--amber);
+  color: var(--ink);
+}
+
 .entry__title {
-  font-size: var(--text-lg);
-  line-height: 1.2;
+  color: var(--ink);
+  font-family: var(--font-board);
+  font-size: clamp(1.375rem, 2vw, 1.75rem);
+  font-weight: 800;
+  line-height: 1.05;
 }
 
 .entry.is-off .entry__title {
-  color: var(--bone-muted);
+  color: var(--ink-soft);
 }
 
 .entry__place {
   margin-top: var(--space-1);
-  color: var(--bone-muted);
-  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  font-family: var(--font-board);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .entry__note {
   margin-top: var(--space-2);
+  color: var(--ink);
 }
 
+/* platform signs for each skill area */
 .skills {
   display: grid;
   gap: var(--space-3);
@@ -207,39 +205,56 @@ const jobs = career.filter((s) => !s.school).reverse()
 
 .skills div {
   display: grid;
-  grid-template-columns: 9rem minmax(0, 1fr);
+  grid-template-columns: 10rem minmax(0, 1fr);
   gap: var(--space-4);
+  align-items: baseline;
 }
 
 .skills dt {
-  font-family: var(--font-body);
-  line-height: 1.6;
+  padding: var(--space-1) var(--space-3);
+  background: var(--board);
+  color: var(--letter);
+  font-family: var(--font-board);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 .skills dd {
   margin: 0;
+  color: var(--ink);
+  font-family: var(--font-board);
+  font-size: 1.3125rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
 .skills__level {
-  color: var(--bone-muted);
-  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  font-size: 1rem;
+  font-weight: 500;
 }
 
 .contact__text {
   margin-bottom: var(--space-5);
-  font-size: var(--text-lg);
+  color: var(--ink);
+  font-size: clamp(1.25rem, 2vw, 1.625rem);
+  font-weight: 500;
+  line-height: 1.3;
 }
 
 .contact__place {
-  margin-top: var(--space-5);
+  margin-top: var(--space-6);
+  color: var(--ink-soft);
+  font-family: var(--font-board);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }
 
 @media (max-width: 760px) {
-  .about__intro {
-    padding: var(--space-5);
-    font-size: var(--text-base);
-  }
-
   .block,
   .entry,
   .skills div {
@@ -249,6 +264,15 @@ const jobs = career.filter((s) => !s.school).reverse()
 
   .block {
     gap: var(--space-4);
+    margin-top: var(--space-8);
+  }
+
+  .entry__when {
+    justify-self: start;
+  }
+
+  .skills dt {
+    justify-self: start;
   }
 }
 </style>

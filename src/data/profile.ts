@@ -12,7 +12,7 @@ export const profile = {
   about: [
     'Comecei a programar em 2020, no técnico da ETEC, com React, JavaScript e Python. No estágio na Varixx trabalhei com PHP e Laravel e com aplicações internas em C#.',
     'Em 2024 fui para Portugal e trabalhei fora da área: controle de qualidade e empilhadeira na Grestel, depois soldador na AlfaTrailer. Lá mesmo voltei a programar, como desenvolvedor full stack júnior, numa aplicação interna em C# e React para estoque, ponto e chamados.',
-    'Hoje curso Análise e Desenvolvimento de Sistemas na UNINTER e sigo com projetos próprios, como o KodaPet, que fiz junto com o EduCsg.',
+    'Em novembro de 2026 voltei para o Brasil. Hoje curso Análise e Desenvolvimento de Sistemas na UNINTER, sigo com projetos próprios, como o KodaPet, que fiz junto com o EduCsg, e procuro a próxima vaga.',
   ],
   skills: [
     { area: 'Back-end', items: ['C#', '.NET', 'PHP', 'Laravel', 'Python'] },
