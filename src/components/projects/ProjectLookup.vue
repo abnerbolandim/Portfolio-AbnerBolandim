@@ -159,7 +159,7 @@ const count = computed(() => {
 }
 
 .lookup__input::placeholder {
-  color: var(--lamp-off);
+  color: var(--letter-dim);
 }
 
 .lookup__input:focus {

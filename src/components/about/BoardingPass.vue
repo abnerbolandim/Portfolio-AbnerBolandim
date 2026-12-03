@@ -239,8 +239,8 @@ async function copyEmail() {
 }
 
 .pass__company::placeholder {
-  color: var(--ink);
-  opacity: 0.35;
+  color: var(--ink-soft);
+  opacity: 0.8;
 }
 
 .pass__company:hover {

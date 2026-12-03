@@ -122,7 +122,8 @@ watch(visited, land)
   display: inline-block;
   padding: 4px 10px;
   border: 2px dashed var(--lamp-off);
-  color: var(--lamp-off);
+  /* the outline stays faint; the word keeps enough contrast to be read */
+  color: var(--letter-dim);
   font-size: 0.8125rem;
   letter-spacing: 0.14em;
   white-space: nowrap;
