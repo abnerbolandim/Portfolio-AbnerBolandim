@@ -7,6 +7,7 @@ const gh = (repo: string) => `https://github.com/abnerbolandim/${repo}`
 export const projects: Project[] = [
   {
     slug: 'koda-landing',
+    image: '/projetos/koda-landing.webp',
     title: 'KodaPet · Landing page',
     summary: 'Site de lançamento do KodaPet, com lista de espera e páginas legais.',
     description:
@@ -101,6 +102,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'cares-site-v2',
+    image: '/projetos/cares-site-v2.webp',
     title: 'Cares · Site v2',
     summary: 'Nova versão do site de apoio do app Cares.',
     description: 'Segunda versão do site do Cares, refeita para melhorar o site antigo.',
@@ -153,6 +155,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'menus-aveiro',
+    image: '/projetos/menus-aveiro.webp',
     title: 'Aveiro: Refeições e Diversos',
     summary: 'Cardápio online de um restaurante fictício em Aveiro.',
     description: 'Cardápio online de um restaurante totalmente fictício em Aveiro, Portugal.',
@@ -205,6 +208,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'portfolio-edson',
+    image: '/projetos/portfolio-edson.webp',
     title: 'Edson Bolandim · Obras e Reformas',
     summary: 'Site de apresentação para um profissional de obras e reformas.',
     description:
@@ -226,6 +230,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'calculadora-topografia',
+    image: '/projetos/calculadora-topografia.webp',
     title: 'Calculadora de Topografia',
     summary: 'Calculadora web para cálculos de topografia.',
     description: 'Calculadora de topografia feita com HTML, CSS e JavaScript.',
@@ -240,10 +245,11 @@ export const projects: Project[] = [
     status: 'concluido',
     startedAt: '2023-02',
     repositoryUrl: gh('Calculadora-TopografiaJS'),
-    demoUrl: 'https://abnerbolandim.github.io/Calculadora-Topografia-JS/',
+    demoUrl: 'https://abnerbolandim.github.io/Calculadora-TopografiaJS/',
   },
   {
     slug: 'mata-mosquito',
+    image: '/projetos/mata-mosquito.webp',
     title: 'Mata Mosquito',
     summary: 'Jogo em JavaScript de matar mosquitos.',
     description:
@@ -259,10 +265,11 @@ export const projects: Project[] = [
     status: 'concluido',
     startedAt: '2023-02',
     repositoryUrl: gh('DesenvolvimentoWeb-MataMosquitoJS'),
-    demoUrl: 'https://abnerbolandim.github.io/Curso-DesenvolvimentoWeb-MataMosquitoJS/',
+    demoUrl: 'https://abnerbolandim.github.io/DesenvolvimentoWeb-MataMosquitoJS/',
   },
   {
     slug: 'spotify-clone',
+    image: '/projetos/spotify-clone.webp',
     title: 'Clone da página do Spotify',
     summary: 'Réplica da página inicial do Spotify, feita em curso.',
     description: 'Réplica da página inicial do Spotify feita no curso de desenvolvimento web.',
@@ -387,6 +394,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'cares-site-v1',
+    image: '/projetos/cares-site-v1.webp',
     title: 'Cares · Site v1',
     summary: 'Site de apoio do app Cares, para suporte e relato de erros.',
     description:

@@ -75,6 +75,9 @@ const statusTone = computed(() => {
           v-if="project.image"
           :src="project.image"
           :alt="t('detail.screenshot', { name: tr(project, 'title') })"
+          width="1280"
+          height="800"
+          decoding="async"
           class="detail__image"
         />
         <p v-for="(text, i) in paragraphs" :key="i">{{ text }}</p>
