@@ -41,4 +41,6 @@ export interface Project {
   collaborators?: Collaborator[]
   /** rough share of the work done by Abner, 0-100 */
   contribution?: number
+  /** English version, shown when the site is in EN; the title only when it is not a name */
+  en?: { title?: string; summary: string; description: string }
 }

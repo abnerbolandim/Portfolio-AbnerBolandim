@@ -5,7 +5,7 @@ import SplitFlap from '@/components/board/SplitFlap.vue'
 import DepartureBoard from '@/components/board/DepartureBoard.vue'
 import { useProjectsStore } from '@/stores/projects'
 import { CATEGORY_LABELS, type Project } from '@/types/project'
-import { t } from '@/i18n'
+import { t, tr } from '@/i18n'
 import { projectRows } from '@/utils/board'
 import { formatMonth, formatRange } from '@/utils/date'
 
@@ -13,7 +13,9 @@ const props = defineProps<{ slug: string }>()
 const store = useProjectsStore()
 const project = computed(() => store.getBySlug(props.slug))
 
-const paragraphs = computed(() => project.value?.description.split(/\n\s*\n/) ?? [])
+const paragraphs = computed(() =>
+  project.value ? tr(project.value, 'description').split(/\n\s*\n/) : [],
+)
 
 // "KodaPet · App" → "KodaPet"
 const groupName = computed(() => project.value?.title.split(' · ')[0])
@@ -41,7 +43,7 @@ const statusTone = computed(() => {
     <!-- the gate screen: name on flaps, the departure facts in a strip below -->
     <header class="gate">
       <h1 class="gate__title">
-        <SplitFlap :segments="[{ text: project.title }]" />
+        <SplitFlap :segments="[{ text: tr(project, 'title') }]" />
       </h1>
       <dl class="gate__strip">
         <div>
@@ -65,14 +67,14 @@ const statusTone = computed(() => {
       </dl>
     </header>
 
-    <p class="detail__summary">{{ project.summary }}</p>
+    <p class="detail__summary">{{ tr(project, 'summary') }}</p>
 
     <div class="detail__body">
       <div class="detail__plate">
         <img
           v-if="project.image"
           :src="project.image"
-          :alt="t('detail.screenshot', { name: project.title })"
+          :alt="t('detail.screenshot', { name: tr(project, 'title') })"
           class="detail__image"
         />
         <p v-for="(text, i) in paragraphs" :key="i">{{ text }}</p>
@@ -156,7 +158,7 @@ const statusTone = computed(() => {
         class="pager"
       >
         <span class="pager__label">{{ t('detail.older') }}</span>
-        <span class="pager__title">{{ older.title }}</span>
+        <span class="pager__title">{{ tr(older, 'title') }}</span>
       </RouterLink>
       <RouterLink
         v-if="newer"
@@ -164,7 +166,7 @@ const statusTone = computed(() => {
         class="pager pager--next"
       >
         <span class="pager__label">{{ t('detail.newer') }}</span>
-        <span class="pager__title">{{ newer.title }}</span>
+        <span class="pager__title">{{ tr(newer, 'title') }}</span>
       </RouterLink>
     </nav>
   </article>

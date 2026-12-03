@@ -3,9 +3,10 @@ import { mount } from '@vue/test-utils'
 import { lang, setLang, t, tr } from '../index'
 import LangSwitch from '@/components/layout/LangSwitch.vue'
 import { formatRange } from '@/utils/date'
-import { careerRows } from '@/utils/board'
+import { careerRows, projectRows } from '@/utils/board'
 import { career, education } from '@/data/career'
 import { profile } from '@/data/profile'
+import { projects } from '@/data/projects'
 
 afterEach(() => setLang('pt'))
 
@@ -54,5 +55,22 @@ describe('conteúdo em inglês', () => {
   it('tem versão em inglês para cada etapa e curso', () => {
     expect(career.every((s) => s.en?.title && s.en.note)).toBe(true)
     expect(education.every((c) => c.en?.title)).toBe(true)
+  })
+})
+
+describe('projetos em inglês', () => {
+  it('todo projeto tem resumo e descrição em inglês', () => {
+    expect(projects.every((p) => p.en?.summary && p.en.description)).toBe(true)
+  })
+
+  it('troca o nome só quando ele não é um nome próprio', () => {
+    const quiz = projects.find((p) => p.slug === 'quiz-flutter')!
+    const kodapet = projects.find((p) => p.slug === 'koda-mobile')!
+    setLang('en')
+    expect(tr(quiz, 'title')).toBe('Simple Quiz')
+    expect(tr(kodapet, 'title')).toBe('KodaPet · App')
+    expect(projectRows([kodapet])[0]!.detail).toBe(
+      'Product · React Native · Expo · TypeScript · with EduCsg',
+    )
   })
 })

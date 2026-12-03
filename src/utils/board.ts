@@ -45,7 +45,7 @@ export function projectRows(projects: Project[]): DepartureRow[] {
   return projects.map((project) => ({
     id: project.slug,
     time: formatMonth(project.startedAt),
-    destination: project.title,
+    destination: tr(project, 'title'),
     detail: projectDetail(project),
     place: CATEGORY_LABELS[project.category],
     status: t(`status.${project.status}`),

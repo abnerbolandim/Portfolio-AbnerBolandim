@@ -11,6 +11,11 @@ export const projects: Project[] = [
     summary: 'Site de lançamento do KodaPet, com lista de espera e páginas legais.',
     description:
       'Landing page do KodaPet, "o diário do seu pet, a rede dos seus vizinhos". Apresenta as funcionalidades do app, coleta e-mails para a lista de espera e tem as páginas legais renderizadas a partir de markdown, além de páginas de perfil e de pet.\n\nProjeto finalizado, mas o app não chegou a ser publicado nas lojas.',
+    en: {
+      summary: 'KodaPet launch site, with a waitlist and legal pages.',
+      description:
+        "KodaPet landing page, \"your pet's diary, your neighbours' network\". It presents the app's features, collects emails for the waitlist and renders the legal pages from markdown, plus profile and pet pages.\n\nFinished, but the app never made it to the stores.",
+    },
     category: 'vue',
     context: 'produto',
     technologies: ['Vue 3', 'Vite', 'JavaScript'],
@@ -29,6 +34,11 @@ export const projects: Project[] = [
     summary: 'API do KodaPet: autenticação, posts, treinos e observabilidade.',
     description:
       'Backend do KodaPet, feito em NestJS com Prisma e PostgreSQL. Cuida do cadastro e login, recuperação de senha por código OTP, posts com salvamento, cards de conquista de treino e da segurança das rotas, incluindo validação contra SSRF.\n\nToda requisição gera log estruturado com request id, e as métricas de API ficam centralizadas para um futuro painel. Roda em Docker, com manifests de Kubernetes e um hook de pre-commit que obriga migrations do Prisma.\n\nProjeto finalizado, mas o app não chegou a ser publicado nas lojas.',
+    en: {
+      summary: 'KodaPet API: authentication, posts, training and observability.',
+      description:
+        'KodaPet backend, built with NestJS, Prisma and PostgreSQL. It handles sign-up and login, password recovery with an OTP code, posts with saving, training achievement cards and route security, including protection against SSRF.\n\nEvery request writes a structured log with a request id, and API metrics are gathered in one place for a future dashboard. It runs on Docker, with Kubernetes manifests and a pre-commit hook that enforces Prisma migrations.\n\nFinished, but the app never made it to the stores.',
+    },
     category: 'backend',
     context: 'produto',
     technologies: [
@@ -54,6 +64,11 @@ export const projects: Project[] = [
     summary: 'App do KodaPet: diário do pet, comunidade de tutores e alerta de pet perdido.',
     description:
       'Aplicativo do KodaPet em React Native com Expo. O tutor registra a rotina e a jornada do pet, conversa com outros tutores por chat em tempo real e consulta o "Pode comer?", com a Koda IA comparando alimentos e sugerindo porções, além de recursos exclusivos do plano premium.\n\nTem estados de carregamento cuidados, analytics com PostHog e perfis de pet com dados reais da API.\n\nProjeto finalizado, mas não chegou a ser publicado nas lojas.',
+    en: {
+      summary: 'KodaPet app: a pet diary, a community of pet owners and lost pet alerts.',
+      description:
+        'The KodaPet app, in React Native with Expo. Owners log their pet\'s routine and journey, chat with other owners in real time and check "Can it eat?", where Koda AI compares foods and suggests portions, plus premium-only features.\n\nIt has careful loading states, PostHog analytics and pet profiles with real API data.\n\nFinished, but it never made it to the stores.',
+    },
     category: 'mobile',
     context: 'produto',
     technologies: ['React Native', 'Expo', 'TypeScript', 'PostHog'],
@@ -71,6 +86,11 @@ export const projects: Project[] = [
     title: 'Portfólio Denise Kenia',
     summary: 'Site de portfólio feito para Denise Kenia.',
     description: 'Site de portfólio feito em Vue para Denise Kenia, ainda em evolução.',
+    en: {
+      title: 'Denise Kenia Portfolio',
+      summary: 'Portfolio site made for Denise Kenia.',
+      description: 'A portfolio site built in Vue for Denise Kenia, still evolving.',
+    },
     category: 'vue',
     context: 'sob-medida',
     technologies: ['Vue', 'JavaScript'],
@@ -84,6 +104,10 @@ export const projects: Project[] = [
     title: 'Cares · Site v2',
     summary: 'Nova versão do site de apoio do app Cares.',
     description: 'Segunda versão do site do Cares, refeita para melhorar o site antigo.',
+    en: {
+      summary: 'New version of the support site for the Cares app.',
+      description: 'Second version of the Cares site, rebuilt to improve on the old one.',
+    },
     category: 'web',
     context: 'estudo',
     technologies: ['HTML', 'CSS', 'JavaScript'],
@@ -98,6 +122,11 @@ export const projects: Project[] = [
     title: 'Gerenciamento de Projetos',
     summary: 'Aplicação de console em C# sobre gerenciamento de projetos.',
     description: 'Aplicação de console em C# sobre gerenciamento de projetos.',
+    en: {
+      title: 'Project Management',
+      summary: 'C# console app about project management.',
+      description: 'C# console app about project management.',
+    },
     category: 'csharp',
     context: 'estudo',
     technologies: ['C#', '.NET'],
@@ -110,6 +139,11 @@ export const projects: Project[] = [
     title: 'Calculadora Estatística',
     summary: 'Calculadora estatística de console em C#.',
     description: 'Calculadora estatística feita como aplicação de console em C#.',
+    en: {
+      title: 'Statistics Calculator',
+      summary: 'Statistics calculator as a C# console app.',
+      description: 'A statistics calculator built as a C# console app.',
+    },
     category: 'csharp',
     context: 'estudo',
     technologies: ['C#', '.NET'],
@@ -122,6 +156,10 @@ export const projects: Project[] = [
     title: 'Aveiro: Refeições e Diversos',
     summary: 'Cardápio online de um restaurante fictício em Aveiro.',
     description: 'Cardápio online de um restaurante totalmente fictício em Aveiro, Portugal.',
+    en: {
+      summary: 'Online menu for a fictional restaurant in Aveiro.',
+      description: 'Online menu for an entirely fictional restaurant in Aveiro, Portugal.',
+    },
     category: 'web',
     context: 'estudo',
     technologies: ['HTML', 'CSS', 'JavaScript'],
@@ -136,6 +174,10 @@ export const projects: Project[] = [
     title: 'Kanban',
     summary: 'Quadro Kanban em JavaScript puro.',
     description: 'Quadro Kanban feito com HTML, CSS e JavaScript puro.',
+    en: {
+      summary: 'Kanban board in plain JavaScript.',
+      description: 'A Kanban board built with HTML, CSS and plain JavaScript.',
+    },
     category: 'web',
     context: 'estudo',
     technologies: ['HTML', 'CSS', 'JavaScript'],
@@ -148,6 +190,12 @@ export const projects: Project[] = [
     title: 'Orçamento Pessoal',
     summary: 'App web de orçamento pessoal.',
     description: 'App web de orçamento pessoal, com uma tela de cadastro e outra de consulta.',
+    en: {
+      title: 'Personal Budget',
+      summary: 'Personal budget web app.',
+      description:
+        'Personal budget web app, with one screen to record entries and another to look them up.',
+    },
     category: 'web',
     context: 'estudo',
     technologies: ['HTML', 'JavaScript'],
@@ -161,6 +209,11 @@ export const projects: Project[] = [
     summary: 'Site de apresentação para um profissional de obras e reformas.',
     description:
       'Site de portfólio feito para o meu pai, Edson Bolandim, que trabalha com obras e reformas. Apresenta os serviços e os trabalhos dele.',
+    en: {
+      summary: 'Showcase site for a building and renovation professional.',
+      description:
+        'A portfolio site I made for my father, Edson Bolandim, who works in building and renovation. It shows his services and his work.',
+    },
     category: 'web',
     context: 'sob-medida',
     technologies: ['HTML', 'CSS', 'JavaScript'],
@@ -176,6 +229,11 @@ export const projects: Project[] = [
     title: 'Calculadora de Topografia',
     summary: 'Calculadora web para cálculos de topografia.',
     description: 'Calculadora de topografia feita com HTML, CSS e JavaScript.',
+    en: {
+      title: 'Surveying Calculator',
+      summary: 'Web calculator for surveying calculations.',
+      description: 'A surveying calculator built with HTML, CSS and JavaScript.',
+    },
     category: 'web',
     context: 'estudo',
     technologies: ['HTML', 'CSS', 'JavaScript'],
@@ -190,6 +248,11 @@ export const projects: Project[] = [
     summary: 'Jogo em JavaScript de matar mosquitos.',
     description:
       'Jogo em JavaScript de matar mosquitos, com tela de início, de vitória e de fim de jogo.',
+    en: {
+      summary: 'A JavaScript game about swatting mosquitoes.',
+      description:
+        'A JavaScript game about swatting mosquitoes, with start, win and game over screens.',
+    },
     category: 'web',
     context: 'estudo',
     technologies: ['HTML', 'CSS', 'JavaScript'],
@@ -203,6 +266,11 @@ export const projects: Project[] = [
     title: 'Clone da página do Spotify',
     summary: 'Réplica da página inicial do Spotify, feita em curso.',
     description: 'Réplica da página inicial do Spotify feita no curso de desenvolvimento web.',
+    en: {
+      title: 'Spotify Home Page Clone',
+      summary: 'A copy of the Spotify home page, made on a course.',
+      description: 'A copy of the Spotify home page, made during a web development course.',
+    },
     category: 'web',
     context: 'estudo',
     technologies: ['HTML', 'CSS'],
@@ -216,6 +284,10 @@ export const projects: Project[] = [
     title: 'Finans',
     summary: 'Landing page de um app de finanças pessoais.',
     description: 'Landing page de um app fictício de finanças pessoais, feita em curso.',
+    en: {
+      summary: 'Landing page for a personal finance app.',
+      description: 'Landing page for a fictional personal finance app, made on a course.',
+    },
     category: 'web',
     context: 'estudo',
     technologies: ['HTML', 'CSS'],
@@ -229,6 +301,11 @@ export const projects: Project[] = [
     summary: 'Página sobre o Museu Nacional, feita em curso.',
     description:
       'Página institucional sobre o Museu Nacional, feita no curso de desenvolvimento web.',
+    en: {
+      summary: 'A page about the Museu Nacional, made on a course.',
+      description:
+        'An institutional page about the Museu Nacional, made during a web development course.',
+    },
     category: 'web',
     context: 'estudo',
     technologies: ['HTML', 'CSS'],
@@ -241,6 +318,10 @@ export const projects: Project[] = [
     title: 'Chalé Hotel',
     summary: 'Site de um hotel fictício, feito em curso.',
     description: 'Site de um hotel fictício, feito no curso de desenvolvimento web.',
+    en: {
+      summary: 'Site for a fictional hotel, made on a course.',
+      description: 'Site for a fictional hotel, made during a web development course.',
+    },
     category: 'web',
     context: 'estudo',
     technologies: ['HTML', 'CSS'],
@@ -254,6 +335,11 @@ export const projects: Project[] = [
     summary: 'Exercícios dos três módulos do curso de Python.',
     description:
       'Exercícios dos três módulos (Mundos 1, 2 e 3) do curso de Python do Curso em Vídeo, separados por aula. Cada módulo tem seu próprio repositório: Mundo-1-Python, Mundo-2-Python e Mundo-3-Python.',
+    en: {
+      summary: 'Exercises from the three modules of the Python course.',
+      description:
+        'Exercises from the three modules (Worlds 1, 2 and 3) of the Curso em Vídeo Python course, organised by lesson. Each module has its own repository: Mundo-1-Python, Mundo-2-Python and Mundo-3-Python.',
+    },
     category: 'python',
     context: 'estudo',
     technologies: ['Python'],
@@ -268,6 +354,11 @@ export const projects: Project[] = [
     summary: 'Site didático sobre golpes em compras, feito na ETEC.',
     description:
       'Site criado como exemplo didático na ETEC Polivalente de Americana, acompanhando uma apresentação sobre golpes aplicados pelos próprios compradores.',
+    en: {
+      summary: 'A teaching site about shopping scams, made at ETEC.',
+      description:
+        'A site made as a teaching example at ETEC Polivalente de Americana, alongside a presentation about scams pulled by the buyers themselves.',
+    },
     category: 'web',
     context: 'estudo',
     technologies: ['HTML', 'CSS'],
@@ -281,6 +372,11 @@ export const projects: Project[] = [
     title: 'Quiz Simples',
     summary: 'App de quiz em Flutter, feito em aula.',
     description: 'App de perguntas e respostas em Flutter, feito para fins didáticos em aula.',
+    en: {
+      title: 'Simple Quiz',
+      summary: 'A quiz app in Flutter, made in class.',
+      description: 'A question and answer app in Flutter, made as a class exercise.',
+    },
     category: 'mobile',
     context: 'estudo',
     technologies: ['Flutter', 'Dart'],
@@ -295,6 +391,11 @@ export const projects: Project[] = [
     summary: 'Site de apoio do app Cares, para suporte e relato de erros.',
     description:
       'Primeira versão do site do Cares. Complementa as configurações do app, com ajuda e relato de erros.',
+    en: {
+      summary: 'Support site for the Cares app, for help and bug reports.',
+      description:
+        "First version of the Cares site. It complements the app's settings with help and bug reporting.",
+    },
     category: 'web',
     context: 'estudo',
     technologies: ['HTML', 'CSS'],
@@ -311,6 +412,12 @@ export const projects: Project[] = [
     summary: 'App que conecta cuidadores a idosos e pessoas em recuperação. Meu TCC.',
     description:
       'Meu TCC do técnico na ETEC: um app em Flutter para aproximar cuidadores de idosos e pessoas em recuperação. Foi meu primeiro contato com Dart e Flutter, aprendidos do zero durante o projeto.',
+    en: {
+      summary:
+        'An app that connects caregivers with elderly people and people in recovery. My final project.',
+      description:
+        'My final project for the technical course at ETEC: a Flutter app to bring caregivers closer to elderly people and people in recovery. It was my first contact with Dart and Flutter, which I learned from scratch during the project.',
+    },
     category: 'mobile',
     context: 'estudo',
     technologies: ['Flutter', 'Dart'],
