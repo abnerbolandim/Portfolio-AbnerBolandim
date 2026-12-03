@@ -1,11 +1,19 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { profile } from '@/data/profile'
 import { flapClick } from '@/audio/flapSound'
 import { t } from '@/i18n'
 
 const email = profile.contacts.find((c) => c.href.startsWith('mailto:'))!
 const others = profile.contacts.filter((c) => c !== email)
+
+// the reader writes their company on the pass; the e-mail then opens with it in the subject
+const company = ref('')
+const mailto = computed(() => {
+  const name = company.value.trim()
+  const subject = name ? `${t('pass.subject')} · ${name}` : t('pass.subject')
+  return `${email.href}?subject=${encodeURIComponent(subject)}`
+})
 
 // the wrapper is watched: the hidden pass itself never counts as on screen
 const wrap = ref<HTMLElement>()
@@ -64,8 +72,23 @@ async function copyEmail() {
             <dd>{{ profile.location }}</dd>
           </div>
           <div>
-            <dt>{{ t('pass.to') }}</dt>
-            <dd>{{ t('pass.toValue') }}</dd>
+            <dt>
+              <label for="pass-company">{{ t('pass.to') }}</label>
+              <span class="pass__write" aria-hidden="true">· {{ t('pass.write') }}</span>
+            </dt>
+            <dd>
+              <input
+                id="pass-company"
+                v-model="company"
+                class="pass__company"
+                :placeholder="t('pass.toValue')"
+                aria-describedby="pass-company-hint"
+                autocomplete="organization"
+                spellcheck="false"
+                maxlength="22"
+              />
+              <span id="pass-company-hint" class="sr-only">{{ t('pass.companyHint') }}</span>
+            </dd>
           </div>
           <div>
             <dt>{{ t('pass.class') }}</dt>
@@ -88,7 +111,7 @@ async function copyEmail() {
         <p class="pass__stub-title">{{ t('pass.stub') }}</p>
 
         <!-- the address breaks after the @, never inside a word -->
-        <a :href="email.href" class="pass__email"
+        <a :href="mailto" class="pass__email"
           >{{ email.text.split('@')[0] }}@<wbr />{{ email.text.split('@')[1] }}</a
         >
         <button type="button" class="pass__copy" @click="copyEmail">
@@ -191,6 +214,43 @@ async function copyEmail() {
 
 .pass__wide:first-child dd {
   font-size: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+/* the one field the reader fills in, ruled like a line on paper */
+.pass__write {
+  margin-left: 0.4em;
+  color: var(--ink-soft);
+  letter-spacing: 0.12em;
+}
+
+.pass__company {
+  width: 100%;
+  padding: 0 0 2px;
+  border: 0;
+  border-bottom: 2px dashed var(--ink-soft);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-transform: uppercase;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.pass__company::placeholder {
+  color: var(--ink);
+  opacity: 0.35;
+}
+
+.pass__company:hover {
+  border-bottom-color: var(--ink);
+}
+
+.pass__company:focus {
+  outline: none;
+  border-bottom: 2px solid var(--amber);
+}
+
+.pass__company:focus-visible {
+  box-shadow: 0 3px 0 var(--ink);
 }
 
 .pass__now {

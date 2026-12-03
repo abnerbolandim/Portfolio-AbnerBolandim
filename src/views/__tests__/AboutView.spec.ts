@@ -30,7 +30,7 @@ describe('AboutView', () => {
   it('tem a âncora de contato com os três canais', () => {
     const contact = mount(AboutView).find('#contato')
     const links = contact.findAll('.pass a').map((a) => a.attributes('href'))
-    expect(links).toContain('mailto:contato.abnerbolandim@gmail.com')
+    expect(links.some((h) => h?.startsWith('mailto:contato.abnerbolandim@gmail.com'))).toBe(true)
     expect(links).toContain('https://www.linkedin.com/in/abnerbolandim')
     expect(links).toContain('https://github.com/abnerbolandim')
   })
