@@ -67,6 +67,9 @@ const isCurrent = (match?: string) =>
 }
 
 .header__name {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--letter);
   font-size: 1.375rem;
   font-weight: 800;
