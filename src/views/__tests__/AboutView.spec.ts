@@ -29,7 +29,10 @@ describe('AboutView', () => {
 
   it('tem a âncora de contato com os três canais', () => {
     const contact = mount(AboutView).find('#contato')
-    expect(contact.findAll('.contacts__link')).toHaveLength(3)
+    const links = contact.findAll('.pass a').map((a) => a.attributes('href'))
+    expect(links).toContain('mailto:contato.abnerbolandim@gmail.com')
+    expect(links).toContain('https://www.linkedin.com/in/abnerbolandim')
+    expect(links).toContain('https://github.com/abnerbolandim')
   })
 
   it('oferece o CV em PDF no topo e no contato, em português e inglês', () => {
@@ -39,19 +42,19 @@ describe('AboutView', () => {
       wrapper.findAll(`${selector} a`).map((a) => a.attributes('href'))
 
     expect(hrefs('.about__cv')).toEqual(expected)
-    expect(hrefs('#contato .cv')).toEqual(expected)
+    expect(hrefs('#contato .pass__links li:nth-child(n+3)')).toEqual(expected)
     for (const href of expected) expect(existsSync(`public${href}`)).toBe(true)
   })
 
-  it('copia o e-mail e avisa', async () => {
+  it('copia o e-mail e carimba o cartão', async () => {
     const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue(undefined)
     vi.stubGlobal('navigator', { clipboard: { writeText } })
 
     const wrapper = mount(AboutView)
-    await wrapper.find('.contacts__copy').trigger('click')
+    await wrapper.find('.pass__copy').trigger('click')
     await flushPromises()
 
     expect(writeText).toHaveBeenCalledWith('contato.abnerbolandim@gmail.com')
-    expect(wrapper.find('.contacts__copy').text()).toBe('Copiado')
+    expect(wrapper.find('.pass__stamp').text()).toBe('E-mail copiado')
   })
 })

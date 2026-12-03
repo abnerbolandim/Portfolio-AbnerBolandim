@@ -1,0 +1,384 @@
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { profile } from '@/data/profile'
+import { flapClick } from '@/audio/flapSound'
+import { t } from '@/i18n'
+
+const email = profile.contacts.find((c) => c.href.startsWith('mailto:'))!
+const others = profile.contacts.filter((c) => c !== email)
+
+// the wrapper is watched: the hidden pass itself never counts as on screen
+const wrap = ref<HTMLElement>()
+// 'wait' hides the pass until it scrolls into view, then it prints out of the slot
+const printed = ref<'wait' | 'print' | 'done'>('done')
+let observer: IntersectionObserver | undefined
+
+onMounted(() => {
+  if (typeof IntersectionObserver === 'undefined') return
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+  printed.value = 'wait'
+  observer = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry?.isIntersecting) return
+      printed.value = 'print'
+      observer?.disconnect()
+    },
+    { threshold: 0.3 },
+  )
+  observer.observe(wrap.value!)
+})
+onBeforeUnmount(() => observer?.disconnect())
+
+const stamped = ref(false)
+let timer: ReturnType<typeof setTimeout> | undefined
+
+async function copyEmail() {
+  try {
+    await navigator.clipboard.writeText(email.text)
+  } catch {
+    return // no clipboard access: the mailto link still works
+  }
+  stamped.value = true
+  flapClick()
+  clearTimeout(timer)
+  timer = setTimeout(() => (stamped.value = false), 2400)
+}
+</script>
+
+<template>
+  <div ref="wrap" class="pass-wrap">
+    <div class="pass" :data-print="printed">
+      <div class="pass__main">
+        <p class="pass__band">
+          <span>{{ t('pass.title') }}</span>
+          <span aria-hidden="true">AB 2026</span>
+        </p>
+
+        <dl class="pass__fields">
+          <div class="pass__wide">
+            <dt>{{ t('pass.passenger') }}</dt>
+            <dd>{{ profile.name }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('pass.from') }}</dt>
+            <dd>{{ profile.location }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('pass.to') }}</dt>
+            <dd>{{ t('pass.toValue') }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('pass.class') }}</dt>
+            <dd>Full Stack</dd>
+          </div>
+          <div>
+            <dt>{{ t('pass.boarding') }}</dt>
+            <dd class="pass__now">{{ t('pass.now') }}</dd>
+          </div>
+          <div class="pass__wide">
+            <dt>{{ t('pass.baggage') }}</dt>
+            <dd>C# · .NET · React · TypeScript</dd>
+          </div>
+        </dl>
+
+        <span class="pass__barcode" aria-hidden="true" />
+      </div>
+
+      <div class="pass__stub">
+        <p class="pass__stub-title">{{ t('pass.stub') }}</p>
+
+        <!-- the address breaks after the @, never inside a word -->
+        <a :href="email.href" class="pass__email"
+          >{{ email.text.split('@')[0] }}@<wbr />{{ email.text.split('@')[1] }}</a
+        >
+        <button type="button" class="pass__copy" @click="copyEmail">
+          {{ t('contact.copy') }}
+        </button>
+
+        <ul class="pass__links">
+          <li v-for="contact in others" :key="contact.label">
+            <a :href="contact.href" target="_blank" rel="noopener">{{ contact.label }}</a>
+          </li>
+          <li v-for="file in profile.cv" :key="file.href">
+            <a :href="file.href" :hreflang="file.lang" target="_blank" rel="noopener"
+              >{{ t('pass.cv') }} {{ file.lang === 'en' ? 'EN' : 'PT' }}</a
+            >
+          </li>
+        </ul>
+      </div>
+
+      <Transition name="stamp">
+        <span v-if="stamped" class="pass__stamp" aria-hidden="true">{{ t('pass.stamp') }}</span>
+      </Transition>
+    </div>
+    <p class="sr-only" aria-live="polite">{{ stamped ? t('contact.emailCopied') : '' }}</p>
+  </div>
+</template>
+
+<style scoped>
+/* the mask below would cut a box-shadow, so the lift sits on a wrapper */
+.pass-wrap {
+  max-width: 52rem;
+  filter: drop-shadow(0 14px 22px rgb(0 0 0 / 0.22));
+}
+
+/* a paper boarding pass: the body on the left, the stub you keep on the right */
+.pass {
+  --stub: 15.5rem;
+  --paper: var(--letter);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--stub);
+  background: var(--paper);
+  color: var(--ink);
+  /* the two notches where the stub tears off */
+  mask:
+    radial-gradient(circle 11px at calc(100% - var(--stub)) 0, #0000 10.5px, #000 11px) top / 100%
+      51% no-repeat,
+    radial-gradient(circle 11px at calc(100% - var(--stub)) 100%, #0000 10.5px, #000 11px) bottom /
+      100% 51% no-repeat;
+}
+
+.pass__main {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+}
+
+.pass__band {
+  display: flex;
+  max-width: none;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  background: var(--amber);
+  font-family: var(--font-board);
+  font-size: 0.9375rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.pass__fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-5);
+  margin: 0;
+  padding: var(--space-5);
+}
+
+.pass__wide {
+  grid-column: 1 / -1;
+}
+
+.pass__fields dt {
+  color: var(--ink-soft);
+  font-family: var(--font-board);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.pass__fields dd {
+  margin: 2px 0 0;
+  font-family: var(--font-board);
+  font-size: clamp(1.25rem, 1.8vw, 1.625rem);
+  font-weight: 800;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.pass__wide:first-child dd {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.pass__now {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+.pass__now::before {
+  content: '';
+  width: 0.4em;
+  height: 0.4em;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+/* printed bars, not a real code */
+.pass__barcode {
+  height: 44px;
+  margin: 0 var(--space-5) var(--space-5);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ink) 0 2px,
+    transparent 2px 4px,
+    var(--ink) 4px 7px,
+    transparent 7px 9px,
+    var(--ink) 9px 10px,
+    transparent 10px 13px
+  );
+}
+
+.pass__stub {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  /* the perforation */
+  border-left: 3px dashed var(--alu-lo);
+}
+
+.pass__stub-title {
+  color: var(--ink-soft);
+  font-family: var(--font-board);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.pass__email {
+  color: var(--ink);
+  font-family: var(--font-board);
+  font-size: 1.25rem;
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.pass__copy {
+  justify-self: start;
+  min-height: 40px;
+  padding: var(--space-1) var(--space-4);
+  border: 0;
+  background: var(--board);
+  color: var(--amber);
+  font-family: var(--font-board);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.pass__copy:hover {
+  background: var(--steel-dark);
+}
+
+.pass__copy:active {
+  transform: scale(0.97);
+}
+
+.pass__links {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.pass__links a {
+  display: inline-block;
+  padding-block: var(--space-1);
+  color: var(--ink);
+  font-family: var(--font-board);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.pass__links a::before {
+  content: '→ ';
+  color: var(--amber);
+  -webkit-text-stroke: 0.5px var(--ink);
+}
+
+.pass__links a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+/* the gate stamp that lands when the e-mail is copied */
+.pass__stamp {
+  position: absolute;
+  top: 50%;
+  left: calc((100% - var(--stub)) / 2);
+  padding: var(--space-2) var(--space-4);
+  border: 4px solid var(--signal-red);
+  color: var(--signal-red);
+  font-family: var(--font-board);
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  translate: -50% -50%;
+  rotate: -8deg;
+  mix-blend-mode: multiply;
+}
+
+.stamp-enter-active {
+  transition:
+    transform 160ms var(--ease-out),
+    opacity 160ms var(--ease-out);
+}
+
+.stamp-leave-active {
+  transition: opacity 400ms ease;
+}
+
+.stamp-enter-from {
+  transform: scale(1.5);
+  opacity: 0;
+}
+
+.stamp-leave-to {
+  opacity: 0;
+}
+
+/* printed out of a slot, top first, when it scrolls into view */
+.pass[data-print='wait'] {
+  clip-path: inset(0 0 100% 0);
+}
+
+.pass[data-print='print'] {
+  animation: print 900ms var(--ease-out) both;
+}
+
+@keyframes print {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(-24px);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .pass {
+    grid-template-columns: 1fr;
+    mask: none;
+  }
+
+  .pass__stub {
+    border-top: 3px dashed var(--alu-lo);
+    border-left: 0;
+  }
+
+  .pass__stamp {
+    top: 30%;
+    left: 50%;
+  }
+}
+</style>

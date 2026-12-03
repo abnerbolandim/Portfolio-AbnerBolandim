@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import CertificateList from '@/components/about/CertificateList.vue'
-import ContactLinks from '@/components/about/ContactLinks.vue'
+import BoardingPass from '@/components/about/BoardingPass.vue'
 import CvLinks from '@/components/about/CvLinks.vue'
 import SplitFlap from '@/components/board/SplitFlap.vue'
 import { career, education } from '@/data/career'
@@ -98,9 +98,7 @@ const jobs = career.filter((s) => !s.school).reverse()
       <p class="contact__text">
         {{ t('about.contactText') }}
       </p>
-      <ContactLinks />
-      <CvLinks class="contact__cv" />
-      <p class="contact__place">{{ profile.location }} · {{ t('footer.country') }}</p>
+      <BoardingPass />
     </div>
   </section>
 </template>
@@ -131,8 +129,7 @@ const jobs = career.filter((s) => !s.school).reverse()
   line-height: 1.55;
 }
 
-.about__cv,
-.contact__cv {
+.about__cv {
   margin-top: var(--space-6);
 }
 
@@ -263,15 +260,6 @@ const jobs = career.filter((s) => !s.school).reverse()
   line-height: 1.3;
 }
 
-.contact__place {
-  margin-top: var(--space-6);
-  color: var(--ink-soft);
-  font-family: var(--font-board);
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
 
 @media (max-width: 760px) {
   /* one stop per row so the flaps stay readable */
