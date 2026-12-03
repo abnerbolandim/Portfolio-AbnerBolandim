@@ -134,7 +134,8 @@ tbody tr:focus-within .board__time::before {
 
 tr.is-now .board__time::before {
   background: var(--amber);
-  animation: lamp 2.4s ease-in-out infinite;
+  /* two pulses, then the lamp stays lit */
+  animation: lamp 2.4s ease-in-out 2;
 }
 
 @keyframes lamp {
@@ -155,14 +156,32 @@ tr.is-now .board__time::before {
   inset: 0;
 }
 
+/* the row shows the focus, not the link inside it */
 .board__link:focus-visible {
   outline: none;
+  box-shadow: none;
 }
 
+/* keyboard focus frames the whole row in amber */
 tbody tr:has(.board__link:focus-visible) td {
+  background: var(--board-hover);
   box-shadow:
-    inset 0 2px 0 var(--amber),
-    inset 0 -2px 0 var(--amber);
+    inset 0 4px 0 var(--amber),
+    inset 0 -4px 0 var(--amber);
+}
+
+tbody tr:has(.board__link:focus-visible) td:first-child {
+  box-shadow:
+    inset 4px 0 0 var(--amber),
+    inset 0 4px 0 var(--amber),
+    inset 0 -4px 0 var(--amber);
+}
+
+tbody tr:has(.board__link:focus-visible) td:last-child {
+  box-shadow:
+    inset -4px 0 0 var(--amber),
+    inset 0 4px 0 var(--amber),
+    inset 0 -4px 0 var(--amber);
 }
 
 .board__detail {

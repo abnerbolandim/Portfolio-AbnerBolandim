@@ -20,13 +20,17 @@ introPlayed = true
 // the top row is the open seat: the next destination is the reader's team
 const NEXT_STATUS = ['Embarque', 'Fale comigo']
 const nextStatus = ref(0)
-let swap: ReturnType<typeof setInterval> | undefined
+let swap: ReturnType<typeof setTimeout> | undefined
 
 onMounted(() => {
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
-  swap = setInterval(() => (nextStatus.value = (nextStatus.value + 1) % NEXT_STATUS.length), 7000)
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    nextStatus.value = 1
+    return
+  }
+  // flips once and stays, so nothing on the page keeps moving on its own
+  swap = setTimeout(() => (nextStatus.value = 1), 4500)
 })
-onBeforeUnmount(() => clearInterval(swap))
+onBeforeUnmount(() => clearTimeout(swap))
 
 const departures = computed<DepartureRow[]>(() => [
   {
@@ -47,15 +51,19 @@ const featured = computed(() => projectRows(store.featuredProjects))
 <template>
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero__board">
-      <h1 id="hero-title" class="hero__name">
-        <SplitFlap :segments="[{ text: 'Abner' }, { text: 'Bolandim' }]" :animate="playIntro" />
+      <!-- name and role are one heading, so search reads "Abner Bolandim, Full Stack · C# + React" -->
+      <h1 id="hero-title">
+        <span class="hero__name">
+          <SplitFlap :segments="[{ text: 'Abner' }, { text: 'Bolandim' }]" :animate="playIntro" />
+        </span>
+        <span class="sr-only">, </span>
+        <span class="hero__role">
+          <SplitFlap
+            :segments="[{ text: 'Full Stack', amber: true }, { text: '· C# + React' }]"
+            :animate="playIntro"
+          />
+        </span>
       </h1>
-      <p class="hero__role">
-        <SplitFlap
-          :segments="[{ text: 'Full Stack', amber: true }, { text: '· C# + React' }]"
-          :animate="playIntro"
-        />
-      </p>
     </div>
 
     <div class="hero__lede">
@@ -114,7 +122,7 @@ const featured = computed(() => projectRows(store.featuredProjects))
 
 .hero__role {
   --cell: calc(var(--name-cell) * 0.6);
-  max-width: none;
+  display: block;
   margin-top: calc(var(--name-cell) * 0.28);
 }
 
@@ -179,6 +187,9 @@ const featured = computed(() => projectRows(store.featuredProjects))
 }
 
 .block__more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--ink);
   font-family: var(--font-board);
   font-size: 1.125rem;
