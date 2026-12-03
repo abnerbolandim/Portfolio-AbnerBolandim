@@ -83,6 +83,26 @@ export const projects: Project[] = [
     contribution: 65,
   },
   {
+    slug: 'alfatrailer-app',
+    title: 'AlfaTrailer · Aplicação interna',
+    summary: 'Aplicação interna da AlfaTrailer para estoque, ponto e chamados.',
+    description:
+      'Trabalhei como desenvolvedor full stack júnior na aplicação interna da AlfaTrailer, em C#, .NET e React, usada para controle de estoque, registro de ponto e abertura de chamados.\n\nAntes disso fui soldador na mesma fábrica. Saí em novembro de 2026, quando voltei para o Brasil.',
+    en: {
+      title: 'AlfaTrailer · Internal app',
+      summary: "AlfaTrailer's internal app for inventory, time tracking and tickets.",
+      description:
+        "I worked as a junior full stack developer on AlfaTrailer's internal app, in C#, .NET and React, used for inventory control, time tracking and support tickets.\n\nBefore that I was a welder at the same factory. I left in November 2026, when I moved back to Brazil.",
+    },
+    category: 'csharp',
+    context: 'trabalho',
+    technologies: ['C#', '.NET', 'React'],
+    status: 'concluido',
+    startedAt: '2025-10',
+    endedAt: '2026-11',
+    privateRepo: true,
+  },
+  {
     slug: 'portfolio-denise',
     title: 'Portfólio Denise Kenia',
     summary: 'Site de portfólio feito para Denise Kenia.',

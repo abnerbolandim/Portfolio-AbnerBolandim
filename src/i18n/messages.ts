@@ -45,6 +45,7 @@ export const pt = {
   'status.em-andamento': 'Em andamento',
   'status.planejado': 'Planejado',
 
+  'context.trabalho': 'Trabalho',
   'context.produto': 'Produto',
   'context.sob-medida': 'Site sob medida',
   'context.estudo': 'Estudo',
@@ -196,6 +197,7 @@ export const en: Messages = {
   'status.em-andamento': 'In progress',
   'status.planejado': 'Planned',
 
+  'context.trabalho': 'Work',
   'context.produto': 'Product',
   'context.sob-medida': 'Custom site',
   'context.estudo': 'Study',

@@ -39,7 +39,8 @@ describe('ProjectLookup', () => {
     const wrapper = mountLookup()
     const csharp = wrapper.findAll('.lookup__chip').find((b) => b.text() === 'C#')!
     await csharp.trigger('click')
-    expect(titles(wrapper)).toHaveLength(2)
+    expect(titles(wrapper)).toHaveLength(3)
+    expect(titles(wrapper)[0]).toBe('AlfaTrailer · Aplicação interna')
     expect(csharp.attributes('aria-pressed')).toBe('true')
 
     await csharp.trigger('click')

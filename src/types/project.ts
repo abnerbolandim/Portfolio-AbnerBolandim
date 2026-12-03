@@ -11,7 +11,7 @@ export const CATEGORY_LABELS: Record<ProjectCategory, string> = {
 
 export type ProjectStatus = 'concluido' | 'em-andamento' | 'planejado'
 
-export type ProjectContext = 'produto' | 'sob-medida' | 'estudo'
+export type ProjectContext = 'trabalho' | 'produto' | 'sob-medida' | 'estudo'
 
 export interface Collaborator {
   name: string
