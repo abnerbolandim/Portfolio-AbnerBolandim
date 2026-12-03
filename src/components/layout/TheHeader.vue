@@ -173,6 +173,22 @@ const isCurrent = (match?: string) =>
 }
 
 /* the smallest phones: the menu may take two rows instead of running off the edge */
+/* phones: the switches pack a little tighter, so SOUND · PT · EN still sits beside the name */
+@media (max-width: 600px) {
+  .header__lang {
+    gap: 0;
+  }
+
+  .header__lang :deep(button) {
+    padding-inline: 6px;
+    letter-spacing: 0.08em;
+  }
+
+  .header__lang :deep(.lang) {
+    gap: 0;
+  }
+}
+
 @media (max-width: 360px) {
   .header__nav {
     flex-wrap: wrap;
