@@ -3,6 +3,7 @@ import { RouterView } from 'vue-router'
 import TheHeader from '@/components/layout/TheHeader.vue'
 import TheFooter from '@/components/layout/TheFooter.vue'
 import { t } from '@/i18n'
+import { rattle } from '@/audio/flapSound'
 </script>
 
 <template>
@@ -10,7 +11,7 @@ import { t } from '@/i18n'
   <TheHeader />
   <main id="conteudo" class="container" tabindex="-1">
     <RouterView v-slot="{ Component, route }">
-      <Transition name="page" mode="out-in">
+      <Transition name="page" mode="out-in" @enter="rattle()">
         <div :key="route.path">
           <component :is="Component" />
         </div>
@@ -47,12 +48,39 @@ main:focus {
   outline: none;
 }
 
-/* new page fades in; the old one leaves at once so navigation never waits */
-.page-enter-active {
-  transition: opacity 180ms var(--ease-out);
+/* the old page leaves at once so navigation never waits; the new one opens in slats,
+   each 48px band filling from its top edge like a flap dropping into place */
+@property --slat {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 100%;
 }
 
-.page-enter-from {
-  opacity: 0;
+.page-enter-active {
+  mask-image: linear-gradient(to bottom, #000 var(--slat), transparent var(--slat));
+  mask-size: 100% 48px;
+  mask-repeat: repeat-y;
+  animation: slats 260ms var(--ease-out);
+}
+
+@keyframes slats {
+  from {
+    --slat: 0%;
+  }
+  to {
+    --slat: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter-active {
+    mask-image: none;
+    animation: none;
+    transition: opacity 180ms var(--ease-out);
+  }
+
+  .page-enter-from {
+    opacity: 0;
+  }
 }
 </style>

@@ -78,7 +78,13 @@ export function setSound(on: boolean) {
   if (!on) return
   ensureAudio()
   // a short rattle so turning it on is heard at once
-  for (let i = 0; i < 12; i++) setTimeout(flapClick, 40 + i * 35)
+  rattle(12)
+}
+
+/** a run of flaps, as when a whole board updates */
+export function rattle(count = 6) {
+  if (!soundOn.value) return
+  for (let i = 0; i < count; i++) setTimeout(flapClick, 40 + i * 35)
 }
 
 // a choice saved on an earlier visit wakes up on the first click or key press
