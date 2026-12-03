@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { nextTick } from 'vue'
 import { lang, setLang, t, tr } from '../index'
 import LangSwitch from '@/components/layout/LangSwitch.vue'
 import { formatRange } from '@/utils/date'
@@ -72,5 +73,21 @@ describe('projetos em inglês', () => {
     expect(projectRows([kodapet])[0]!.detail).toBe(
       'Product · React Native · Expo · TypeScript · with EduCsg',
     )
+  })
+})
+
+describe('nome da aba', () => {
+  it('segue o idioma escolhido, também no meio da navegação', async () => {
+    const { default: router } = await import('@/router')
+    await router.push('/projetos')
+    await router.isReady()
+    expect(document.title).toBe('Projetos | Abner Bolandim')
+
+    setLang('en')
+    await nextTick()
+    expect(document.title).toBe('Projects | Abner Bolandim')
+
+    await router.push('/projetos/quiz-flutter')
+    expect(document.title).toBe('Simple Quiz | Abner Bolandim')
   })
 })

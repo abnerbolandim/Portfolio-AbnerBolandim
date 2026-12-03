@@ -1,5 +1,17 @@
 // every fixed interface text, in both languages; the content itself (projects, career) lives in src/data
 export const pt = {
+  'head.home': 'Início',
+  'head.projects': 'Projetos',
+  'head.project': 'Projeto',
+  'head.journey': 'Trajetória',
+  'head.missing': 'Página não encontrada',
+  'head.default':
+    'Abner Bolandim, desenvolvedor full stack júnior. Projetos em C#, React, TypeScript e mais.',
+  'head.projectsDesc':
+    'Projetos de Abner Bolandim por ano: produtos, sites sob medida e estudos em C#, React, Vue, mobile e Python.',
+  'head.journeyDesc':
+    'Trajetória de Abner Bolandim: experiência, formação, competências, certificados, currículo e contato.',
+
   'lang.label': 'Idioma',
   skip: 'Pular para o conteúdo',
 
@@ -117,6 +129,18 @@ export const pt = {
 export type Messages = typeof pt
 
 export const en: Messages = {
+  'head.home': 'Home',
+  'head.projects': 'Projects',
+  'head.project': 'Project',
+  'head.journey': 'Journey',
+  'head.missing': 'Page not found',
+  'head.default':
+    'Abner Bolandim, junior full stack developer. Projects in C#, React, TypeScript and more.',
+  'head.projectsDesc':
+    'Projects by Abner Bolandim, by year: products, custom sites and studies in C#, React, Vue, mobile and Python.',
+  'head.journeyDesc':
+    "Abner Bolandim's journey: experience, education, skills, certificates, CV and contact.",
+
   'lang.label': 'Language',
   skip: 'Skip to content',
 

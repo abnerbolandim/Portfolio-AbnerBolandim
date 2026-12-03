@@ -1,3 +1,4 @@
+import { watch } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '@/views/HomeView.vue'
 import ProjectsView from '@/views/ProjectsView.vue'
@@ -6,19 +7,21 @@ import AboutView from '@/views/AboutView.vue'
 import NotFoundView from '@/views/NotFoundView.vue'
 import { projects } from '@/data/projects'
 import { setHead } from '@/utils/head'
+import { lang, t, tr } from '@/i18n'
+import type { Messages } from '@/i18n/messages'
+import type { RouteLocationNormalized } from 'vue-router'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    { path: '/', name: 'home', component: HomeView, meta: { title: 'Início' } },
+    { path: '/', name: 'home', component: HomeView, meta: { title: 'head.home' } },
     {
       path: '/projetos',
       name: 'projects',
       component: ProjectsView,
       meta: {
-        title: 'Projetos',
-        description:
-          'Projetos de Abner Bolandim por ano: produtos, sites sob medida e estudos em C#, React, Vue, mobile e Python.',
+        title: 'head.projects',
+        description: 'head.projectsDesc',
       },
     },
     {
@@ -26,23 +29,22 @@ const router = createRouter({
       name: 'project-detail',
       component: ProjectDetailView,
       props: true,
-      meta: { title: 'Projeto' },
+      meta: { title: 'head.project' },
     },
     {
       path: '/sobre',
       name: 'about',
       component: AboutView,
       meta: {
-        title: 'Trajetória',
-        description:
-          'Trajetória de Abner Bolandim: experiência, formação, competências, certificados, currículo e contato.',
+        title: 'head.journey',
+        description: 'head.journeyDesc',
       },
     },
     {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: NotFoundView,
-      meta: { title: 'Página não encontrada' },
+      meta: { title: 'head.missing' },
     },
   ],
   scrollBehavior: (to) => (to.hash ? waitFor(to.hash).then((el) => ({ el })) : { top: 0 }),
@@ -61,13 +63,19 @@ function waitFor(selector: string, timeout = 1000) {
   })
 }
 
-router.afterEach((to) => {
+// route meta holds dictionary keys, so the tab title follows the chosen language
+function applyHead(to: RouteLocationNormalized) {
   const project = projects.find((p) => p.slug === to.params.slug)
+  const title = to.meta.title as keyof Messages | undefined
+  const description = to.meta.description as keyof Messages | undefined
   setHead({
-    title: project?.title ?? (to.meta.title as string | undefined),
-    description: project?.summary ?? (to.meta.description as string | undefined),
+    title: project ? tr(project, 'title') : title && t(title),
+    description: project ? tr(project, 'summary') : t(description ?? 'head.default'),
     path: to.path,
   })
-})
+}
+
+router.afterEach(applyHead)
+watch(lang, () => applyHead(router.currentRoute.value))
 
 export default router
