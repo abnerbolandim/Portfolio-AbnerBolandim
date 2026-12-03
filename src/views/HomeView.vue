@@ -11,7 +11,8 @@ import DepartureBoard, { type DepartureRow } from '@/components/board/DepartureB
 import { career } from '@/data/career'
 import { profile } from '@/data/profile'
 import { useProjectsStore } from '@/stores/projects'
-import { careerRows, projectRows } from '@/utils/board'
+import ProjectLookup from '@/components/projects/ProjectLookup.vue'
+import { careerRows } from '@/utils/board'
 import { t, tr } from '@/i18n'
 
 const store = useProjectsStore()
@@ -46,7 +47,6 @@ const departures = computed<DepartureRow[]>(() => [
   },
   ...careerRows(career),
 ])
-const featured = computed(() => projectRows(store.featuredProjects))
 </script>
 
 <template>
@@ -92,11 +92,7 @@ const featured = computed(() => projectRows(store.featuredProjects))
         t('home.all', { n: store.projects.length })
       }}</RouterLink>
     </div>
-    <DepartureBoard
-      :rows="featured"
-      :columns="[t('board.start'), t('board.project'), t('board.platform'), t('board.status')]"
-      labelledby="featured-title"
-    />
+    <ProjectLookup labelledby="featured-title" />
   </section>
 </template>
 
