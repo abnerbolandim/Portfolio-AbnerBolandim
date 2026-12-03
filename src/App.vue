@@ -30,7 +30,7 @@ import { rattle } from '@/audio/flapSound'
   z-index: 10;
   padding: var(--space-3) var(--space-5);
   background: var(--amber);
-  color: var(--ink);
+  color: var(--dark-ink);
   font-family: var(--font-board);
   font-size: 1.0625rem;
   font-weight: 700;

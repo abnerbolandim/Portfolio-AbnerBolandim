@@ -182,7 +182,7 @@ const jobs = career.filter((s) => !s.school).reverse()
 
 .entry.is-current .entry__when {
   background: var(--amber);
-  color: var(--ink);
+  color: var(--dark-ink);
 }
 
 .entry__title {

@@ -208,7 +208,7 @@ const count = computed(() => {
 
 .lookup__chip[aria-pressed='true'] {
   background: var(--amber);
-  color: var(--ink);
+  color: var(--dark-ink);
 }
 
 .lookup__chip:active {

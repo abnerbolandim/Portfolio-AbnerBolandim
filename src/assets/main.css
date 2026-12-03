@@ -25,8 +25,11 @@
   --amber: #f5a623;
   --amber-hover: #ffb940;
   --signal-red: #e0574a;
-  --ink: #16171a;
-  --ink-soft: #464a50;
+  /* dark ink stays dark at night: text on amber and on the paper pass */
+  --dark-ink: #16171a;
+  --dark-ink-soft: #464a50;
+  --ink: var(--dark-ink);
+  --ink-soft: var(--dark-ink-soft);
 
   --font-board: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   --font-text: 'Barlow', system-ui, sans-serif;
@@ -46,6 +49,17 @@
 
   --max-width: 1200px;
   --gutter: clamp(20px, 5vw, 96px);
+}
+
+/* night: the concourse lights go down, the boards stay lit */
+:root[data-night] {
+  color-scheme: dark;
+
+  --alu: #202226;
+  --alu-hi: #2a2d32;
+  --alu-lo: #18191c;
+  --ink: #e9e7e1;
+  --ink-soft: #a4a7ad;
 }
 
 *,
@@ -77,7 +91,7 @@ body {
 
 ::selection {
   background: var(--amber);
-  color: var(--ink);
+  color: var(--dark-ink);
 }
 
 #app {
@@ -149,7 +163,7 @@ input {
 
 .sign--amber {
   background: var(--amber);
-  color: var(--ink);
+  color: var(--dark-ink);
 }
 
 .sign--amber:hover {

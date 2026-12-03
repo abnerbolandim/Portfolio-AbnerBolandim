@@ -375,7 +375,7 @@ const statusTone = computed(() => {
 
 .info .sign--amber {
   background: var(--amber);
-  color: var(--ink);
+  color: var(--dark-ink);
   outline: 0;
 }
 

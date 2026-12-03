@@ -3,6 +3,7 @@ import { RouterLink, useRoute } from 'vue-router'
 import { profile } from '@/data/profile'
 import LangSwitch from '@/components/layout/LangSwitch.vue'
 import SoundSwitch from '@/components/layout/SoundSwitch.vue'
+import NightSwitch from '@/components/layout/NightSwitch.vue'
 import { t } from '@/i18n'
 
 const route = useRoute()
@@ -39,6 +40,7 @@ const isCurrent = (match?: string) =>
         </template>
       </nav>
       <div class="header__lang">
+        <NightSwitch class="header__night" />
         <SoundSwitch />
         <LangSwitch />
       </div>
@@ -186,6 +188,11 @@ const isCurrent = (match?: string) =>
 
   .header__lang :deep(.lang) {
     gap: 0;
+  }
+
+  /* no room beside the name on phones: the night switch moves to the footer */
+  .header__lang .header__night {
+    display: none;
   }
 }
 

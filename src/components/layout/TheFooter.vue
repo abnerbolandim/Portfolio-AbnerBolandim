@@ -2,6 +2,7 @@
 import StationClock from '@/components/board/StationClock.vue'
 import PassportStrip from '@/components/layout/PassportStrip.vue'
 import KeyboardShortcuts from '@/components/layout/KeyboardShortcuts.vue'
+import NightSwitch from '@/components/layout/NightSwitch.vue'
 import { profile } from '@/data/profile'
 import { t } from '@/i18n'
 
@@ -24,6 +25,7 @@ const year = new Date().getFullYear()
         >
       </nav>
       <KeyboardShortcuts />
+      <NightSwitch class="footer__night" />
       <span class="footer__years">2020 — {{ year }}</span>
     </div>
   </footer>
@@ -68,6 +70,18 @@ const year = new Date().getFullYear()
 
 .footer__links a:hover {
   color: var(--amber);
+}
+
+/* the phone copy of the night switch (the header has it on wider screens) */
+.footer .footer__night {
+  display: none;
+  padding: 0;
+}
+
+@media (max-width: 600px) {
+  .footer .footer__night {
+    display: inline-flex;
+  }
 }
 
 .footer__years {

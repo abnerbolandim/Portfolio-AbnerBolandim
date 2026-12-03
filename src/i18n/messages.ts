@@ -15,6 +15,8 @@ export const pt = {
   'lang.label': 'Idioma',
   'sound.label': 'Som',
   'sound.hint': ': barulho das palhetas ao virar',
+  'night.label': 'Noite',
+  'night.hint': ': apaga as luzes da estação',
   skip: 'Pular para o conteúdo',
 
   'nav.main': 'Navegação principal',
@@ -189,6 +191,8 @@ export const en: Messages = {
   'lang.label': 'Language',
   'sound.label': 'Sound',
   'sound.hint': ': the clatter of the flaps as they turn',
+  'night.label': 'Night',
+  'night.hint': ': dims the station lights',
   skip: 'Skip to content',
 
   'nav.main': 'Main navigation',

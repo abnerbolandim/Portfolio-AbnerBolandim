@@ -152,6 +152,9 @@ async function copyEmail() {
 .pass {
   --stub: 15.5rem;
   --paper: var(--letter);
+  /* paper stays paper at night */
+  --ink: var(--dark-ink);
+  --ink-soft: var(--dark-ink-soft);
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--stub);
