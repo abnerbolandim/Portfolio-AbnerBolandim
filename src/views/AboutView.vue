@@ -4,7 +4,7 @@ import ContactLinks from '@/components/about/ContactLinks.vue'
 import CvLinks from '@/components/about/CvLinks.vue'
 import SplitFlap from '@/components/board/SplitFlap.vue'
 import { career, education } from '@/data/career'
-import { t } from '@/i18n'
+import { t, tr } from '@/i18n'
 import { profile } from '@/data/profile'
 import { formatRange } from '@/utils/date'
 
@@ -25,7 +25,7 @@ const jobs = career.filter((s) => !s.school).reverse()
     />
   </p>
   <div class="about__intro">
-    <p v-for="(paragraph, i) in profile.about" :key="i">{{ paragraph }}</p>
+    <p v-for="(paragraph, i) in tr(profile, 'about')" :key="i">{{ paragraph }}</p>
   </div>
   <CvLinks class="about__cv" />
 
@@ -40,11 +40,11 @@ const jobs = career.filter((s) => !s.school).reverse()
       >
         <span class="entry__when">{{ formatRange(job.from, job.to) }}</span>
         <div>
-          <h3 class="entry__title">{{ job.title }}</h3>
+          <h3 class="entry__title">{{ tr(job, 'title') }}</h3>
           <p class="entry__place">
             {{ job.place }}<template v-if="job.offTech"> · {{ t('about.offTech') }}</template>
           </p>
-          <p v-if="job.note" class="entry__note">{{ job.note }}</p>
+          <p v-if="job.note" class="entry__note">{{ tr(job, 'note') }}</p>
         </div>
       </li>
     </ol>
@@ -59,9 +59,9 @@ const jobs = career.filter((s) => !s.school).reverse()
         class="entry"
         :class="{ 'is-current': course.status === 'cursando' }"
       >
-        <span class="entry__when">{{ course.period }}</span>
+        <span class="entry__when">{{ tr(course, 'period') }}</span>
         <div>
-          <h3 class="entry__title">{{ course.title }}</h3>
+          <h3 class="entry__title">{{ tr(course, 'title') }}</h3>
           <p class="entry__place">{{ course.school }} · {{ t(`course.${course.status}`) }}</p>
         </div>
       </li>
@@ -71,14 +71,14 @@ const jobs = career.filter((s) => !s.school).reverse()
   <section class="block" aria-labelledby="skills">
     <h2 id="skills" class="block__title">{{ t('about.skills') }}</h2>
     <dl class="skills">
-      <div v-for="group in profile.skills" :key="group.area">
+      <div v-for="group in tr(profile, 'skills')" :key="group.area">
         <dt>{{ group.area }}</dt>
         <dd>{{ group.items.join(' · ') }}</dd>
       </div>
       <div>
         <dt>{{ t('about.languages') }}</dt>
         <dd>
-          <template v-for="(lang, i) in profile.languages" :key="lang.name">
+          <template v-for="(lang, i) in tr(profile, 'languages')" :key="lang.name">
             <template v-if="i"> · </template>{{ lang.name }}
             <span class="skills__level">{{ lang.level }}</span>
           </template>

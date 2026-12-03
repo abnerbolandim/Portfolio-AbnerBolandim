@@ -1,6 +1,6 @@
 import type { DepartureRow, StatusTone } from '@/components/board/DepartureBoard.vue'
 import type { Stage } from '@/data/career'
-import { t } from '@/i18n'
+import { t, tr } from '@/i18n'
 import { CATEGORY_LABELS, type Project } from '@/types/project'
 import { formatMonth } from './date'
 
@@ -17,7 +17,7 @@ export function careerRows(stages: Stage[]): DepartureRow[] {
     return {
       id: `${stage.from}-${stage.label}`,
       time: formatMonth(stage.from),
-      destination: stage.title,
+      destination: tr(stage, 'title'),
       detail: stage.school ? undefined : stage.place.split(',')[0],
       place: stage.city,
       status,

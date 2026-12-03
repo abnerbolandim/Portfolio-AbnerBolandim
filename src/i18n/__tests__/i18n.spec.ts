@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { lang, setLang, t } from '../index'
+import { lang, setLang, t, tr } from '../index'
 import LangSwitch from '@/components/layout/LangSwitch.vue'
 import { formatRange } from '@/utils/date'
 import { careerRows } from '@/utils/board'
-import { career } from '@/data/career'
+import { career, education } from '@/data/career'
+import { profile } from '@/data/profile'
 
 afterEach(() => setLang('pt'))
 
@@ -35,5 +36,23 @@ describe('idiomas', () => {
     expect(lang.value).toBe('en')
     expect(en!.attributes('aria-pressed')).toBe('true')
     expect(document.documentElement.lang).toBe('en')
+  })
+})
+
+describe('conteúdo em inglês', () => {
+  it('troca cargos, notas e o texto sobre mim', () => {
+    const dev = career.find((s) => s.title === 'Desenvolvedor Full Stack Júnior')!
+
+    expect(tr(dev, 'title')).toBe('Desenvolvedor Full Stack Júnior')
+    setLang('en')
+    expect(tr(dev, 'title')).toBe('Junior Full Stack Developer')
+    expect(tr(dev, 'note')).toContain('moved back to Brazil')
+    expect(tr(profile, 'headline')).toContain('until November 2026')
+    expect(careerRows(career)[0]!.destination).toBe('Systems Analysis and Development')
+  })
+
+  it('tem versão em inglês para cada etapa e curso', () => {
+    expect(career.every((s) => s.en?.title && s.en.note)).toBe(true)
+    expect(education.every((c) => c.en?.title)).toBe(true)
   })
 })

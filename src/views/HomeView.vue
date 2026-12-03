@@ -12,7 +12,7 @@ import { career } from '@/data/career'
 import { profile } from '@/data/profile'
 import { useProjectsStore } from '@/stores/projects'
 import { careerRows, projectRows } from '@/utils/board'
-import { t } from '@/i18n'
+import { t, tr } from '@/i18n'
 
 const store = useProjectsStore()
 const playIntro = !introPlayed
@@ -68,7 +68,7 @@ const featured = computed(() => projectRows(store.featuredProjects))
     </div>
 
     <div class="hero__lede">
-      <p>{{ profile.headline }} {{ t('home.lede') }}</p>
+      <p>{{ tr(profile, 'headline') }} {{ t('home.lede') }}</p>
       <div class="hero__actions">
         <RouterLink to="/projetos" class="sign sign--amber">{{ t('home.seeProjects') }}</RouterLink>
         <RouterLink to="/sobre#contato" class="sign">{{ t('home.contact') }}</RouterLink>

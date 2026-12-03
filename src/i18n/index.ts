@@ -45,3 +45,9 @@ export function t(key: keyof Messages, params: Record<string, string | number> =
     String(params[name] ?? `{${name}}`),
   )
 }
+
+/** a content field in the current language: its English version when EN is on and one exists */
+export function tr<T extends { en?: object }, K extends keyof T & string>(item: T, key: K): T[K] {
+  const english = (item.en as Partial<T> | undefined)?.[key]
+  return lang.value === 'en' && english !== undefined ? english : item[key]
+}
