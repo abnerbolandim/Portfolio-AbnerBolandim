@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { RouterLink, useRoute } from 'vue-router'
 import SplitFlap from '@/components/board/SplitFlap.vue'
+import { t } from '@/i18n'
 
 const route = useRoute()
 </script>
@@ -9,27 +10,27 @@ const route = useRoute()
   <section class="missing" aria-labelledby="missing-title">
     <div class="missing__board">
       <h1 id="missing-title" class="missing__title">
-        <SplitFlap :segments="[{ text: 'Partida cancelada', red: true }]" />
-        <span class="sr-only">: página não encontrada</span>
+        <SplitFlap :segments="[{ text: t('missing.title'), red: true }]" />
+        <span class="sr-only">{{ t('missing.sr') }}</span>
       </h1>
       <dl class="missing__strip">
         <div>
-          <dt>Destino</dt>
+          <dt>{{ t('board.destination') }}</dt>
           <dd>{{ route.path }}</dd>
         </div>
         <div>
-          <dt>Status</dt>
-          <dd class="missing__status">Página não encontrada</dd>
+          <dt>{{ t('board.status') }}</dt>
+          <dd class="missing__status">{{ t('missing.status') }}</dd>
         </div>
       </dl>
     </div>
 
     <p class="missing__text">
-      Nada sai deste endereço. Talvez o link esteja errado ou a página tenha mudado de lugar.
+      {{ t('missing.text') }}
     </p>
     <div class="missing__actions">
-      <RouterLink to="/" class="sign sign--amber">Ir para as partidas</RouterLink>
-      <RouterLink to="/projetos" class="sign">Ver projetos</RouterLink>
+      <RouterLink to="/" class="sign sign--amber">{{ t('missing.home') }}</RouterLink>
+      <RouterLink to="/projetos" class="sign">{{ t('home.seeProjects') }}</RouterLink>
     </div>
   </section>
 </template>

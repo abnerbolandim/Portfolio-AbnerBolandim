@@ -1,4 +1,4 @@
-const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+import { t } from '@/i18n'
 
 function parse(ym: string) {
   const [year = 0, month = 1] = ym.split('-').map(Number)
@@ -17,7 +17,7 @@ export function currentMonth(date = new Date()) {
 
 export function formatMonth(ym: string) {
   const { year, month } = parse(ym)
-  return `${MONTHS[month - 1]} ${year}`
+  return `${t('months').split(' ')[month - 1]} ${year}`
 }
 
 export function formatRange(from: string, to?: string) {

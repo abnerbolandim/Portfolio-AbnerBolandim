@@ -2,10 +2,11 @@
 import { RouterView } from 'vue-router'
 import TheHeader from '@/components/layout/TheHeader.vue'
 import TheFooter from '@/components/layout/TheFooter.vue'
+import { t } from '@/i18n'
 </script>
 
 <template>
-  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <a class="skip-link" href="#conteudo">{{ t('skip') }}</a>
   <TheHeader />
   <main id="conteudo" class="container" tabindex="-1">
     <RouterView v-slot="{ Component, route }">

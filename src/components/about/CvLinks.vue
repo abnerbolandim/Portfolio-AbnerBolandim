@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useId } from 'vue'
 import { profile } from '@/data/profile'
+import { t } from '@/i18n'
 
 // the block shows twice on /sobre, so the label id must be unique
 const labelId = useId()
@@ -8,7 +9,7 @@ const labelId = useId()
 
 <template>
   <div class="cv">
-    <span :id="labelId" class="cv__label">Currículo em PDF</span>
+    <span :id="labelId" class="cv__label">{{ t('cv.label') }}</span>
     <ul class="cv__list" :aria-labelledby="labelId">
       <li v-for="file in profile.cv" :key="file.href">
         <a

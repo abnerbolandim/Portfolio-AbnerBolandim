@@ -1,17 +1,18 @@
 <script setup lang="ts">
 import { RouterLink, useRoute } from 'vue-router'
-import StationClock from '@/components/board/StationClock.vue'
 import { profile } from '@/data/profile'
+import LangSwitch from '@/components/layout/LangSwitch.vue'
+import { t } from '@/i18n'
 
 const route = useRoute()
 
 // contato is an anchor on /sobre, so it never counts as the current page
 const links = [
-  { to: '/', label: 'Partidas', match: '/' },
-  { to: '/projetos', label: 'Projetos', match: '/projetos' },
-  { to: '/sobre', label: 'Trajetória', match: '/sobre' },
-  { to: '/sobre#contato', label: 'Contato' },
-]
+  { to: '/', label: 'nav.departures', match: '/' },
+  { to: '/projetos', label: 'nav.projects', match: '/projetos' },
+  { to: '/sobre', label: 'nav.journey', match: '/sobre' },
+  { to: '/sobre#contato', label: 'nav.contact', match: '' },
+] as const
 
 const isCurrent = (match?: string) =>
   !!match && (match === '/' ? route.path === '/' : route.path.startsWith(match))
@@ -22,9 +23,8 @@ const isCurrent = (match?: string) =>
     <div class="container header__inner">
       <div class="header__brand">
         <RouterLink to="/" class="header__name">{{ profile.name }}</RouterLink>
-        <StationClock class="header__clock" />
       </div>
-      <nav class="header__nav" aria-label="Navegação principal">
+      <nav class="header__nav" :aria-label="t('nav.main')">
         <template v-for="link in links" :key="link.to">
           <RouterLink v-slot="{ href, navigate }" :to="link.to" custom>
             <a
@@ -32,11 +32,12 @@ const isCurrent = (match?: string) =>
               :aria-current="isCurrent(link.match) ? 'page' : undefined"
               class="header__link"
               @click="navigate"
-              >{{ link.label }}</a
+              >{{ t(link.label) }}</a
             >
           </RouterLink>
         </template>
       </nav>
+      <LangSwitch class="header__lang" />
     </div>
   </header>
 </template>
@@ -118,9 +119,25 @@ const isCurrent = (match?: string) =>
   background: var(--amber);
 }
 
+/* desktop: name, menu, language in one row */
+.header__nav {
+  margin-left: auto;
+}
+
+/* smaller screens: name and language on the first row, the menu below */
 @media (max-width: 960px) {
-  .header__clock {
-    display: none;
+  .header__brand {
+    flex: 1;
+  }
+
+  .header__lang {
+    order: 2;
+  }
+
+  .header__nav {
+    order: 3;
+    flex-basis: 100%;
+    margin-left: 0;
   }
 }
 

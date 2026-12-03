@@ -1,0 +1,39 @@
+import { afterEach, describe, expect, it } from 'vitest'
+import { mount } from '@vue/test-utils'
+import { lang, setLang, t } from '../index'
+import LangSwitch from '@/components/layout/LangSwitch.vue'
+import { formatRange } from '@/utils/date'
+import { careerRows } from '@/utils/board'
+import { career } from '@/data/career'
+
+afterEach(() => setLang('pt'))
+
+describe('idiomas', () => {
+  it('troca os textos fixos, os meses e os status', () => {
+    setLang('en')
+    expect(t('nav.journey')).toBe('Journey')
+    expect(formatRange('2025-10', '2026-11')).toBe('oct 2025 — nov 2026')
+    expect(careerRows(career)[0]!.status).toBe('Studying')
+
+    setLang('pt')
+    expect(t('nav.journey')).toBe('Trajetória')
+    expect(careerRows(career)[0]!.status).toBe('Cursando')
+  })
+
+  it('preenche os valores do texto', () => {
+    expect(t('detail.shareValue', { n: 65 })).toBe('cerca de 65%')
+    setLang('en')
+    expect(t('detail.shareValue', { n: 65 })).toBe('about 65%')
+  })
+
+  it('o seletor PT · EN troca o idioma e marca o escolhido', async () => {
+    const wrapper = mount(LangSwitch)
+    const [pt, en] = wrapper.findAll('button')
+    expect(pt!.attributes('aria-pressed')).toBe('true')
+
+    await en!.trigger('click')
+    expect(lang.value).toBe('en')
+    expect(en!.attributes('aria-pressed')).toBe('true')
+    expect(document.documentElement.lang).toBe('en')
+  })
+})

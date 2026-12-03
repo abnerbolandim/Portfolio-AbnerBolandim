@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import StationClock from '@/components/board/StationClock.vue'
 import { profile } from '@/data/profile'
+import { t } from '@/i18n'
 
 const year = new Date().getFullYear()
 </script>
@@ -7,8 +9,8 @@ const year = new Date().getFullYear()
 <template>
   <footer class="footer">
     <div class="container footer__inner">
-      <span>{{ profile.location }} · Brasil</span>
-      <nav class="footer__links" aria-label="Contato">
+      <StationClock :place="`${profile.location} · ${t('footer.country')}`" />
+      <nav class="footer__links" :aria-label="t('footer.nav')">
         <a
           v-for="contact in profile.contacts"
           :key="contact.label"

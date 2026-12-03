@@ -97,12 +97,6 @@ export interface Course {
   status: 'concluido' | 'parcial' | 'cursando'
 }
 
-export const COURSE_STATUS: Record<Course['status'], string> = {
-  concluido: 'Concluído',
-  parcial: 'Não concluído',
-  cursando: 'Cursando',
-}
-
 // newest first
 export const education: Course[] = [
   {

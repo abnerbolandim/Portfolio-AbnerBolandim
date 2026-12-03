@@ -4,7 +4,8 @@ import { RouterLink } from 'vue-router'
 import SplitFlap from '@/components/board/SplitFlap.vue'
 import DepartureBoard from '@/components/board/DepartureBoard.vue'
 import { useProjectsStore } from '@/stores/projects'
-import { CATEGORY_LABELS, CONTEXT_LABELS, STATUS_LABELS, type Project } from '@/types/project'
+import { CATEGORY_LABELS, type Project } from '@/types/project'
+import { t } from '@/i18n'
 import { projectRows } from '@/utils/board'
 import { formatMonth, formatRange } from '@/utils/date'
 
@@ -35,7 +36,7 @@ const statusTone = computed(() => {
 
 <template>
   <article v-if="project" :key="project.slug" class="detail">
-    <RouterLink to="/projetos" class="detail__back">Todas as partidas</RouterLink>
+    <RouterLink to="/projetos" class="detail__back">{{ t('detail.back') }}</RouterLink>
 
     <!-- the gate screen: name on flaps, the departure facts in a strip below -->
     <header class="gate">
@@ -44,21 +45,21 @@ const statusTone = computed(() => {
       </h1>
       <dl class="gate__strip">
         <div>
-          <dt>Início</dt>
+          <dt>{{ t('board.start') }}</dt>
           <dd>{{ formatMonth(project.startedAt) }}</dd>
         </div>
         <div>
-          <dt>Plataforma</dt>
+          <dt>{{ t('board.platform') }}</dt>
           <dd>{{ CATEGORY_LABELS[project.category] }}</dd>
         </div>
         <div>
-          <dt>Tipo</dt>
-          <dd>{{ CONTEXT_LABELS[project.context] }}</dd>
+          <dt>{{ t('detail.type') }}</dt>
+          <dd>{{ t(`context.${project.context}`) }}</dd>
         </div>
         <div>
-          <dt>Status</dt>
+          <dt>{{ t('board.status') }}</dt>
           <dd class="gate__status">
-            <SplitFlap :segments="[{ text: STATUS_LABELS[project.status], ...statusTone }]" />
+            <SplitFlap :segments="[{ text: t(`status.${project.status}`), ...statusTone }]" />
           </dd>
         </div>
       </dl>
@@ -71,20 +72,20 @@ const statusTone = computed(() => {
         <img
           v-if="project.image"
           :src="project.image"
-          :alt="`Tela do projeto ${project.title}`"
+          :alt="t('detail.screenshot', { name: project.title })"
           class="detail__image"
         />
         <p v-for="(text, i) in paragraphs" :key="i">{{ text }}</p>
       </div>
 
-      <aside class="info" aria-label="Ficha do projeto">
+      <aside class="info" :aria-label="t('detail.facts')">
         <dl class="info__facts">
           <div>
-            <dt>Período</dt>
+            <dt>{{ t('detail.period') }}</dt>
             <dd>{{ formatRange(project.startedAt, project.endedAt) }}</dd>
           </div>
           <div v-if="project.collaborators?.length">
-            <dt>Feito com</dt>
+            <dt>{{ t('detail.madeWith') }}</dt>
             <dd>
               <template v-for="(person, i) in project.collaborators" :key="person.name">
                 <template v-if="i">, </template>
@@ -96,14 +97,14 @@ const statusTone = computed(() => {
             </dd>
           </div>
           <div v-if="project.contribution !== undefined">
-            <dt>Minha parte</dt>
+            <dt>{{ t('detail.share') }}</dt>
             <dd>
-              cerca de {{ project.contribution }}%
+              {{ t('detail.shareValue', { n: project.contribution }) }}
               <span class="info__share" :style="{ '--share': `${project.contribution}%` }" />
             </dd>
           </div>
           <div>
-            <dt>Tecnologias</dt>
+            <dt>{{ t('detail.stack') }}</dt>
             <dd>
               <ul class="info__techs">
                 <li v-for="tech in project.technologies" :key="tech">{{ tech }}</li>
@@ -119,7 +120,7 @@ const statusTone = computed(() => {
             target="_blank"
             rel="noopener"
             class="sign sign--amber"
-            >Ver no ar</a
+            >{{ t('detail.live') }}</a
           >
           <a
             v-if="project.repositoryUrl"
@@ -128,31 +129,33 @@ const statusTone = computed(() => {
             rel="noopener"
             class="sign"
             :class="{ 'sign--amber': !project.demoUrl }"
-            >Ver código</a
+            >{{ t('detail.code') }}</a
           >
           <p v-else-if="project.privateRepo" class="info__private">
-            O código fica num repositório privado.
+            {{ t('detail.private') }}
           </p>
         </div>
       </aside>
     </div>
 
     <section v-if="siblings.length" class="detail__group" aria-labelledby="group-title">
-      <h2 id="group-title" class="detail__heading">Também no {{ groupName }}</h2>
+      <h2 id="group-title" class="detail__heading">
+        {{ t('detail.alsoIn', { name: groupName ?? '' }) }}
+      </h2>
       <DepartureBoard
         :rows="siblings"
-        :columns="['Início', 'Projeto', 'Plataforma', 'Status']"
+        :columns="[t('board.start'), t('board.project'), t('board.platform'), t('board.status')]"
         labelledby="group-title"
       />
     </section>
 
-    <nav class="detail__pager" aria-label="Outros projetos">
+    <nav class="detail__pager" :aria-label="t('detail.pager')">
       <RouterLink
         v-if="older"
         :to="{ name: 'project-detail', params: { slug: older.slug } }"
         class="pager"
       >
-        <span class="pager__label">Mais antigo</span>
+        <span class="pager__label">{{ t('detail.older') }}</span>
         <span class="pager__title">{{ older.title }}</span>
       </RouterLink>
       <RouterLink
@@ -160,7 +163,7 @@ const statusTone = computed(() => {
         :to="{ name: 'project-detail', params: { slug: newer.slug } }"
         class="pager pager--next"
       >
-        <span class="pager__label">Mais novo</span>
+        <span class="pager__label">{{ t('detail.newer') }}</span>
         <span class="pager__title">{{ newer.title }}</span>
       </RouterLink>
     </nav>
@@ -169,11 +172,11 @@ const statusTone = computed(() => {
   <section v-else class="missing">
     <div class="gate">
       <h1 class="gate__title">
-        <SplitFlap :segments="[{ text: 'Projeto não encontrado' }]" />
+        <SplitFlap :segments="[{ text: t('detail.missing') }]" />
       </h1>
     </div>
-    <p>Esse endereço não leva a nenhum projeto. Talvez o nome tenha mudado.</p>
-    <RouterLink to="/projetos" class="sign sign--amber">Ver todos os projetos</RouterLink>
+    <p>{{ t('detail.missingText') }}</p>
+    <RouterLink to="/projetos" class="sign sign--amber">{{ t('detail.seeAll') }}</RouterLink>
   </section>
 </template>
 
