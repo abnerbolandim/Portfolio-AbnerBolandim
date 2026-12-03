@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { flapClick } from '@/audio/flapSound'
 
 export interface FlapSegment {
   text: string
@@ -62,6 +63,7 @@ function spin(cell: Cell, index: number, short = false) {
     k++
     const next = k >= steps ? cell.char : (ALPHABET[(start + k) % ALPHABET.length] ?? cell.char)
     cell.falling = cell.shown
+    flapClick()
     cell.shown = next
     later(() => (cell.falling = null), FLIP_MS)
     if (k < steps) later(tick, STEP_MS)

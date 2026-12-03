@@ -2,6 +2,7 @@
 import { RouterLink, useRoute } from 'vue-router'
 import { profile } from '@/data/profile'
 import LangSwitch from '@/components/layout/LangSwitch.vue'
+import SoundSwitch from '@/components/layout/SoundSwitch.vue'
 import { t } from '@/i18n'
 
 const route = useRoute()
@@ -37,7 +38,10 @@ const isCurrent = (match?: string) =>
           </RouterLink>
         </template>
       </nav>
-      <LangSwitch class="header__lang" />
+      <div class="header__lang">
+        <SoundSwitch />
+        <LangSwitch />
+      </div>
     </div>
   </header>
 </template>
@@ -69,6 +73,7 @@ const isCurrent = (match?: string) =>
 
 .header__name {
   display: inline-flex;
+  white-space: nowrap;
   align-items: center;
   min-height: 44px;
   color: var(--letter);
@@ -119,6 +124,13 @@ const isCurrent = (match?: string) =>
   background: var(--amber);
 }
 
+/* sound and language sit together at the end of the strip */
+.header__lang {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
 /* desktop: name, menu, language in one row */
 .header__nav {
   margin-left: auto;
@@ -128,6 +140,10 @@ const isCurrent = (match?: string) =>
 @media (max-width: 960px) {
   .header__brand {
     flex: 1;
+  }
+
+  .header__inner {
+    column-gap: var(--space-3);
   }
 
   .header__lang {
@@ -153,6 +169,13 @@ const isCurrent = (match?: string) =>
   .header__link {
     gap: 0.4em;
     min-height: 44px;
+  }
+}
+
+/* the smallest phones: the menu may take two rows instead of running off the edge */
+@media (max-width: 360px) {
+  .header__nav {
+    flex-wrap: wrap;
   }
 }
 </style>

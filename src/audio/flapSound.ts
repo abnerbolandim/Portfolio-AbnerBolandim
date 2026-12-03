@@ -1,0 +1,71 @@
+import { ref } from 'vue'
+
+const STORAGE_KEY = 'sound'
+
+function saved() {
+  try {
+    return localStorage.getItem(STORAGE_KEY) === 'on'
+  } catch {
+    return false
+  }
+}
+
+/** off until the visitor turns it on */
+export const soundOn = ref(saved())
+
+let ctx: AudioContext | undefined
+let click: AudioBuffer | undefined
+let last = 0
+
+// browsers only allow audio after a click or key press, so the context is made then
+function ensureAudio() {
+  if (typeof AudioContext === 'undefined') return
+  ctx ??= new AudioContext()
+  if (!click) {
+    // a 30 ms burst of noise that dies away fast: the snap of one flap
+    const length = Math.round(ctx.sampleRate * 0.03)
+    click = ctx.createBuffer(1, length, ctx.sampleRate)
+    const data = click.getChannelData(0)
+    for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length) ** 4
+  }
+  if (ctx.state === 'suspended') void ctx.resume()
+}
+
+/** one flap falling; flaps that fall at the same instant share a single click */
+export function flapClick() {
+  if (!soundOn.value || !ctx || !click || ctx.state !== 'running') return
+  const now = ctx.currentTime
+  if (now - last < 0.012) return
+  last = now
+
+  const source = ctx.createBufferSource()
+  source.buffer = click
+  const tone = ctx.createBiquadFilter()
+  tone.type = 'bandpass'
+  tone.frequency.value = 1800 + Math.random() * 1200
+  tone.Q.value = 1.2
+  const volume = ctx.createGain()
+  volume.gain.value = 0.08
+  source.connect(tone).connect(volume).connect(ctx.destination)
+  source.start(now)
+}
+
+export function setSound(on: boolean) {
+  soundOn.value = on
+  try {
+    localStorage.setItem(STORAGE_KEY, on ? 'on' : 'off')
+  } catch {
+    // the choice just won't be remembered
+  }
+  if (!on) return
+  ensureAudio()
+  // a short rattle so turning it on is heard at once
+  for (let i = 0; i < 12; i++) setTimeout(flapClick, 40 + i * 35)
+}
+
+// a choice saved on an earlier visit wakes up on the first click or key press
+if (typeof window !== 'undefined' && soundOn.value) {
+  const wake = () => ensureAudio()
+  window.addEventListener('pointerdown', wake, { once: true })
+  window.addEventListener('keydown', wake, { once: true })
+}

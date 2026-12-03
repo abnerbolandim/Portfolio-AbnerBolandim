@@ -13,6 +13,8 @@ export const pt = {
     'Trajetória de Abner Bolandim: experiência, formação, competências, certificados, currículo e contato.',
 
   'lang.label': 'Idioma',
+  'sound.label': 'Som',
+  'sound.hint': ': barulho das palhetas ao virar',
   skip: 'Pular para o conteúdo',
 
   'nav.main': 'Navegação principal',
@@ -142,6 +144,8 @@ export const en: Messages = {
     "Abner Bolandim's journey: experience, education, skills, certificates, CV and contact.",
 
   'lang.label': 'Language',
+  'sound.label': 'Sound',
+  'sound.hint': ': the clatter of the flaps as they turn',
   skip: 'Skip to content',
 
   'nav.main': 'Main navigation',
