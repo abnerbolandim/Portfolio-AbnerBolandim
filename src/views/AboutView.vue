@@ -2,6 +2,7 @@
 import CertificateList from '@/components/about/CertificateList.vue'
 import BoardingPass from '@/components/about/BoardingPass.vue'
 import CvLinks from '@/components/about/CvLinks.vue'
+import RouteStrip from '@/components/about/RouteStrip.vue'
 import SplitFlap from '@/components/board/SplitFlap.vue'
 import { career, education } from '@/data/career'
 import { t, tr } from '@/i18n'
@@ -28,6 +29,8 @@ const jobs = career.filter((s) => !s.school).reverse()
     <p v-for="(paragraph, i) in tr(profile, 'about')" :key="i">{{ paragraph }}</p>
   </div>
   <CvLinks class="about__cv" />
+  <!-- docks at the top and flies the plane along as the page is read -->
+  <RouteStrip class="about__trip" />
 
   <section class="block" aria-labelledby="exp">
     <h2 id="exp" class="block__title">{{ t('about.experience') }}</h2>
@@ -131,6 +134,10 @@ const jobs = career.filter((s) => !s.school).reverse()
 
 .about__cv {
   margin-top: var(--space-6);
+}
+
+.about__trip {
+  margin-top: var(--space-7);
 }
 
 /* each section: a steel rule, the name in the margin, the content beside it */
