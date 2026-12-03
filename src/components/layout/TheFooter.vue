@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import StationClock from '@/components/board/StationClock.vue'
 import PassportStrip from '@/components/layout/PassportStrip.vue'
+import KeyboardShortcuts from '@/components/layout/KeyboardShortcuts.vue'
 import { profile } from '@/data/profile'
 import { t } from '@/i18n'
 
@@ -22,6 +23,7 @@ const year = new Date().getFullYear()
           >{{ contact.label }}</a
         >
       </nav>
+      <KeyboardShortcuts />
       <span class="footer__years">2020 — {{ year }}</span>
     </div>
   </footer>
