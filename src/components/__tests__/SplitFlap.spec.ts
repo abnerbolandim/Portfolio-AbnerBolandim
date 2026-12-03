@@ -8,7 +8,7 @@ const letters = (wrapper: ReturnType<typeof mount>) =>
     .map((w) =>
       w
         .findAll('.flap__top')
-        .map((f) => f.text())
+        .map((f) => f.find('span').attributes('data-c'))
         .join(''),
     )
     .join(' ')
@@ -33,6 +33,13 @@ describe('SplitFlap', () => {
     expect(wrapper.findAll('.flaps__word')).toHaveLength(2)
   })
 
+  it('guarda o texto uma vez só, sem letras repetidas para o Google', () => {
+    const wrapper = mount(SplitFlap, {
+      props: { segments: [{ text: 'Abner' }, { text: 'Bolandim' }], animate: false },
+    })
+    expect(wrapper.text()).toBe('Abner Bolandim')
+  })
+
   it('não deixa um separador sozinho no fim da linha', () => {
     const wrapper = mount(SplitFlap, {
       props: { segments: [{ text: 'KodaPet · App' }], animate: false },
@@ -40,7 +47,9 @@ describe('SplitFlap', () => {
     const words = wrapper.findAll('.flaps__word')
     expect(words).toHaveLength(2)
     // "·" travels with "App", with a gap between them
-    expect(words[1]!.findAll('.flap__top').map((f) => f.text())).toEqual(['·', 'A', 'P', 'P'])
+    expect(words[1]!.findAll('.flap__top').map((f) => f.find('span').attributes('data-c'))).toEqual(
+      ['·', 'A', 'P', 'P'],
+    )
     expect(words[1]!.find('.flaps__gap').exists()).toBe(true)
   })
 

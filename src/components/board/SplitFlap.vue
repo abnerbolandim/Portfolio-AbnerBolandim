@@ -169,15 +169,13 @@ onBeforeUnmount(() => {
               'is-red': cells[i]!.red,
             }"
           >
-            <span class="flap__half flap__top"
-              ><span>{{ cells[i]!.shown }}</span></span
-            >
+            <span class="flap__half flap__top"><span :data-c="cells[i]!.shown" /></span>
             <span class="flap__half flap__bottom"
-              ><span>{{ cells[i]!.falling ?? cells[i]!.shown }}</span></span
-            >
+              ><span :data-c="cells[i]!.falling ?? cells[i]!.shown"
+            /></span>
             <span v-if="cells[i]!.falling" class="flap__half flap__fall"
-              ><span>{{ cells[i]!.falling }}</span></span
-            >
+              ><span :data-c="cells[i]!.falling"
+            /></span>
           </span>
         </template>
       </span>
@@ -246,6 +244,12 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   height: 200%;
+}
+
+/* the letter is drawn, not written: the page text keeps the word once (in .sr-only),
+   so search engines and copy-paste never read every letter twice */
+.flap__half > span::before {
+  content: attr(data-c);
 }
 
 .flap__top {
