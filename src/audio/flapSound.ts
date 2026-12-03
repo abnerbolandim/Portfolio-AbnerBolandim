@@ -16,6 +16,12 @@ export const soundOn = ref(saved())
 let ctx: AudioContext | undefined
 let click: AudioBuffer | undefined
 let last = 0
+// a whole board flipping is one short clatter, not a click for every letter
+const BURST = 0.5
+const QUIET = 0.25
+let lastCall = 0
+let burstStart = 0
+let lastStatic = 0
 
 // browsers only allow audio after a click or key press, so the context is made then
 function ensureAudio() {
@@ -35,7 +41,11 @@ function ensureAudio() {
 export function flapClick() {
   if (!soundOn.value || !ctx || !click || ctx.state !== 'running') return
   const now = ctx.currentTime
-  if (now - last < 0.012) return
+  // a pause starts a new clatter; past half a second the rest of the board flips in silence
+  if (now - lastCall > QUIET) burstStart = now
+  lastCall = now
+  const age = now - burstStart
+  if (age > BURST || now - last < 0.03) return
   last = now
 
   const source = ctx.createBufferSource()
@@ -45,7 +55,8 @@ export function flapClick() {
   tone.frequency.value = 1800 + Math.random() * 1200
   tone.Q.value = 1.2
   const volume = ctx.createGain()
-  volume.gain.value = 0.08
+  // the clatter fades as it goes, so it ends softly
+  volume.gain.value = 0.08 * (1 - (age / BURST) * 0.7)
   source.connect(tone).connect(volume).connect(ctx.destination)
   source.start(now)
 }
@@ -54,6 +65,9 @@ export function flapClick() {
 export function monitorStatic() {
   if (!soundOn.value || !ctx || !click || ctx.state !== 'running') return
   const now = ctx.currentTime
+  // sweeping the pointer down the board gives one hiss, not one per row
+  if (now - lastStatic < 0.4) return
+  lastStatic = now
   const source = ctx.createBufferSource()
   source.buffer = click
   source.loop = true
@@ -61,11 +75,11 @@ export function monitorStatic() {
   tone.type = 'highpass'
   tone.frequency.value = 3000
   const volume = ctx.createGain()
-  volume.gain.setValueAtTime(0.03, now)
-  volume.gain.exponentialRampToValueAtTime(0.0001, now + 0.16)
+  volume.gain.setValueAtTime(0.02, now)
+  volume.gain.exponentialRampToValueAtTime(0.0001, now + 0.08)
   source.connect(tone).connect(volume).connect(ctx.destination)
   source.start(now)
-  source.stop(now + 0.16)
+  source.stop(now + 0.08)
 }
 
 export function setSound(on: boolean) {
