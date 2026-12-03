@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import SplitFlap from '@/components/board/SplitFlap.vue'
 import DepartureBoard from '@/components/board/DepartureBoard.vue'
+import ProjectScreen from '@/components/projects/ProjectScreen.vue'
 import { useProjectsStore } from '@/stores/projects'
 import { CATEGORY_LABELS, type Project } from '@/types/project'
 import { t, tr } from '@/i18n'
@@ -71,14 +72,11 @@ const statusTone = computed(() => {
 
     <div class="detail__body">
       <div class="detail__plate">
-        <img
+        <ProjectScreen
           v-if="project.image"
-          :src="project.image"
+          :image="project.image"
+          :title="tr(project, 'title')"
           :alt="t('detail.screenshot', { name: tr(project, 'title') })"
-          width="1280"
-          height="800"
-          decoding="async"
-          class="detail__image"
         />
         <p v-for="(text, i) in paragraphs" :key="i">{{ text }}</p>
       </div>
@@ -289,12 +287,6 @@ const statusTone = computed(() => {
   color: var(--ink);
   font-size: 1.125rem;
   line-height: 1.6;
-}
-
-.detail__image {
-  width: 100%;
-  height: auto;
-  border: 6px solid var(--steel);
 }
 
 /* the info panel: a small black board with ruled rows */
