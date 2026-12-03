@@ -1,3 +1,5 @@
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 
 import { defineConfig, type Plugin } from 'vite'
@@ -5,6 +7,56 @@ import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import { projects } from './src/data/projects'
 import { SITE } from './src/utils/head'
+import { pt } from './src/i18n/messages'
+
+// link previews (LinkedIn, WhatsApp) don't run the app, they only read the first html.
+// so each page gets its own copy of index.html with its own title, text and picture.
+function sharePages(): Plugin {
+  let outDir = 'dist'
+  const attr = (text: string) =>
+    text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  const meta = (html: string, pattern: RegExp, value: string) =>
+    html.replace(pattern, (_match, start: string) => start + value)
+
+  const pages: { path: string; title: string; text: string; image?: string }[] = [
+    { path: '/projetos', title: pt['head.projects'], text: pt['head.projectsDesc'] },
+    { path: '/sobre', title: pt['head.journey'], text: pt['head.journeyDesc'] },
+    ...projects.map((p) => ({
+      path: `/projetos/${p.slug}`,
+      title: p.title,
+      text: p.summary,
+      image: p.image ? `/og/${p.slug}.jpg` : undefined,
+    })),
+  ]
+
+  return {
+    name: 'share-pages',
+    apply: 'build',
+    configResolved(config) {
+      outDir = config.build.outDir
+    },
+    closeBundle() {
+      const base = readFileSync(join(outDir, 'index.html'), 'utf8')
+      for (const page of pages) {
+        const title = attr(`${page.title} | Abner Bolandim`)
+        const text = attr(page.text)
+        const url = SITE + page.path
+        let html = base.replace(/<title>.*?<\/title>/, `<title>${title}</title>`)
+        html = meta(html, /(<meta name="description" content=")[^"]*/, text)
+        html = meta(html, /(<link rel="canonical" href=")[^"]*/, url)
+        html = meta(html, /(<meta property="og:url" content=")[^"]*/, url)
+        html = meta(html, /(<meta property="og:title" content=")[^"]*/, title)
+        html = meta(html, /(<meta property="og:description" content=")[^"]*/, text)
+        if (page.image)
+          html = meta(html, /(<meta property="og:image" content=")[^"]*/, SITE + page.image)
+        // /projetos/x is served from projetos/x.html (cleanUrls in vercel.json)
+        const file = join(outDir, page.path + '.html')
+        mkdirSync(dirname(file), { recursive: true })
+        writeFileSync(file, html)
+      }
+    },
+  }
+}
 
 // sitemap.xml for search engines, built from the same project list as the site
 function sitemap(): Plugin {
@@ -59,7 +111,7 @@ function preloadFonts(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [vue(), vueDevTools(), sitemap(), preloadFonts()],
+  plugins: [vue(), vueDevTools(), sitemap(), preloadFonts(), sharePages()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
