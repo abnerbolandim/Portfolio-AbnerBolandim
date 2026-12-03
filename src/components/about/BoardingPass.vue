@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { profile } from '@/data/profile'
 import { flapClick } from '@/audio/flapSound'
 import { t } from '@/i18n'
+import { stamp } from '@/utils/passport'
 
 const email = profile.contacts.find((c) => c.href.startsWith('mailto:'))!
 const others = profile.contacts.filter((c) => c !== email)
@@ -23,12 +24,14 @@ let observer: IntersectionObserver | undefined
 
 onMounted(() => {
   if (typeof IntersectionObserver === 'undefined') return
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
-  printed.value = 'wait'
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  if (!reduce) printed.value = 'wait'
   observer = new IntersectionObserver(
     ([entry]) => {
       if (!entry?.isIntersecting) return
-      printed.value = 'print'
+      if (!reduce) printed.value = 'print'
+      // reaching the pass is the last stop in the passport
+      stamp('contact')
       observer?.disconnect()
     },
     { threshold: 0.3 },

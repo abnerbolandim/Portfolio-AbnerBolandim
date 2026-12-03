@@ -24,6 +24,13 @@ export const pt = {
   'nav.contact': 'Contato',
   'footer.nav': 'Contato',
   'footer.country': 'Brasil',
+  'passport.label': 'Passaporte: as partes do site que você já visitou',
+  'passport.title': 'Passaporte',
+  'passport.project': 'Um projeto',
+  'passport.stamped': ': carimbado',
+  'passport.notYet': ': ainda não',
+  'passport.complete': 'Rota completa',
+  'passport.talk': 'Obrigado pela visita. Vamos conversar?',
 
   months: 'jan fev mar abr mai jun jul ago set out nov dez',
 
@@ -184,6 +191,13 @@ export const en: Messages = {
   'nav.contact': 'Contact',
   'footer.nav': 'Contact',
   'footer.country': 'Brazil',
+  'passport.label': 'Passport: the parts of the site you have visited',
+  'passport.title': 'Passport',
+  'passport.project': 'A project',
+  'passport.stamped': ': stamped',
+  'passport.notYet': ': not yet',
+  'passport.complete': 'Route complete',
+  'passport.talk': 'Thanks for the visit. Shall we talk?',
 
   months: 'jan feb mar apr may jun jul aug sep oct nov dec',
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import StationClock from '@/components/board/StationClock.vue'
+import PassportStrip from '@/components/layout/PassportStrip.vue'
 import { profile } from '@/data/profile'
 import { t } from '@/i18n'
 
@@ -8,6 +9,7 @@ const year = new Date().getFullYear()
 
 <template>
   <footer class="footer">
+    <div class="container"><PassportStrip /></div>
     <div class="container footer__inner">
       <StationClock :place="`${profile.location} · ${t('footer.country')}`" />
       <nav class="footer__links" :aria-label="t('footer.nav')">

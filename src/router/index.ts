@@ -7,6 +7,7 @@ import AboutView from '@/views/AboutView.vue'
 import NotFoundView from '@/views/NotFoundView.vue'
 import { projects } from '@/data/projects'
 import { setHead } from '@/utils/head'
+import { stamp, stopFor } from '@/utils/passport'
 import { lang, t, tr } from '@/i18n'
 import type { Messages } from '@/i18n/messages'
 import type { RouteLocationNormalized } from 'vue-router'
@@ -76,6 +77,13 @@ function applyHead(to: RouteLocationNormalized) {
 }
 
 router.afterEach(applyHead)
+
+// every real page the visitor opens gets its stamp in the passport
+router.afterEach((to, _from, failure) => {
+  const stop = stopFor(to.name)
+  const missingProject = stop === 'project' && !projects.some((p) => p.slug === to.params.slug)
+  if (stop && !failure && !missingProject) stamp(stop)
+})
 watch(lang, () => applyHead(router.currentRoute.value))
 
 export default router
