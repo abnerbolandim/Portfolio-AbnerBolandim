@@ -47,24 +47,70 @@ const departures = computed<DepartureRow[]>(() => [
   },
   ...careerRows(career),
 ])
+
+// the big board answers a click: each one flips it to another true fact, then back to the name
+const frame = ref(0)
+const touched = ref(false)
+const frames = computed(() => [
+  {
+    name: [{ text: 'Abner' }, { text: 'Bolandim' }],
+    role: [{ text: 'Full Stack', amber: true }, { text: '· C# + React' }],
+  },
+  {
+    name: [{ text: t('hero.available') }],
+    role: [{ text: t('next.boarding'), amber: true }, { text: t('hero.now') }],
+  },
+  {
+    name: [{ text: 'C# · .NET' }],
+    role: [{ text: 'React', amber: true }, { text: '· Vue · TypeScript' }],
+  },
+  {
+    name: [{ text: t('hero.back') }],
+    role: [{ text: 'BR' }, { text: '· Portugal ·' }, { text: 'BR', amber: true }],
+  },
+  {
+    name: [{ text: t('hero.since') }],
+    role: [{ text: t('projects.many', { n: store.projects.length }), amber: true }],
+  },
+])
+const shown = computed(() => frames.value[frame.value]!)
+
+function nextFrame() {
+  touched.value = true
+  frame.value = (frame.value + 1) % frames.value.length
+}
 </script>
 
 <template>
   <section class="hero" aria-labelledby="hero-title">
-    <div class="hero__board">
-      <!-- name and role are one heading, so search reads "Abner Bolandim, Full Stack · C# + React" -->
+    <div class="hero__board" @click="nextFrame">
+      <!-- the heading stays the name for search and screen readers, whatever the flaps show -->
       <h1 id="hero-title">
-        <span class="hero__name">
-          <SplitFlap :segments="[{ text: 'Abner' }, { text: 'Bolandim' }]" :animate="playIntro" />
-        </span>
-        <span class="sr-only">, </span>
-        <span class="hero__role">
-          <SplitFlap
-            :segments="[{ text: 'Full Stack', amber: true }, { text: '· C# + React' }]"
-            :animate="playIntro"
-          />
+        <span class="sr-only">Abner Bolandim, Full Stack · C# + React</span>
+        <span class="hero__flaps" aria-hidden="true">
+          <span class="hero__layer">
+            <span class="hero__name">
+              <SplitFlap :segments="shown.name" :animate="playIntro || touched" />
+            </span>
+            <span class="hero__role">
+              <SplitFlap :segments="shown.role" :animate="playIntro || touched" />
+            </span>
+          </span>
+          <!-- an invisible copy of the name holds the board at its tallest, so flipping never moves the page -->
+          <span class="hero__layer hero__sizer">
+            <span class="hero__name"
+              ><SplitFlap :segments="frames[0]!.name" :animate="false"
+            /></span>
+            <span class="hero__role"
+              ><SplitFlap :segments="frames[0]!.role" :animate="false"
+            /></span>
+          </span>
         </span>
       </h1>
+      <button type="button" class="hero__flip" @click.stop="nextFrame">
+        <span aria-hidden="true">↻</span> {{ t('hero.flip') }}
+        <span class="hero__step">{{ frame + 1 }}/{{ frames.length }}</span>
+      </button>
     </div>
 
     <div class="hero__lede">
@@ -110,6 +156,62 @@ const departures = computed<DepartureRow[]>(() => [
   box-shadow:
     inset 0 0 0 2px var(--hinge),
     0 24px 48px -24px rgb(22 23 26 / 0.55);
+}
+
+.hero__board {
+  position: relative;
+  cursor: pointer;
+}
+
+.hero__flaps {
+  display: grid;
+  /* a long line wraps inside the board instead of widening it */
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.hero__layer {
+  grid-area: 1 / 1;
+}
+
+.hero__sizer {
+  visibility: hidden;
+}
+
+/* the board's own switch, for keyboards and for anyone who wants a hint it can be clicked */
+.hero__flip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 40px;
+  margin-top: calc(var(--name-cell) * 0.2);
+  padding: 0 var(--space-3);
+  border: 0;
+  background: var(--flap);
+  color: var(--letter-dim);
+  font-family: var(--font-board);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.hero__board:hover .hero__flip,
+.hero__flip:focus-visible {
+  background: var(--steel-dark);
+  color: var(--letter);
+}
+
+.hero__flip:active {
+  transform: scale(0.97);
+}
+
+.hero__step {
+  color: var(--amber);
+  font-variant-numeric: tabular-nums;
 }
 
 .hero__name {
