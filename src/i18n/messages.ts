@@ -34,6 +34,7 @@ export const pt = {
   'board.start': 'Início',
   'board.project': 'Projeto',
   'board.platform': 'Plataforma',
+  'board.onAir': 'No ar',
 
   'stage.current': 'Atual',
   'stage.studying': 'Cursando',
@@ -165,6 +166,7 @@ export const en: Messages = {
   'board.start': 'Started',
   'board.project': 'Project',
   'board.platform': 'Platform',
+  'board.onAir': 'On air',
 
   'stage.current': 'Current',
   'stage.studying': 'Studying',

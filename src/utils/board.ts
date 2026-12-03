@@ -51,5 +51,6 @@ export function projectRows(projects: Project[]): DepartureRow[] {
     status: t(`status.${project.status}`),
     tone: PROJECT_TONE[project.status],
     to: { name: 'project-detail', params: { slug: project.slug } },
+    image: project.image,
   }))
 }

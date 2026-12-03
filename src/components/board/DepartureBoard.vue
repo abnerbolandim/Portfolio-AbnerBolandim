@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
 import SplitFlap from './SplitFlap.vue'
+import BoardMonitor from './BoardMonitor.vue'
+import { monitorStatic } from '@/audio/flapSound'
 
 export type StatusTone = 'now' | 'done' | 'off' | 'planned'
 
@@ -14,6 +17,8 @@ export interface DepartureRow {
   status: string
   tone: StatusTone
   to?: RouteLocationRaw
+  /** screenshot shown on the monitor while the row is pointed at */
+  image?: string
 }
 
 defineProps<{
@@ -22,48 +27,82 @@ defineProps<{
   columns: [string, string, string, string]
   labelledby?: string
 }>()
+
+const MONITOR_WIDTH = 360
+const wrap = ref<HTMLElement>()
+const preview = ref<{ image: string; title: string; x: number; y: number }>()
+
+// only a mouse on a wide screen gets the monitor; touch and phones keep the plain list
+function point(row: DepartureRow, event: PointerEvent) {
+  const box = wrap.value?.getBoundingClientRect()
+  const wide = window.matchMedia?.('(min-width: 721px)').matches ?? true
+  if (!row.image || !box || event.pointerType !== 'mouse' || !wide) {
+    preview.value = undefined
+    return
+  }
+  const rowTop = (event.currentTarget as HTMLElement).getBoundingClientRect().top
+  const x = Math.min(
+    Math.max(event.clientX - box.left - MONITOR_WIDTH / 2, 0),
+    box.width - MONITOR_WIDTH,
+  )
+  if (preview.value?.image !== row.image) monitorStatic()
+  preview.value = { image: row.image, title: row.destination, x, y: rowTop - box.top }
+}
 </script>
 
 <template>
-  <table class="board" :aria-labelledby="labelledby">
-    <thead>
-      <tr>
-        <th scope="col">{{ columns[0] }}</th>
-        <th scope="col">{{ columns[1] }}</th>
-        <th scope="col">{{ columns[2] }}</th>
-        <th scope="col">{{ columns[3] }}</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr v-for="(row, i) in rows" :key="row.id" :class="`is-${row.tone}`">
-        <td class="board__time">{{ row.time }}</td>
-        <td class="board__destination">
-          <RouterLink v-if="row.to" :to="row.to" class="board__link">{{
-            row.destination
-          }}</RouterLink>
-          <template v-else>{{ row.destination }}</template>
-          <span v-if="row.detail" class="board__detail">{{ row.detail }}</span>
-        </td>
-        <td class="board__place">{{ row.place }}</td>
-        <td class="board__status">
-          <SplitFlap
-            :segments="[
-              {
-                text: row.status,
-                amber: row.tone === 'now',
-                dim: row.tone === 'off' || row.tone === 'planned',
-              },
-            ]"
-            when="visible"
-            :delay="i * 120"
-          />
-        </td>
-      </tr>
-    </tbody>
-  </table>
+  <div ref="wrap" class="board-wrap">
+    <table class="board" :aria-labelledby="labelledby" @pointerleave="preview = undefined">
+      <thead>
+        <tr>
+          <th scope="col">{{ columns[0] }}</th>
+          <th scope="col">{{ columns[1] }}</th>
+          <th scope="col">{{ columns[2] }}</th>
+          <th scope="col">{{ columns[3] }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr
+          v-for="(row, i) in rows"
+          :key="row.id"
+          :class="`is-${row.tone}`"
+          @pointerenter="point(row, $event)"
+          @pointermove="point(row, $event)"
+        >
+          <td class="board__time">{{ row.time }}</td>
+          <td class="board__destination">
+            <RouterLink v-if="row.to" :to="row.to" class="board__link">{{
+              row.destination
+            }}</RouterLink>
+            <template v-else>{{ row.destination }}</template>
+            <span v-if="row.detail" class="board__detail">{{ row.detail }}</span>
+          </td>
+          <td class="board__place">{{ row.place }}</td>
+          <td class="board__status">
+            <SplitFlap
+              :segments="[
+                {
+                  text: row.status,
+                  amber: row.tone === 'now',
+                  dim: row.tone === 'off' || row.tone === 'planned',
+                },
+              ]"
+              when="visible"
+              :delay="i * 120"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <BoardMonitor v-if="preview" v-bind="preview" />
+  </div>
 </template>
 
 <style scoped>
+.board-wrap {
+  position: relative;
+}
+
 .board {
   width: 100%;
   border-collapse: separate;

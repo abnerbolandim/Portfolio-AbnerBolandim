@@ -50,6 +50,24 @@ export function flapClick() {
   source.start(now)
 }
 
+/** a short burst of TV static, for the preview monitor */
+export function monitorStatic() {
+  if (!soundOn.value || !ctx || !click || ctx.state !== 'running') return
+  const now = ctx.currentTime
+  const source = ctx.createBufferSource()
+  source.buffer = click
+  source.loop = true
+  const tone = ctx.createBiquadFilter()
+  tone.type = 'highpass'
+  tone.frequency.value = 3000
+  const volume = ctx.createGain()
+  volume.gain.setValueAtTime(0.03, now)
+  volume.gain.exponentialRampToValueAtTime(0.0001, now + 0.16)
+  source.connect(tone).connect(volume).connect(ctx.destination)
+  source.start(now)
+  source.stop(now + 0.16)
+}
+
 export function setSound(on: boolean) {
   soundOn.value = on
   try {
