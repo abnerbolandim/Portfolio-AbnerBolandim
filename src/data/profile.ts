@@ -25,6 +25,26 @@ export const profile = {
     { name: 'Inglês', level: 'intermediário' },
     { name: 'Espanhol', level: 'intermediário' },
   ],
+  /** English versions, shown when the site is in EN */
+  en: {
+    headline: 'A year of C# and React in production at AlfaTrailer, until November 2026.',
+    about: [
+      'I started programming in 2020, in the technical course at ETEC, with React, JavaScript and Python. During my internship at Varixx I worked with PHP and Laravel and on internal apps in C#.',
+      'In 2024 I moved to Portugal and worked outside tech: quality control and forklift operation at Grestel, then welding at AlfaTrailer. That is where I got back to programming, as a junior full stack developer on an internal C# and React app for inventory, time tracking and tickets.',
+      'In November 2026 I moved back to Brazil. Now I study Systems Analysis and Development at UNINTER, keep building my own projects, like KodaPet, which I made with EduCsg, and I am looking for my next role.',
+    ],
+    skills: [
+      { area: 'Back-end', items: ['C#', '.NET', 'PHP', 'Laravel', 'Python'] },
+      { area: 'Front-end', items: ['React', 'Vue', 'TypeScript'] },
+      { area: 'Infra', items: ['Networking', 'Cisco Packet Tracer', 'Hardware'] },
+      { area: 'Tools', items: ['Git and GitHub', 'Jira', 'Confluence', 'Testing'] },
+    ],
+    languages: [
+      { name: 'Portuguese', level: 'native' },
+      { name: 'English', level: 'intermediate' },
+      { name: 'Spanish', level: 'intermediate' },
+    ],
+  },
   contacts: [
     {
       label: 'E-mail',

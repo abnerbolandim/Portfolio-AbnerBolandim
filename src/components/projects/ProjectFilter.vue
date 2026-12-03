@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { CATEGORY_LABELS, type ProjectCategory } from '@/types/project'
+import { t } from '@/i18n'
 
 type Filter = ProjectCategory | 'all'
 
@@ -8,9 +9,9 @@ const model = defineModel<Filter>({ required: true })
 </script>
 
 <template>
-  <div class="filter" role="group" aria-label="Filtrar por plataforma">
+  <div class="filter" role="group" :aria-label="t('projects.filter')">
     <button type="button" :aria-pressed="model === 'all'" @click="model = 'all'">
-      Todos <span class="filter__count">{{ counts.all }}</span>
+      {{ t('projects.all') }} <span class="filter__count">{{ counts.all }}</span>
     </button>
     <button
       v-for="category in categories"

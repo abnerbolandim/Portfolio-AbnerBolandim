@@ -1,12 +1,13 @@
 import type { DepartureRow, StatusTone } from '@/components/board/DepartureBoard.vue'
 import type { Stage } from '@/data/career'
-import { CATEGORY_LABELS, CONTEXT_LABELS, STATUS_LABELS, type Project } from '@/types/project'
+import { t, tr } from '@/i18n'
+import { CATEGORY_LABELS, type Project } from '@/types/project'
 import { formatMonth } from './date'
 
 function stageStatus(stage: Stage): [string, StatusTone] {
-  if (stage.current) return [stage.school ? 'Cursando' : 'Atual', 'now']
-  if (stage.offTech) return ['Fora de TI', 'off']
-  return ['Concluído', 'done']
+  if (stage.current) return [t(stage.school ? 'stage.studying' : 'stage.current'), 'now']
+  if (stage.offTech) return [t('stage.offTech'), 'off']
+  return [t('stage.done'), 'done']
 }
 
 /** career stages as departures, newest first */
@@ -16,7 +17,7 @@ export function careerRows(stages: Stage[]): DepartureRow[] {
     return {
       id: `${stage.from}-${stage.label}`,
       time: formatMonth(stage.from),
-      destination: stage.title,
+      destination: tr(stage, 'title'),
       detail: stage.school ? undefined : stage.place.split(',')[0],
       place: stage.city,
       status,
@@ -33,9 +34,9 @@ const PROJECT_TONE: Record<Project['status'], StatusTone> = {
 
 /** kind of work, main stack and the partner, as the small line under a project */
 export function projectDetail(project: Project) {
-  const parts = [CONTEXT_LABELS[project.context], ...project.technologies.slice(0, 3)]
+  const parts = [t(`context.${project.context}`), ...project.technologies.slice(0, 3)]
   const partners = project.collaborators?.map((c) => c.name)
-  if (partners?.length) parts.push(`com ${partners.join(', ')}`)
+  if (partners?.length) parts.push(t('with', { names: partners.join(', ') }))
   return parts.join(' · ')
 }
 
@@ -44,10 +45,10 @@ export function projectRows(projects: Project[]): DepartureRow[] {
   return projects.map((project) => ({
     id: project.slug,
     time: formatMonth(project.startedAt),
-    destination: project.title,
+    destination: tr(project, 'title'),
     detail: projectDetail(project),
     place: CATEGORY_LABELS[project.category],
-    status: STATUS_LABELS[project.status],
+    status: t(`status.${project.status}`),
     tone: PROJECT_TONE[project.status],
     to: { name: 'project-detail', params: { slug: project.slug } },
   }))

@@ -7,6 +7,7 @@ import ProjectFilter from '@/components/projects/ProjectFilter.vue'
 import { useProjectsStore } from '@/stores/projects'
 import { CATEGORY_LABELS } from '@/types/project'
 import { projectRows } from '@/utils/board'
+import { t } from '@/i18n'
 
 const store = useProjectsStore()
 const { projects, selectedCategory, filteredProjects, availableCategories } = storeToRefs(store)
@@ -23,16 +24,19 @@ const rows = computed(() => projectRows(filteredProjects.value))
 const headline = computed(() => {
   const n = filteredProjects.value.length
   const platform =
-    selectedCategory.value === 'all' ? 'Todos' : CATEGORY_LABELS[selectedCategory.value]
-  return [{ text: platform, amber: true }, { text: `${n} ${n === 1 ? 'projeto' : 'projetos'}` }]
+    selectedCategory.value === 'all' ? t('projects.all') : CATEGORY_LABELS[selectedCategory.value]
+  return [
+    { text: platform, amber: true },
+    { text: t(n === 1 ? 'projects.one' : 'projects.many', { n }) },
+  ]
 })
 </script>
 
 <template>
   <section aria-labelledby="projects-title">
-    <h1 id="projects-title" class="projects__title">Projetos</h1>
+    <h1 id="projects-title" class="projects__title">{{ t('projects.title') }}</h1>
     <p class="projects__intro">
-      Do primeiro site feito na ETEC ao KodaPet. Os mais novos vêm primeiro.
+      {{ t('projects.intro') }}
     </p>
 
     <div class="projects__board board-plate" aria-hidden="true">
@@ -45,12 +49,14 @@ const headline = computed(() => {
       :counts="counts"
       class="projects__filter"
     />
-    <p class="sr-only" aria-live="polite">{{ filteredProjects.length }} projetos na lista</p>
+    <p class="sr-only" aria-live="polite">
+      {{ t('projects.listed', { n: filteredProjects.length }) }}
+    </p>
 
     <DepartureBoard
       :key="selectedCategory"
       :rows="rows"
-      :columns="['Início', 'Projeto', 'Plataforma', 'Status']"
+      :columns="[t('board.start'), t('board.project'), t('board.platform'), t('board.status')]"
       labelledby="projects-title"
     />
   </section>

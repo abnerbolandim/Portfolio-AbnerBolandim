@@ -1,13 +1,17 @@
 <script setup lang="ts">
-import {
-  AREA_LABELS,
-  CERTIFICATES_URL,
-  certificates,
-  type CertificateArea,
-} from '@/data/certificates'
+import { CERTIFICATES_URL, certificates, type CertificateArea } from '@/data/certificates'
+import { t } from '@/i18n'
 import { formatMonth } from '@/utils/date'
 
-const order = Object.keys(AREA_LABELS) as CertificateArea[]
+const order: CertificateArea[] = [
+  'programacao',
+  'testes',
+  'agil',
+  'seguranca',
+  'idioma',
+  'industria',
+  'outros',
+]
 
 const groups = order
   .map((area) => ({ area, items: certificates.filter((c) => c.area === area) }))
@@ -17,7 +21,7 @@ const groups = order
 <template>
   <div class="certs">
     <section v-for="group in groups" :key="group.area" class="certs__group">
-      <h3 class="certs__area">{{ AREA_LABELS[group.area] }}</h3>
+      <h3 class="certs__area">{{ t(`area.${group.area}`) }}</h3>
       <ul>
         <li v-for="cert in group.items" :key="cert.title">
           <a v-if="cert.url" :href="cert.url" target="_blank" rel="noopener">{{ cert.title }}</a>
@@ -26,9 +30,9 @@ const groups = order
         </li>
       </ul>
     </section>
-    <a :href="CERTIFICATES_URL" target="_blank" rel="noopener" class="certs__all"
-      >Ver todos com as credenciais no LinkedIn</a
-    >
+    <a :href="CERTIFICATES_URL" target="_blank" rel="noopener" class="certs__all">{{
+      t('certs.all')
+    }}</a>
   </div>
 </template>
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { profile } from '@/data/profile'
+import { t } from '@/i18n'
 
 const copied = ref(false)
 let timer: ReturnType<typeof setTimeout> | undefined
@@ -34,11 +35,11 @@ async function copyEmail(email: string) {
         class="contacts__copy"
         @click="copyEmail(contact.text)"
       >
-        {{ copied ? 'Copiado' : 'Copiar' }}
+        {{ copied ? t('contact.copied') : t('contact.copy') }}
       </button>
     </li>
   </ul>
-  <p class="sr-only" aria-live="polite">{{ copied ? 'E-mail copiado' : '' }}</p>
+  <p class="sr-only" aria-live="polite">{{ copied ? t('contact.emailCopied') : '' }}</p>
 </template>
 
 <style scoped>

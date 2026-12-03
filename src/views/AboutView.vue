@@ -3,7 +3,8 @@ import CertificateList from '@/components/about/CertificateList.vue'
 import ContactLinks from '@/components/about/ContactLinks.vue'
 import CvLinks from '@/components/about/CvLinks.vue'
 import SplitFlap from '@/components/board/SplitFlap.vue'
-import { career, COURSE_STATUS, education } from '@/data/career'
+import { career, education } from '@/data/career'
+import { t, tr } from '@/i18n'
 import { profile } from '@/data/profile'
 import { formatRange } from '@/utils/date'
 
@@ -12,24 +13,24 @@ const jobs = career.filter((s) => !s.school).reverse()
 </script>
 
 <template>
-  <h1 class="about__title">Trajetória</h1>
+  <h1 class="about__title">{{ t('about.title') }}</h1>
   <p class="about__route board-plate">
     <SplitFlap
       :segments="[
-        { text: 'Brasil' },
+        { text: t('about.brazil') },
         { text: '· Portugal' },
         { text: '·' },
-        { text: 'Brasil', amber: true },
+        { text: t('about.brazil'), amber: true },
       ]"
     />
   </p>
   <div class="about__intro">
-    <p v-for="(paragraph, i) in profile.about" :key="i">{{ paragraph }}</p>
+    <p v-for="(paragraph, i) in tr(profile, 'about')" :key="i">{{ paragraph }}</p>
   </div>
   <CvLinks class="about__cv" />
 
   <section class="block" aria-labelledby="exp">
-    <h2 id="exp" class="block__title">Experiência</h2>
+    <h2 id="exp" class="block__title">{{ t('about.experience') }}</h2>
     <ol class="entries">
       <li
         v-for="job in jobs"
@@ -39,18 +40,18 @@ const jobs = career.filter((s) => !s.school).reverse()
       >
         <span class="entry__when">{{ formatRange(job.from, job.to) }}</span>
         <div>
-          <h3 class="entry__title">{{ job.title }}</h3>
+          <h3 class="entry__title">{{ tr(job, 'title') }}</h3>
           <p class="entry__place">
-            {{ job.place }}<template v-if="job.offTech"> · fora de TI</template>
+            {{ job.place }}<template v-if="job.offTech"> · {{ t('about.offTech') }}</template>
           </p>
-          <p v-if="job.note" class="entry__note">{{ job.note }}</p>
+          <p v-if="job.note" class="entry__note">{{ tr(job, 'note') }}</p>
         </div>
       </li>
     </ol>
   </section>
 
   <section class="block" aria-labelledby="edu">
-    <h2 id="edu" class="block__title">Formação</h2>
+    <h2 id="edu" class="block__title">{{ t('about.education') }}</h2>
     <ol class="entries">
       <li
         v-for="course in education"
@@ -58,26 +59,26 @@ const jobs = career.filter((s) => !s.school).reverse()
         class="entry"
         :class="{ 'is-current': course.status === 'cursando' }"
       >
-        <span class="entry__when">{{ course.period }}</span>
+        <span class="entry__when">{{ tr(course, 'period') }}</span>
         <div>
-          <h3 class="entry__title">{{ course.title }}</h3>
-          <p class="entry__place">{{ course.school }} · {{ COURSE_STATUS[course.status] }}</p>
+          <h3 class="entry__title">{{ tr(course, 'title') }}</h3>
+          <p class="entry__place">{{ course.school }} · {{ t(`course.${course.status}`) }}</p>
         </div>
       </li>
     </ol>
   </section>
 
   <section class="block" aria-labelledby="skills">
-    <h2 id="skills" class="block__title">Competências</h2>
+    <h2 id="skills" class="block__title">{{ t('about.skills') }}</h2>
     <dl class="skills">
-      <div v-for="group in profile.skills" :key="group.area">
+      <div v-for="group in tr(profile, 'skills')" :key="group.area">
         <dt>{{ group.area }}</dt>
         <dd>{{ group.items.join(' · ') }}</dd>
       </div>
       <div>
-        <dt>Idiomas</dt>
+        <dt>{{ t('about.languages') }}</dt>
         <dd>
-          <template v-for="(lang, i) in profile.languages" :key="lang.name">
+          <template v-for="(lang, i) in tr(profile, 'languages')" :key="lang.name">
             <template v-if="i"> · </template>{{ lang.name }}
             <span class="skills__level">{{ lang.level }}</span>
           </template>
@@ -87,19 +88,19 @@ const jobs = career.filter((s) => !s.school).reverse()
   </section>
 
   <section class="block" aria-labelledby="certs">
-    <h2 id="certs" class="block__title">Certificados</h2>
+    <h2 id="certs" class="block__title">{{ t('about.certificates') }}</h2>
     <CertificateList />
   </section>
 
   <section id="contato" class="block" aria-labelledby="contact">
-    <h2 id="contact" class="block__title">Contato</h2>
+    <h2 id="contact" class="block__title">{{ t('about.contact') }}</h2>
     <div>
       <p class="contact__text">
-        Aberto a vagas de desenvolvimento e a projetos freelance. Escolha o canal que preferir.
+        {{ t('about.contactText') }}
       </p>
       <ContactLinks />
       <CvLinks class="contact__cv" />
-      <p class="contact__place">{{ profile.location }} · Brasil</p>
+      <p class="contact__place">{{ profile.location }} · {{ t('footer.country') }}</p>
     </div>
   </section>
 </template>

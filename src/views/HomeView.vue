@@ -12,13 +12,14 @@ import { career } from '@/data/career'
 import { profile } from '@/data/profile'
 import { useProjectsStore } from '@/stores/projects'
 import { careerRows, projectRows } from '@/utils/board'
+import { t, tr } from '@/i18n'
 
 const store = useProjectsStore()
 const playIntro = !introPlayed
 introPlayed = true
 
 // the top row is the open seat: the next destination is the reader's team
-const NEXT_STATUS = ['Embarque', 'Fale comigo']
+const NEXT_STATUS = ['next.boarding', 'next.talk'] as const
 const nextStatus = ref(0)
 let swap: ReturnType<typeof setTimeout> | undefined
 
@@ -35,11 +36,11 @@ onBeforeUnmount(() => clearTimeout(swap))
 const departures = computed<DepartureRow[]>(() => [
   {
     id: 'next',
-    time: 'Agora',
-    destination: 'Próximo destino: a sua equipe',
-    detail: 'Vaga de dev ou projeto freelance',
-    place: 'A definir',
-    status: NEXT_STATUS[nextStatus.value]!,
+    time: t('next.time'),
+    destination: t('next.destination'),
+    detail: t('next.detail'),
+    place: t('next.place'),
+    status: t(NEXT_STATUS[nextStatus.value]!),
     tone: 'now',
     to: '/sobre#contato',
   },
@@ -67,33 +68,33 @@ const featured = computed(() => projectRows(store.featuredProjects))
     </div>
 
     <div class="hero__lede">
-      <p>{{ profile.headline }} Antes, fui soldador na mesma fábrica.</p>
+      <p>{{ tr(profile, 'headline') }} {{ t('home.lede') }}</p>
       <div class="hero__actions">
-        <RouterLink to="/projetos" class="sign sign--amber">Ver projetos</RouterLink>
-        <RouterLink to="/sobre#contato" class="sign">Contato</RouterLink>
+        <RouterLink to="/projetos" class="sign sign--amber">{{ t('home.seeProjects') }}</RouterLink>
+        <RouterLink to="/sobre#contato" class="sign">{{ t('home.contact') }}</RouterLink>
       </div>
     </div>
   </section>
 
   <section class="block" aria-labelledby="departures-title">
-    <h2 id="departures-title" class="block__title">Partidas</h2>
+    <h2 id="departures-title" class="block__title">{{ t('home.departures') }}</h2>
     <DepartureBoard
       :rows="departures"
-      :columns="['Partida', 'Destino', 'Local', 'Status']"
+      :columns="[t('board.time'), t('board.destination'), t('board.place'), t('board.status')]"
       labelledby="departures-title"
     />
   </section>
 
   <section class="block" aria-labelledby="featured-title">
     <div class="block__head">
-      <h2 id="featured-title" class="block__title">Projetos em destaque</h2>
-      <RouterLink to="/projetos" class="block__more"
-        >Todos os {{ store.projects.length }}</RouterLink
-      >
+      <h2 id="featured-title" class="block__title">{{ t('home.featured') }}</h2>
+      <RouterLink to="/projetos" class="block__more">{{
+        t('home.all', { n: store.projects.length })
+      }}</RouterLink>
     </div>
     <DepartureBoard
       :rows="featured"
-      :columns="['Início', 'Projeto', 'Plataforma', 'Status']"
+      :columns="[t('board.start'), t('board.project'), t('board.platform'), t('board.status')]"
       labelledby="featured-title"
     />
   </section>

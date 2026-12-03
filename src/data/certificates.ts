@@ -1,16 +1,6 @@
 export type CertificateArea =
   'programacao' | 'testes' | 'agil' | 'seguranca' | 'idioma' | 'industria' | 'outros'
 
-export const AREA_LABELS: Record<CertificateArea, string> = {
-  programacao: 'Programação',
-  testes: 'Testes',
-  agil: 'Métodos ágeis',
-  seguranca: 'Segurança',
-  idioma: 'Idiomas',
-  industria: 'Indústria',
-  outros: 'Outros',
-}
-
 export interface Certificate {
   title: string
   issuer: string
