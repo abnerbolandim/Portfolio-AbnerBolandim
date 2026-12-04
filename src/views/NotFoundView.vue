@@ -2,6 +2,7 @@
 import { RouterLink, useRoute } from 'vue-router'
 import SplitFlap from '@/components/board/SplitFlap.vue'
 import AlternativeFlights from '@/components/projects/AlternativeFlights.vue'
+import LandingGame from '@/components/projects/LandingGame.vue'
 import { t } from '@/i18n'
 
 const route = useRoute()
@@ -35,6 +36,8 @@ const route = useRoute()
     </div>
 
     <AlternativeFlights :typed="route.path" />
+
+    <LandingGame />
   </section>
 </template>
 

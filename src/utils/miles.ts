@@ -14,6 +14,7 @@ export const FEATS = {
   keys: 100,
   secret: 300,
   cv: 200,
+  game: 200,
 } as const
 export type Feat = keyof typeof FEATS
 
