@@ -55,6 +55,57 @@ async function copyEmail() {
   clearTimeout(timer)
   timer = setTimeout(() => (stamped.value = false), 2400)
 }
+
+// the pass as a picture to keep: phones open their share sheet, computers download it
+const BAGGAGE = 'C# · .NET · React · TypeScript'
+const saving = ref(false)
+
+async function savePass() {
+  if (saving.value) return
+  saving.value = true
+  try {
+    const { passPicture } = await import('@/utils/passImage')
+    const [user, domain] = email.text.split('@')
+    const blob = await passPicture({
+      title: t('pass.title'),
+      code: 'AB 2026',
+      fields: [
+        { label: t('pass.passenger'), value: profile.name },
+        { label: t('pass.from'), value: profile.location },
+        { label: t('pass.to'), value: company.value.trim() || t('pass.toValue') },
+        { label: t('pass.class'), value: 'Full Stack' },
+        { label: t('pass.boarding'), value: t('pass.now') },
+        { label: t('pass.baggage'), value: BAGGAGE },
+      ],
+      stubTitle: t('pass.stub'),
+      // the other contacts as plain addresses, without https://www.
+      contacts: [
+        `${user}@`,
+        domain!,
+        'abnerbolandim.vercel.app',
+        ...others.map((c) => c.href.replace(/^https:\/\/(www\.)?/, '')),
+      ],
+      stamp: t('pass.confirmed'),
+    })
+    if (!blob) return
+    const file = new File([blob], `${t('pass.fileName')}.png`, { type: 'image/png' })
+    const touch = window.matchMedia?.('(pointer: coarse)').matches
+    if (touch && navigator.canShare?.({ files: [file] })) {
+      await navigator.share({ files: [file], title: t('pass.title') }).catch(() => {})
+    } else {
+      const url = URL.createObjectURL(file)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = file.name
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+    }
+    flapClick()
+    earn('pass')
+  } finally {
+    saving.value = false
+  }
+}
 </script>
 
 <template>
@@ -104,7 +155,7 @@ async function copyEmail() {
           </div>
           <div class="pass__wide">
             <dt>{{ t('pass.baggage') }}</dt>
-            <dd>C# · .NET · React · TypeScript</dd>
+            <dd>{{ BAGGAGE }}</dd>
           </div>
         </dl>
 
@@ -121,6 +172,9 @@ async function copyEmail() {
         >
         <button type="button" class="pass__copy" @click="copyEmail">
           {{ t('contact.copy') }}
+        </button>
+        <button type="button" class="pass__copy" :disabled="saving" @click="savePass">
+          <span aria-hidden="true">↓</span> {{ saving ? t('pass.saving') : t('pass.save') }}
         </button>
 
         <ul class="pass__links">
