@@ -173,6 +173,7 @@ export const pt = {
   'pass.stamp': 'E-mail copiado',
 
   'missing.title': 'Partida cancelada',
+  'missing.alternatives': 'Voos alternativos',
   'missing.sr': ': página não encontrada',
   'missing.status': 'Página não encontrada',
   'missing.text':
@@ -356,6 +357,7 @@ export const en: Messages = {
   'pass.stamp': 'Email copied',
 
   'missing.title': 'Departure cancelled',
+  'missing.alternatives': 'Alternative flights',
   'missing.sr': ': page not found',
   'missing.status': 'Page not found',
   'missing.text':

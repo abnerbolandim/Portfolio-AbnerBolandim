@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 import SplitFlap from '@/components/board/SplitFlap.vue'
 import DepartureBoard from '@/components/board/DepartureBoard.vue'
 import ProjectScreen from '@/components/projects/ProjectScreen.vue'
+import AlternativeFlights from '@/components/projects/AlternativeFlights.vue'
 import { useProjectsStore } from '@/stores/projects'
 import { CATEGORY_LABELS, type Project } from '@/types/project'
 import { t, tr } from '@/i18n'
@@ -180,6 +181,7 @@ const statusTone = computed(() => {
     </div>
     <p>{{ t('detail.missingText') }}</p>
     <RouterLink to="/projetos" class="sign sign--amber">{{ t('detail.seeAll') }}</RouterLink>
+    <AlternativeFlights :typed="slug" />
   </section>
 </template>
 

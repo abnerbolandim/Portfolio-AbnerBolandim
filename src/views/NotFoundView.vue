@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { RouterLink, useRoute } from 'vue-router'
 import SplitFlap from '@/components/board/SplitFlap.vue'
+import AlternativeFlights from '@/components/projects/AlternativeFlights.vue'
 import { t } from '@/i18n'
 
 const route = useRoute()
@@ -32,6 +33,8 @@ const route = useRoute()
       <RouterLink to="/" class="sign sign--amber">{{ t('missing.home') }}</RouterLink>
       <RouterLink to="/projetos" class="sign">{{ t('home.seeProjects') }}</RouterLink>
     </div>
+
+    <AlternativeFlights :typed="route.path" />
   </section>
 </template>
 
