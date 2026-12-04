@@ -4,6 +4,12 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import MilesCard from '../layout/MilesCard.vue'
 import MilesToast from '../layout/MilesToast.vue'
 import { earn, resetMiles } from '@/utils/miles'
+import { milesPing } from '@/audio/flapSound'
+
+vi.mock('@/audio/flapSound', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/audio/flapSound')>()),
+  milesPing: vi.fn<(upgrade?: boolean) => void>(),
+}))
 
 const router = createRouter({
   history: createMemoryHistory(),
@@ -71,5 +77,20 @@ describe('MilesToast', () => {
     vi.advanceTimersByTime(2600 + 220)
     await wrapper.vm.$nextTick()
     expect(wrapper.text()).toContain('Ligar o som')
+  })
+
+  it('toca um sinal para cada conquista, com uma nota a mais ao subir de categoria', async () => {
+    vi.useFakeTimers()
+    vi.mocked(milesPing).mockClear()
+    const wrapper = mount(MilesToast)
+    earn('secret')
+    earn('contact')
+    earn('night')
+    await wrapper.vm.$nextTick()
+    expect(milesPing).toHaveBeenLastCalledWith(false)
+
+    vi.advanceTimersByTime((2600 + 220) * 2)
+    await wrapper.vm.$nextTick()
+    expect(vi.mocked(milesPing).mock.calls).toEqual([[false], [false], [true]])
   })
 })

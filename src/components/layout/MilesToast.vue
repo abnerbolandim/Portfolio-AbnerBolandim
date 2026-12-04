@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from 'vue'
+import { milesPing } from '@/audio/flapSound'
 import { t } from '@/i18n'
 import { arrivals } from '@/utils/miles'
 
@@ -21,6 +22,7 @@ function pump() {
   const [first, ...rest] = arrivals.value
   arrivals.value = rest
   current.value = first
+  milesPing(!!first?.upgrade)
   timer = setTimeout(() => {
     current.value = undefined
     // a short gap lets the old note leave before the next comes in

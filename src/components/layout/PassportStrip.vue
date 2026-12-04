@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
-import { flapClick } from '@/audio/flapSound'
+import { stampThud } from '@/audio/flapSound'
 import { t } from '@/i18n'
 import type { Messages } from '@/i18n/messages'
 import { STOPS, visited, type Stop } from '@/utils/passport'
@@ -36,7 +36,7 @@ function land() {
       setTimeout(
         () => {
           shown.value = [...shown.value, stop]
-          flapClick()
+          stampThud()
         },
         250 + i * 220,
       ),

@@ -154,6 +154,58 @@ export function seatbeltDing() {
   tone.stop(now + 1.25)
 }
 
+/** the dull thud of a rubber stamp hitting the passport page */
+export function stampThud() {
+  if (!soundOn.value) return
+  ensureAudio()
+  if (!ctx || !click || ctx.state !== 'running') return
+  const now = ctx.currentTime
+  // the knock: a low tone that drops as the stamp lands
+  const tone = ctx.createOscillator()
+  tone.type = 'sine'
+  tone.frequency.setValueAtTime(170, now)
+  tone.frequency.exponentialRampToValueAtTime(70, now + 0.08)
+  const body = ctx.createGain()
+  body.gain.setValueAtTime(0.0001, now)
+  body.gain.exponentialRampToValueAtTime(0.14, now + 0.005)
+  body.gain.exponentialRampToValueAtTime(0.0001, now + 0.14)
+  tone.connect(body).connect(ctx.destination)
+  tone.start(now)
+  tone.stop(now + 0.15)
+  // the paper: the same noise as a flap, muffled
+  const paper = ctx.createBufferSource()
+  paper.buffer = click
+  const muffle = ctx.createBiquadFilter()
+  muffle.type = 'lowpass'
+  muffle.frequency.value = 700
+  const volume = ctx.createGain()
+  volume.gain.value = 0.12
+  paper.connect(muffle).connect(volume).connect(ctx.destination)
+  paper.start(now)
+}
+
+/** a quick rising ping when miles land; a third note for a new tier */
+export function milesPing(upgrade = false) {
+  if (!soundOn.value) return
+  ensureAudio()
+  if (!ctx || ctx.state !== 'running') return
+  const now = ctx.currentTime
+  const notes = upgrade ? [1046.5, 1318.5, 1568] : [1046.5, 1318.5]
+  notes.forEach((pitch, i) => {
+    const at = now + i * 0.09
+    const tone = ctx!.createOscillator()
+    tone.type = 'sine'
+    tone.frequency.value = pitch
+    const volume = ctx!.createGain()
+    volume.gain.setValueAtTime(0.0001, at)
+    volume.gain.exponentialRampToValueAtTime(0.04, at + 0.01)
+    volume.gain.exponentialRampToValueAtTime(0.0001, at + 0.45)
+    tone.connect(volume).connect(ctx!.destination)
+    tone.start(at)
+    tone.stop(at + 0.5)
+  })
+}
+
 /**
  * the two-note chime before an airport announcement. it plays even with the flaps muted,
  * since the visitor asked for the announcement; returns how long it lasts, in ms
