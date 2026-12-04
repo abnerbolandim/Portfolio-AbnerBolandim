@@ -7,8 +7,8 @@ const letters = (wrapper: ReturnType<typeof mount>) =>
     .findAll('.flaps__word')
     .map((w) =>
       w
-        .findAll('.flap__top')
-        .map((f) => f.find('span').attributes('data-c'))
+        .findAll('.flap')
+        .map((f) => f.attributes('data-top'))
         .join(''),
     )
     .join(' ')
@@ -47,9 +47,12 @@ describe('SplitFlap', () => {
     const words = wrapper.findAll('.flaps__word')
     expect(words).toHaveLength(2)
     // "·" travels with "App", with a gap between them
-    expect(words[1]!.findAll('.flap__top').map((f) => f.find('span').attributes('data-c'))).toEqual(
-      ['·', 'A', 'P', 'P'],
-    )
+    expect(words[1]!.findAll('.flap').map((f) => f.attributes('data-top'))).toEqual([
+      '·',
+      'A',
+      'P',
+      'P',
+    ])
     expect(words[1]!.find('.flaps__gap').exists()).toBe(true)
   })
 

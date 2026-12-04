@@ -27,10 +27,6 @@ const props = withDefaults(
 const root = ref<HTMLElement>()
 let observer: IntersectionObserver | undefined
 
-const ALPHABET = ' ABCDEFGHIJKLMNOPQRSTUVWXYZÁÂÃÉÊÍÓÔÕÚÇ0123456789#+·-.:'
-const FLIP_MS = 70
-const STEP_MS = 75
-
 interface Cell {
   char: string
   amber: boolean
@@ -39,6 +35,10 @@ interface Cell {
   shown: string
   falling: string | null
 }
+
+const ALPHABET = ' ABCDEFGHIJKLMNOPQRSTUVWXYZÁÂÃÉÊÍÓÔÕÚÇ0123456789#+·-.:'
+const FLIP_MS = 70
+const STEP_MS = 75
 
 const cells = ref<Cell[]>([])
 let timers: ReturnType<typeof setTimeout>[] = []
@@ -113,7 +113,8 @@ const words = computed(() => {
 
 function play() {
   clearTimers()
-  cells.value = settled()
+  // the letters are already in place from the first render; rebuilding them would
+  // redraw the whole word for nothing
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   if (!props.animate || reduce) return
   cells.value.forEach((cell, i) => {
@@ -162,6 +163,7 @@ onBeforeUnmount(() => {
       <span v-for="(word, w) in words" :key="w" class="flaps__word">
         <template v-for="(i, n) in word" :key="i < 0 ? `gap-${n}` : i">
           <span v-if="i < 0" class="flaps__gap" />
+          <!-- one element per letter: the CSS draws both halves from its two data values -->
           <span
             v-else
             class="flap"
@@ -170,15 +172,10 @@ onBeforeUnmount(() => {
               'is-dim': cells[i]!.dim,
               'is-red': cells[i]!.red,
             }"
-          >
-            <span class="flap__half flap__top"><span :data-c="cells[i]!.shown" /></span>
-            <span class="flap__half flap__bottom"
-              ><span :data-c="cells[i]!.falling ?? cells[i]!.shown"
-            /></span>
-            <span v-if="cells[i]!.falling" class="flap__half flap__fall"
-              ><span :data-c="cells[i]!.falling"
-            /></span>
-          </span>
+            :data-top="cells[i]!.shown"
+            :data-bottom="cells[i]!.falling ?? cells[i]!.shown"
+            ><span v-if="cells[i]!.falling" class="flap__fall" :data-c="cells[i]!.falling"
+          /></span>
         </template>
       </span>
     </span>
@@ -207,6 +204,7 @@ onBeforeUnmount(() => {
 }
 
 .flap {
+  --round: calc(var(--cell, 64px) * 0.05);
   position: relative;
   width: var(--cell, 64px);
   height: calc(var(--cell, 64px) * 1.42);
@@ -230,49 +228,45 @@ onBeforeUnmount(() => {
   color: var(--signal-red);
 }
 
-.flap__half {
+/* both halves are the whole letter, centred, each cut to its own half: the top in
+   the flap colour, the bottom darker with the hinge line across its edge.
+   the letter is drawn, not written: the page text keeps the word once (in .sr-only),
+   so search engines and copy-paste never read every letter twice */
+.flap::before,
+.flap::after,
+.flap__fall {
   position: absolute;
-  left: 0;
-  right: 0;
-  height: 50%;
-  overflow: hidden;
-  display: flex;
-  justify-content: center;
-  background: var(--flap);
-  border-radius: calc(var(--cell, 64px) * 0.05);
-}
-
-.flap__half > span {
+  inset: 0;
   display: flex;
   align-items: center;
-  height: 200%;
+  justify-content: center;
 }
 
-/* the letter is drawn, not written: the page text keeps the word once (in .sr-only),
-   so search engines and copy-paste never read every letter twice */
-.flap__half > span::before {
-  content: attr(data-c);
+.flap::before {
+  content: attr(data-top);
+  background: var(--flap);
+  clip-path: inset(0 0 50% 0 round var(--round) var(--round) 0 0);
 }
 
-.flap__top {
-  top: 0;
-  border-bottom: 1px solid var(--hinge);
+.flap::after {
+  content: attr(data-bottom);
+  background:
+    linear-gradient(var(--hinge), var(--hinge)) 0 50% / 100% 1px no-repeat,
+    var(--flap-dark);
+  clip-path: inset(50% 0 0 0 round 0 0 var(--round) var(--round));
 }
 
-.flap__bottom {
-  bottom: 0;
-  background: var(--flap-dark);
-}
-
-.flap__bottom > span {
-  transform: translateY(-50%);
-}
-
+/* the old letter's top half folding down over the hinge */
 .flap__fall {
-  top: 0;
-  transform-origin: bottom;
+  z-index: 1;
+  background: var(--flap);
+  clip-path: inset(0 0 50% 0 round var(--round) var(--round) 0 0);
   backface-visibility: hidden;
   animation: fall 70ms ease-in forwards;
+}
+
+.flap__fall::before {
+  content: attr(data-c);
 }
 
 @keyframes fall {
