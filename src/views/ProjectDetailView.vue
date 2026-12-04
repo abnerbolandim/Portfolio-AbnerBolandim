@@ -5,6 +5,7 @@ import SplitFlap from '@/components/board/SplitFlap.vue'
 import DepartureBoard from '@/components/board/DepartureBoard.vue'
 import ProjectScreen from '@/components/projects/ProjectScreen.vue'
 import AlternativeFlights from '@/components/projects/AlternativeFlights.vue'
+import XRayBag from '@/components/projects/XRayBag.vue'
 import { useProjectsStore } from '@/stores/projects'
 import { CATEGORY_LABELS, type Project } from '@/types/project'
 import { t, tr } from '@/i18n'
@@ -171,6 +172,8 @@ const statusTone = computed(() => {
         </div>
       </aside>
     </div>
+
+    <XRayBag :technologies="project.technologies" />
 
     <section v-if="siblings.length" class="detail__group" aria-labelledby="group-title">
       <h2 id="group-title" class="detail__heading">

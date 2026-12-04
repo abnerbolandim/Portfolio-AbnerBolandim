@@ -95,6 +95,24 @@ export function setSound(on: boolean) {
   rattle(12)
 }
 
+/** the scanner's short beep when a bag is cleared */
+export function scannerBeep() {
+  if (!soundOn.value) return
+  ensureAudio()
+  if (!ctx || ctx.state !== 'running') return
+  const now = ctx.currentTime
+  const tone = ctx.createOscillator()
+  tone.type = 'sine'
+  tone.frequency.value = 1320
+  const volume = ctx.createGain()
+  volume.gain.setValueAtTime(0.0001, now)
+  volume.gain.exponentialRampToValueAtTime(0.05, now + 0.01)
+  volume.gain.exponentialRampToValueAtTime(0.0001, now + 0.14)
+  tone.connect(volume).connect(ctx.destination)
+  tone.start(now)
+  tone.stop(now + 0.15)
+}
+
 /** a run of flaps, as when a whole board updates */
 export function rattle(count = 6) {
   if (!soundOn.value) return
