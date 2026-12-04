@@ -2,6 +2,7 @@
 import { RouterView } from 'vue-router'
 import TheHeader from '@/components/layout/TheHeader.vue'
 import TheFooter from '@/components/layout/TheFooter.vue'
+import SecretBoard from '@/components/layout/SecretBoard.vue'
 import { t } from '@/i18n'
 import { rattle } from '@/audio/flapSound'
 </script>
@@ -19,6 +20,7 @@ import { rattle } from '@/audio/flapSound'
     </RouterView>
   </main>
   <TheFooter />
+  <SecretBoard />
 </template>
 
 <style>
