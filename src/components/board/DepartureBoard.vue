@@ -61,7 +61,8 @@ function point(row: DepartureRow, event: PointerEvent) {
           <th scope="col">{{ columns[3] }}</th>
         </tr>
       </thead>
-      <tbody>
+      <!-- when the order changes, rows slide to their new place -->
+      <TransitionGroup tag="tbody" name="board-row">
         <tr
           v-for="(row, i) in rows"
           :key="row.id"
@@ -92,7 +93,7 @@ function point(row: DepartureRow, event: PointerEvent) {
             />
           </td>
         </tr>
-      </tbody>
+      </TransitionGroup>
     </table>
     <BoardMonitor v-if="preview" v-bind="preview" />
   </div>
@@ -308,6 +309,17 @@ tbody tr:has(.board__link:focus-visible) td:last-child {
 @media (prefers-reduced-motion: reduce) {
   tr.is-now .board__time::before {
     animation: none;
+  }
+}
+
+/* a reordered board: each row slides from its old place to the new one */
+.board-row-move {
+  transition: transform 450ms var(--ease-in-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-row-move {
+    transition: none;
   }
 }
 </style>

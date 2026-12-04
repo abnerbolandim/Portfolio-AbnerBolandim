@@ -7,6 +7,8 @@ import type { Project, ProjectCategory } from '@/types/project'
 export const useProjectsStore = defineStore('projects', () => {
   const projects = ref<Project[]>(projectData)
   const selectedCategory = ref<ProjectCategory | 'all'>('all')
+  /** order of the board; the list itself is kept newest first */
+  const sortOrder = ref<'newest' | 'oldest' | 'az'>('newest')
 
   const filteredProjects = computed(() =>
     selectedCategory.value === 'all'
@@ -30,6 +32,7 @@ export const useProjectsStore = defineStore('projects', () => {
   return {
     projects,
     selectedCategory,
+    sortOrder,
     filteredProjects,
     featuredProjects,
     availableCategories,

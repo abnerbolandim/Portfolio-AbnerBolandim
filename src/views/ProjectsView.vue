@@ -4,13 +4,15 @@ import { storeToRefs } from 'pinia'
 import SplitFlap from '@/components/board/SplitFlap.vue'
 import DepartureBoard from '@/components/board/DepartureBoard.vue'
 import ProjectFilter from '@/components/projects/ProjectFilter.vue'
+import ProjectSort from '@/components/projects/ProjectSort.vue'
 import { useProjectsStore } from '@/stores/projects'
 import { CATEGORY_LABELS } from '@/types/project'
 import { projectRows } from '@/utils/board'
-import { t } from '@/i18n'
+import { lang, t, tr } from '@/i18n'
 
 const store = useProjectsStore()
-const { projects, selectedCategory, filteredProjects, availableCategories } = storeToRefs(store)
+const { projects, selectedCategory, sortOrder, filteredProjects, availableCategories } =
+  storeToRefs(store)
 
 const counts = computed(() => {
   const result: Record<string, number> = { all: projects.value.length }
@@ -18,7 +20,16 @@ const counts = computed(() => {
   return result
 })
 
-const rows = computed(() => projectRows(filteredProjects.value))
+// the list comes newest first; the other orders are made from it
+const sorted = computed(() => {
+  const list = [...filteredProjects.value]
+  if (sortOrder.value === 'oldest') return list.reverse()
+  if (sortOrder.value === 'az')
+    return list.sort((a, b) => tr(a, 'title').localeCompare(tr(b, 'title'), lang.value))
+  return list
+})
+
+const rows = computed(() => projectRows(sorted.value))
 
 // the small board over the list flips to the chosen platform and its count
 const headline = computed(() => {
@@ -43,12 +54,14 @@ const headline = computed(() => {
       <SplitFlap :segments="headline" />
     </div>
 
-    <ProjectFilter
-      v-model="selectedCategory"
-      :categories="availableCategories"
-      :counts="counts"
-      class="projects__filter"
-    />
+    <div class="projects__controls">
+      <ProjectFilter
+        v-model="selectedCategory"
+        :categories="availableCategories"
+        :counts="counts"
+      />
+      <ProjectSort v-model="sortOrder" />
+    </div>
     <p class="sr-only" aria-live="polite">
       {{ t('projects.listed', { n: filteredProjects.length }) }}
     </p>
@@ -83,7 +96,12 @@ const headline = computed(() => {
   margin-top: var(--space-6);
 }
 
-.projects__filter {
+/* platforms on the left, the order on the right; they stack when there is no room */
+.projects__controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
   margin-block: var(--space-5) var(--space-6);
 }
 </style>

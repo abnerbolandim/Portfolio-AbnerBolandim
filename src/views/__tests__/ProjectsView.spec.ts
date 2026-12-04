@@ -47,4 +47,19 @@ describe('ProjectsView', () => {
     const row = wrapper.findAll('tbody tr').find((tr) => tr.text().includes(kodapet.title))!
     expect(row.find('.board__detail').text()).toContain('com EduCsg')
   })
+
+  it('reordena o painel: mais antigos e de A a Z', async () => {
+    const wrapper = await mountView()
+    const titles = () => wrapper.findAll('.board__link').map((a) => a.text())
+    const newest = titles()
+
+    const buttons = wrapper.findAll('.sort button')
+    await buttons[1]!.trigger('click')
+    expect(titles()).toEqual([...newest].reverse())
+
+    await buttons[2]!.trigger('click')
+    const az = titles()
+    expect(az).toEqual([...az].sort((a, b) => a.localeCompare(b, 'pt')))
+    expect(buttons[2]!.attributes('aria-pressed')).toBe('true')
+  })
 })
