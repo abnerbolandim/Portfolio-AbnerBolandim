@@ -21,6 +21,7 @@ export const FEATS = {
   rank: 100,
   seat: 100,
   belt: 100,
+  visas: 100,
 } as const
 export type Feat = keyof typeof FEATS
 

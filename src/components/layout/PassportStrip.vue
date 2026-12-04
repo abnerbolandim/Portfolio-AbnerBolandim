@@ -6,6 +6,9 @@ import { t } from '@/i18n'
 import type { Messages } from '@/i18n/messages'
 import { STOPS, visited, type Stop } from '@/utils/passport'
 import MilesCard from '@/components/layout/MilesCard.vue'
+import PassportBook from '@/components/layout/PassportBook.vue'
+
+const book = ref<InstanceType<typeof PassportBook>>()
 
 const LABELS: Record<Stop, keyof Messages> = {
   departures: 'nav.departures',
@@ -61,10 +64,13 @@ watch(visited, land)
 
 <template>
   <section ref="root" class="passport" :aria-label="t('passport.label')">
-    <p class="passport__title">
+    <!-- the title opens the passport book with every stamp drawn -->
+    <button type="button" class="passport__title" aria-haspopup="dialog" @click="book?.open()">
       {{ t('passport.title') }}
       <span class="passport__count">{{ shown.length }}/{{ STOPS.length }}</span>
-    </p>
+      <span class="passport__open">{{ t('passport.open') }}</span>
+    </button>
+    <PassportBook ref="book" />
     <ol class="passport__stamps">
       <li
         v-for="(stop, i) in STOPS"
@@ -102,8 +108,29 @@ watch(visited, land)
 
 .passport__title {
   display: inline-flex;
+  align-items: center;
   gap: 0.6em;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--letter-dim);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.passport__title:hover {
+  color: var(--letter);
+}
+
+/* a small tab that says the title can be opened */
+.passport__open {
+  padding: 1px 6px;
+  border: 2px solid currentColor;
+  font-size: 0.75rem;
 }
 
 .passport__count {

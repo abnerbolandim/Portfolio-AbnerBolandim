@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import TheFooter from '../layout/TheFooter.vue'
 
-// the shortcuts sign needs a router; its own spec covers it
-const opts = { global: { stubs: { KeyboardShortcuts: true } } }
+// the shortcuts sign and the passport book need a router; their own specs cover them
+const opts = { global: { stubs: { KeyboardShortcuts: true, PassportBook: true } } }
 
 describe('TheFooter', () => {
   it('mostra os três contatos com links reais', () => {
