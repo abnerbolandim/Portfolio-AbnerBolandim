@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mount, type VueWrapper } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import SecretBoard from '../layout/SecretBoard.vue'
+import { secretOpen } from '@/utils/secret'
 
 let wrapper: VueWrapper
 
@@ -22,6 +23,7 @@ const type = (text: string, target: EventTarget = document.body) => {
 
 afterEach(() => {
   wrapper?.unmount()
+  secretOpen.value = false
   vi.restoreAllMocks()
 })
 

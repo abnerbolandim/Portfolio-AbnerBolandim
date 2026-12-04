@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import SplitFlap from '@/components/board/SplitFlap.vue'
 import { rattle } from '@/audio/flapSound'
 import { t } from '@/i18n'
+import { openSecret, secretOpen as open } from '@/utils/secret'
 
 const WORD = 'abner'
 
-const open = ref(false)
 let typed = ''
 let timer: ReturnType<typeof setTimeout> | undefined
 
@@ -25,11 +25,16 @@ function onKey(event: KeyboardEvent) {
   typed = (typed + event.key.toLowerCase()).slice(-WORD.length)
   if (typed !== WORD) return
   typed = ''
-  open.value = true
+  openSecret()
+}
+
+// however it was opened, it rattles in and closes itself after a while
+watch(open, (now) => {
+  if (!now) return
   rattle(10)
   clearTimeout(timer)
   timer = setTimeout(close, 12_000)
-}
+})
 
 onMounted(() => {
   document.addEventListener('keydown', onKey)

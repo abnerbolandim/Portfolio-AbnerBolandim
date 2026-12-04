@@ -54,6 +54,11 @@ async function copyEmail(contact: { href: string; text: string }) {
       <NightSwitch class="footer__night" />
       <span class="footer__years">2020 — {{ year }}</span>
     </div>
+    <!-- a small clue for the curious: typing on a computer, tapping on a phone -->
+    <p class="container footer__psst">
+      <span class="footer__psst-keys">{{ t('secret.hintKeys') }}</span>
+      <span class="footer__psst-touch">{{ t('secret.hintTouch') }}</span>
+    </p>
   </footer>
 </template>
 
@@ -107,6 +112,32 @@ async function copyEmail(contact: { href: string; text: string }) {
 @media (max-width: 600px) {
   .footer .footer__night {
     display: inline-flex;
+  }
+}
+
+.footer__psst {
+  max-width: none;
+  padding-bottom: var(--space-4);
+  color: var(--letter-dim);
+  font-family: var(--font-text);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.footer__psst-touch {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .footer__psst-keys {
+    display: none;
+  }
+
+  .footer__psst-touch {
+    display: inline;
   }
 }
 

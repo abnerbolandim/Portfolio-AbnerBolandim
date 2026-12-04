@@ -5,6 +5,7 @@ import LangSwitch from '@/components/layout/LangSwitch.vue'
 import SoundSwitch from '@/components/layout/SoundSwitch.vue'
 import NightSwitch from '@/components/layout/NightSwitch.vue'
 import { t } from '@/i18n'
+import { tapName } from '@/utils/secret'
 
 const route = useRoute()
 
@@ -24,7 +25,7 @@ const isCurrent = (match?: string) =>
   <header class="header">
     <div class="container header__inner">
       <div class="header__brand">
-        <RouterLink to="/" class="header__name">{{ profile.name }}</RouterLink>
+        <RouterLink to="/" class="header__name" @click="tapName">{{ profile.name }}</RouterLink>
       </div>
       <nav class="header__nav" :aria-label="t('nav.main')">
         <template v-for="link in links" :key="link.to">
