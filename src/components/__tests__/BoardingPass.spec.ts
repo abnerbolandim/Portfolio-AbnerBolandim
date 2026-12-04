@@ -17,9 +17,9 @@ describe('BoardingPass', () => {
 
   it('leva a empresa escrita no cartão para o assunto do e-mail', async () => {
     const wrapper = mount(BoardingPass)
-    await wrapper.find('#pass-company').setValue('Nubank')
+    await wrapper.find('#pass-company').setValue('Acme')
     expect(wrapper.find('.pass__email').attributes('href')).toBe(
-      'mailto:contato.abnerbolandim@gmail.com?subject=Contato%20pelo%20portf%C3%B3lio%20%C2%B7%20Nubank',
+      'mailto:contato.abnerbolandim@gmail.com?subject=Contato%20pelo%20portf%C3%B3lio%20%C2%B7%20Acme',
     )
   })
 })
