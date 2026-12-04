@@ -1,5 +1,6 @@
 import type { DepartureRow, StatusTone } from '@/components/board/DepartureBoard.vue'
 import type { Stage } from '@/data/career'
+import type { Certificate } from '@/data/certificates'
 import { t, tr } from '@/i18n'
 import { CATEGORY_LABELS, type Project } from '@/types/project'
 import { formatMonth } from './date'
@@ -24,6 +25,25 @@ export function careerRows(stages: Stage[]): DepartureRow[] {
       tone,
     }
   })
+}
+
+// the factory courses already show up as jobs on the departures board
+const OFF_BOARD: Certificate['area'][] = ['industria', 'outros']
+
+/** the latest certificates as arrivals: what landed, and where it came from */
+export function arrivalRows(certificates: Certificate[], limit = 5): DepartureRow[] {
+  return certificates
+    .filter((cert) => !OFF_BOARD.includes(cert.area))
+    .slice(0, limit)
+    .map((cert) => ({
+      id: cert.title,
+      time: formatMonth(cert.issuedAt),
+      destination: cert.title,
+      detail: t(`area.${cert.area}`),
+      place: cert.issuer,
+      status: t('arrivals.landed'),
+      tone: 'done',
+    }))
 }
 
 const PROJECT_TONE: Record<Project['status'], StatusTone> = {

@@ -9,11 +9,12 @@ import { RouterLink } from 'vue-router'
 import SplitFlap from '@/components/board/SplitFlap.vue'
 import DepartureBoard, { type DepartureRow } from '@/components/board/DepartureBoard.vue'
 import { career } from '@/data/career'
+import { certificates } from '@/data/certificates'
 import { profile } from '@/data/profile'
 import { useProjectsStore } from '@/stores/projects'
 import ProjectLookup from '@/components/projects/ProjectLookup.vue'
 import AnnounceButton from '@/components/board/AnnounceButton.vue'
-import { careerRows } from '@/utils/board'
+import { arrivalRows, careerRows } from '@/utils/board'
 import { t, tr } from '@/i18n'
 
 const store = useProjectsStore()
@@ -48,6 +49,8 @@ const departures = computed<DepartureRow[]>(() => [
   },
   ...careerRows(career),
 ])
+
+const arrivals = computed(() => arrivalRows(certificates))
 
 // the big board answers a click: each one flips it to another true fact, then back to the name
 const frame = ref(0)
@@ -130,6 +133,20 @@ function nextFrame() {
       :rows="departures"
       :columns="[t('board.time'), t('board.destination'), t('board.place'), t('board.status')]"
       labelledby="departures-title"
+    />
+  </section>
+
+  <section class="block" aria-labelledby="arrivals-title">
+    <div class="block__head">
+      <h2 id="arrivals-title" class="block__title">{{ t('home.arrivals') }}</h2>
+      <RouterLink to="/sobre#certs" class="block__more">{{
+        t('home.all', { n: certificates.length })
+      }}</RouterLink>
+    </div>
+    <DepartureBoard
+      :rows="arrivals"
+      :columns="[t('arrivals.time'), t('arrivals.cargo'), t('arrivals.from'), t('board.status')]"
+      labelledby="arrivals-title"
     />
   </section>
 

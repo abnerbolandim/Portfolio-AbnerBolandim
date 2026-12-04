@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { careerRows, projectRows } from '../board'
+import { arrivalRows, careerRows, projectRows } from '../board'
 import { career } from '@/data/career'
+import { certificates } from '@/data/certificates'
 import { projects } from '@/data/projects'
 
 describe('careerRows', () => {
@@ -45,5 +46,22 @@ describe('projectRows', () => {
     })
     expect(row!.place).not.toBe('')
     expect(['now', 'done', 'planned']).toContain(row!.tone)
+  })
+})
+
+describe('arrivalRows', () => {
+  const rows = arrivalRows(certificates)
+
+  it('mostra os cinco certificados de TI mais recentes, sem os da fábrica', () => {
+    expect(rows).toHaveLength(5)
+    expect(rows[0]).toMatchObject({
+      destination: 'Fundamentos de Cibersegurança',
+      place: 'Plataforma NAU',
+      detail: 'Segurança',
+      status: 'Pousou',
+    })
+    expect(
+      rows.map((r) => r.destination).filter((d) => /sold|máquinas|marketing/i.test(d)),
+    ).toEqual([])
   })
 })
