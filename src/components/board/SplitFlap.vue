@@ -1,3 +1,16 @@
+<script lang="ts">
+const SEEN_AT_ONCE = 400
+const WAVE_STEP = 120
+
+/** boards that scroll into view together turn one after another; shared by every flap */
+let wave = { at: -Infinity, size: 0 }
+function inWave() {
+  const now = performance.now()
+  if (now - wave.at > SEEN_AT_ONCE) wave = { at: now, size: 0 }
+  return wave.size++ * WAVE_STEP
+}
+</script>
+
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { flapClick } from '@/audio/flapSound'
@@ -52,13 +65,15 @@ function later(fn: () => void, ms: number) {
   timers.push(setTimeout(fn, ms))
 }
 
-function spin(cell: Cell, index: number, short = false) {
+function spin(cell: Cell, index: number, short = false, wait = props.delay) {
   const target = ALPHABET.indexOf(cell.char)
   // later letters travel a little further, so the word settles left to right
   const steps = short ? 3 : 6 + ((index * 3) % 9)
   const start = (target - steps + ALPHABET.length * 3) % ALPHABET.length
-  cell.shown = ALPHABET[start] ?? cell.char
-  let k = 0
+  // a board seen on scroll keeps its real words while it waits its turn
+  const keep = props.when === 'visible'
+  if (!keep) cell.shown = ALPHABET[start] ?? cell.char
+  let k = keep ? -1 : 0
   const tick = () => {
     k++
     const next = k >= steps ? cell.char : (ALPHABET[(start + k) % ALPHABET.length] ?? cell.char)
@@ -68,7 +83,7 @@ function spin(cell: Cell, index: number, short = false) {
     later(() => (cell.falling = null), FLIP_MS)
     if (k < steps) later(tick, STEP_MS)
   }
-  later(tick, (short ? 0 : 200 + props.delay) + index * 40)
+  later(tick, (short ? 0 : 200 + wait) + index * 40)
 }
 
 function settled(): Cell[] {
@@ -111,14 +126,14 @@ const words = computed(() => {
   return grouped
 })
 
-function play() {
+function play(wait = props.delay) {
   clearTimers()
   // the letters are already in place from the first render; rebuilding them would
   // redraw the whole word for nothing
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   if (!props.animate || reduce) return
   cells.value.forEach((cell, i) => {
-    if (cell.char !== ' ') spin(cell, i)
+    if (cell.char !== ' ') spin(cell, i, false, wait)
   })
 }
 
@@ -126,11 +141,14 @@ function play() {
 cells.value = settled()
 onMounted(() => {
   if (props.when === 'mount' || !('IntersectionObserver' in window)) return play()
+  const mountedAt = performance.now()
   observer = new IntersectionObserver(
     ([entry]) => {
       if (!entry?.isIntersecting) return
       observer?.disconnect()
-      play()
+      // on screen from the start, the planned stagger holds; reached by scrolling,
+      // it turns with the others that came into view with it
+      play(performance.now() - mountedAt < SEEN_AT_ONCE ? props.delay : inWave())
     },
     { threshold: 0.6 },
   )

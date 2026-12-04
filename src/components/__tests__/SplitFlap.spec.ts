@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
 import SplitFlap from '../board/SplitFlap.vue'
 
@@ -13,7 +14,26 @@ const letters = (wrapper: ReturnType<typeof mount>) =>
     )
     .join(' ')
 
-afterEach(() => vi.useRealTimers())
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
+
+// a board below the fold: it only spins when the test scrolls it into view
+function scrollable() {
+  const seen: (() => void)[] = []
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(private cb: (e: { isIntersecting: boolean }[]) => void) {}
+      observe() {
+        seen.push(() => this.cb([{ isIntersecting: true }]))
+      }
+      disconnect() {}
+    },
+  )
+  return () => seen.forEach((show) => show())
+}
 
 describe('SplitFlap', () => {
   it('lê o texto inteiro para leitores de tela', () => {
@@ -90,5 +110,26 @@ describe('SplitFlap', () => {
 
     await vi.runAllTimersAsync()
     expect(letters(wrapper)).toBe('10:58')
+  })
+
+  it('uma linha que só aparece rolando a página gira logo, sem mostrar letras trocadas antes', async () => {
+    vi.useFakeTimers()
+    const scrollIn = scrollable()
+    // the twentieth row of a long board
+    const wrapper = mount(SplitFlap, {
+      props: { segments: [{ text: 'Concluído' }], when: 'visible', delay: 20 * 120 },
+    })
+    vi.advanceTimersByTime(5000)
+    scrollIn()
+    await nextTick()
+    expect(letters(wrapper)).toBe('CONCLUÍDO')
+
+    // no waiting out the 2.4s meant for when the whole board was on screen
+    vi.advanceTimersByTime(260)
+    await nextTick()
+    expect(letters(wrapper)).not.toBe('CONCLUÍDO')
+    vi.advanceTimersByTime(3000)
+    await nextTick()
+    expect(letters(wrapper)).toBe('CONCLUÍDO')
   })
 })
