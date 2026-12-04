@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import CertificateList from '@/components/about/CertificateList.vue'
 import BoardingPass from '@/components/about/BoardingPass.vue'
+import SeatMap from '@/components/about/SeatMap.vue'
 import CvLinks from '@/components/about/CvLinks.vue'
 import BaggageBelt from '@/components/about/BaggageBelt.vue'
 import RouteStrip from '@/components/about/RouteStrip.vue'
@@ -9,8 +10,12 @@ import { career, education } from '@/data/career'
 import { t, tr } from '@/i18n'
 import { profile } from '@/data/profile'
 import { formatRange } from '@/utils/date'
+import type { Seat } from '@/utils/seats'
+import { ref } from 'vue'
 
 // newest first, like a CV
+// the seat picked on the map goes onto the boarding pass
+const seat = ref<Seat>()
 const jobs = career.filter((s) => !s.school).reverse()
 </script>
 
@@ -101,7 +106,8 @@ const jobs = career.filter((s) => !s.school).reverse()
       <p class="contact__text">
         {{ t('about.contactText') }}
       </p>
-      <BoardingPass />
+      <SeatMap v-model="seat" />
+      <BoardingPass :seat="seat" />
     </div>
   </section>
 </template>

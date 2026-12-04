@@ -19,6 +19,7 @@ export const FEATS = {
   pass: 100,
   bag: 100,
   rank: 100,
+  seat: 100,
 } as const
 export type Feat = keyof typeof FEATS
 

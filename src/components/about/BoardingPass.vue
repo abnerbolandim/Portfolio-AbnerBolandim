@@ -5,17 +5,24 @@ import { flapClick } from '@/audio/flapSound'
 import { t } from '@/i18n'
 import { stamp } from '@/utils/passport'
 import { earn } from '@/utils/miles'
+import { mailLink, type Seat } from '@/utils/seats'
+
+const props = defineProps<{ seat?: Seat }>()
 
 const email = profile.contacts.find((c) => c.href.startsWith('mailto:'))!
 const others = profile.contacts.filter((c) => c !== email)
 
-// the reader writes their company on the pass; the e-mail then opens with it in the subject
+// the reader writes their company on the pass and picks a seat on the map;
+// the e-mail then opens with both in the subject and a first line to start from
 const company = ref('')
-const mailto = computed(() => {
-  const name = company.value.trim()
-  const subject = name ? `${t('pass.subject')} · ${name}` : t('pass.subject')
-  return `${email.href}?subject=${encodeURIComponent(subject)}`
-})
+const mailto = computed(() =>
+  mailLink(
+    email.href,
+    [t('pass.subject'), props.seat ? t(`seat.${props.seat.motive}`) : '', company.value.trim()],
+    props.seat ? t(`seat.${props.seat.motive}Body`) : undefined,
+  ),
+)
+const code = computed(() => (props.seat ? `AB 2026 · ${props.seat.code}` : 'AB 2026'))
 
 // the wrapper is watched: the hidden pass itself never counts as on screen
 const wrap = ref<HTMLElement>()
@@ -68,7 +75,7 @@ async function savePass() {
     const [user, domain] = email.text.split('@')
     const blob = await passPicture({
       title: t('pass.title'),
-      code: 'AB 2026',
+      code: code.value,
       fields: [
         { label: t('pass.passenger'), value: profile.name },
         { label: t('pass.from'), value: profile.location },
@@ -114,7 +121,7 @@ async function savePass() {
       <div class="pass__main">
         <p class="pass__band">
           <span>{{ t('pass.title') }}</span>
-          <span aria-hidden="true">AB 2026</span>
+          <span aria-hidden="true">{{ code }}</span>
         </p>
 
         <dl class="pass__fields">
@@ -248,6 +255,12 @@ async function savePass() {
   font-weight: 800;
   letter-spacing: 0.22em;
   text-transform: uppercase;
+}
+
+/* the flight code and seat stay together, like on a printed pass */
+.pass__band span:last-child {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .pass__fields {
