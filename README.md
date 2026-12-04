@@ -1,81 +1,83 @@
 # Portfolio-AbnerBolandim
 
-Meu portfólio pessoal: projetos, trajetória e contato.
+Meu portfólio: projetos, trajetória e contato.
 
-**No ar:** https://abnerbolandim.vercel.app
+No ar em https://abnerbolandim.vercel.app
 
-A página inicial mostra a carreira como uma linha do tempo de 2020 até hoje, com cada projeto marcado na data em que começou, os empregos, os cursos e os certificados.
+O site é montado como um painel de partidas de aeroporto, com letras que viram (split-flap). Tem versão em português e inglês, modo noite e som opcional.
 
 ## Tecnologias
 
-- [Vue 3](https://vuejs.org/) com `<script setup>` e [TypeScript](https://www.typescriptlang.org/)
-- [Vite](https://vite.dev/), [Vue Router](https://router.vuejs.org/) e [Pinia](https://pinia.vuejs.org/)
-- [Vitest](https://vitest.dev/) + Vue Test Utils
-- ESLint + Oxlint + Prettier
-- GitHub Actions (lint, testes e build a cada push) e deploy automático na Vercel
+- Vue 3 com TypeScript, Vite, Vue Router e Pinia
+- Vitest e Vue Test Utils
+- ESLint, Oxlint e Prettier
+- GitHub Actions roda lint, testes e build a cada push
+- Deploy automático na Vercel
 
-## Como rodar
+## Rodando localmente
 
-Pré-requisito: Node.js `^22.18.0` ou `>=24.12.0`.
+Precisa do Node.js `^22.18.0` ou `>=24.12.0`.
 
 ```sh
 npm install
 npm run dev        # http://localhost:5173
-npm run test:unit  # testes
+npm run test:unit
 npm run lint
-npm run build      # type-check + build em /dist
-npm run preview    # serve o build
+npm run build
+npm run preview
 ```
 
-## Estrutura
+## Pastas
 
 ```
 src/
-├── assets/          # CSS global e tokens (cores, fontes, espaços)
+├── assets/       CSS global e variáveis de cor, fonte e espaço
+├── audio/        som das letras virando
 ├── components/
-│   ├── home/        # TimelineRail, a linha do tempo
-│   ├── projects/    # ProjectCard, ProjectFilter, TechBadge
-│   ├── about/       # CertificateList, ContactLinks
-│   └── layout/      # TheHeader, TheFooter
-├── data/            # todo o conteúdo do site
-│   ├── profile.ts       # nome, cargo, textos, competências, contatos
-│   ├── projects.ts      # projetos
-│   ├── career.ts        # empregos e formação
-│   └── certificates.ts  # certificados
+│   ├── board/    painel, letras split-flap e relógio
+│   ├── projects/ filtro, ordem, busca e tela do projeto
+│   ├── about/    rota, cartão de embarque, certificados e currículos
+│   └── layout/   cabeçalho, rodapé e chaves (idioma, noite, som)
+├── data/         todo o conteúdo: perfil, projetos, carreira e certificados
+├── i18n/         textos em português e inglês
 ├── router/
-├── stores/          # filtro de projetos
-├── types/project.ts # tipos e rótulos de categoria, status e contexto
-├── utils/           # datas e escala da linha do tempo
-└── views/           # Início, Projetos, Detalhe, Trajetória, 404
+├── stores/       filtro e ordem dos projetos
+├── types/
+├── utils/
+└── views/        Início, Projetos, Detalhe, Sobre e 404
 ```
 
-| Rota              | Página                                |
-| ----------------- | ------------------------------------- |
-| `/`               | Início, linha do tempo e destaques    |
-| `/projetos`       | Todos os projetos por ano, com filtro |
-| `/projetos/:slug` | Detalhe de um projeto                 |
-| `/sobre`          | Trajetória, certificados e contato    |
+| Rota              | Página                             |
+| ----------------- | ---------------------------------- |
+| `/`               | Início                             |
+| `/projetos`       | Todos os projetos, com filtro      |
+| `/projetos/:slug` | Detalhe de um projeto              |
+| `/sobre`          | Trajetória, certificados e contato |
 
 ## Adicionando um projeto
 
-Inclua um objeto em [`src/data/projects.ts`](src/data/projects.ts), mantendo a lista do mais novo para o mais antigo. Ele aparece na lista, no filtro e na linha do tempo:
+Coloque um objeto em [`src/data/projects.ts`](src/data/projects.ts), mantendo a lista do mais novo para o mais antigo:
 
 ```ts
 {
-  slug: 'meu-projeto',          // vira /projetos/meu-projeto
+  slug: 'meu-projeto',        // vira /projetos/meu-projeto
   title: 'Meu Projeto',
-  summary: 'Uma frase para o card.',
-  description: 'Texto da página de detalhe. Parágrafos separados por \n\n.',
-  category: 'web',              // web | vue | mobile | backend | csharp | python
-  context: 'estudo',            // produto | sob-medida | estudo
+  summary: 'Uma frase curta.',
+  description: 'Texto da página do projeto. Parágrafos separados por \n\n.',
+  en: { summary: '...', description: '...' },
+  category: 'web',            // web | vue | mobile | backend | csharp | python
+  context: 'estudo',          // trabalho | produto | sob-medida | estudo
   technologies: ['Vue', 'TypeScript'],
-  status: 'concluido',          // concluido | em-andamento | planejado
+  status: 'concluido',        // concluido | em-andamento | planejado
   startedAt: '2026-01',
-  endedAt: '2026-03',           // opcional
+  endedAt: '2026-03',         // opcional
   repositoryUrl: 'https://github.com/abnerbolandim/meu-projeto', // ou privateRepo: true
-  demoUrl: 'https://...',       // opcional
-  featured: true,               // opcional: aparece na página inicial
+  demoUrl: 'https://...',     // opcional
+  image: '/projetos/meu-projeto.webp', // opcional
+  featured: true,             // opcional, aparece no início
 }
 ```
 
-Os testes conferem slugs repetidos, formato e ordem das datas e a participação em projetos em dupla. Se algo ficar errado, `npm run test:unit` avisa.
+Se tiver imagem, coloque também uma `public/og/meu-projeto.jpg` (1200×630), que é a prévia usada quando o link é compartilhado.
+
+Os testes conferem slugs repetidos, datas, ordem, a versão em inglês e se nenhum projeto privado mostra link de repositório. `npm run test:unit` avisa se algo ficou errado.
