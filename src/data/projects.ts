@@ -15,7 +15,7 @@ export const projects: Project[] = [
     en: {
       summary: 'KodaPet launch site, with a waitlist and legal pages.',
       description:
-        "KodaPet landing page, \"your pet's diary, your neighbours' network\". It presents the app's features, collects emails for the waitlist and renders the legal pages from markdown, plus profile and pet pages.\n\nFinished, but the app never made it to the stores.",
+        "KodaPet landing page, \"your pet's diary, your neighbors' network\". It presents the app's features, collects emails for the waitlist and renders the legal pages from markdown, plus profile and pet pages.\n\nFinished, but the app never made it to the stores.",
     },
     category: 'vue',
     context: 'produto',
@@ -295,7 +295,7 @@ export const projects: Project[] = [
     description: 'Réplica da página inicial do Spotify feita no curso de desenvolvimento web.',
     en: {
       title: 'Spotify Home Page Clone',
-      summary: 'A copy of the Spotify home page, made on a course.',
+      summary: 'A copy of the Spotify home page, made during a course.',
       description: 'A copy of the Spotify home page, made during a web development course.',
     },
     category: 'web',
@@ -313,7 +313,7 @@ export const projects: Project[] = [
     description: 'Landing page de um app fictício de finanças pessoais, feita em curso.',
     en: {
       summary: 'Landing page for a personal finance app.',
-      description: 'Landing page for a fictional personal finance app, made on a course.',
+      description: 'Landing page for a fictional personal finance app, made during a course.',
     },
     category: 'web',
     context: 'estudo',
@@ -329,7 +329,7 @@ export const projects: Project[] = [
     description:
       'Página institucional sobre o Museu Nacional, feita no curso de desenvolvimento web.',
     en: {
-      summary: 'A page about the Museu Nacional, made on a course.',
+      summary: 'A page about the Museu Nacional, made during a course.',
       description:
         'An institutional page about the Museu Nacional, made during a web development course.',
     },
@@ -346,7 +346,7 @@ export const projects: Project[] = [
     summary: 'Site de um hotel fictício, feito em curso.',
     description: 'Site de um hotel fictício, feito no curso de desenvolvimento web.',
     en: {
-      summary: 'Site for a fictional hotel, made on a course.',
+      summary: 'Site for a fictional hotel, made during a course.',
       description: 'Site for a fictional hotel, made during a web development course.',
     },
     category: 'web',
@@ -365,7 +365,7 @@ export const projects: Project[] = [
     en: {
       summary: 'Exercises from the three modules of the Python course.',
       description:
-        'Exercises from the three modules (Worlds 1, 2 and 3) of the Curso em Vídeo Python course, organised by lesson. Each module has its own repository: Mundo-1-Python, Mundo-2-Python and Mundo-3-Python.',
+        'Exercises from the three modules (Worlds 1, 2 and 3) of the Curso em Vídeo Python course, organized by lesson. Each module has its own repository: Mundo-1-Python, Mundo-2-Python and Mundo-3-Python.',
     },
     category: 'python',
     context: 'estudo',
