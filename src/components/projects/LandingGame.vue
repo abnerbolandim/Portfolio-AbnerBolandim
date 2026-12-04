@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { t } from '@/i18n'
-import { rattle } from '@/audio/flapSound'
+import { deniedBuzz, rattle } from '@/audio/flapSound'
 import SplitFlap from '@/components/board/SplitFlap.vue'
 import { earn } from '@/utils/miles'
 import {
@@ -9,6 +9,7 @@ import {
   addToRanking,
   cleanInitials,
   loadRanking,
+  isRude,
   makesRanking,
   saveRanking,
 } from '@/utils/ranking'
@@ -80,11 +81,48 @@ function typeInitials(event: Event) {
   const field = event.target as HTMLInputElement
   initials.value = cleanInitials(field.value)
   field.value = initials.value
+  // typing again calls security off
+  rude.value = undefined
+  denied.value = false
+  clearTimeout(confiscate)
+}
+
+// which of the funny refusals is showing, when the initials are not allowed
+const rude = ref<1 | 2 | 3>()
+// airport security: the field shakes, a stamp lands on it, the letters are taken away
+const denied = ref(false)
+const denials = ref(0)
+let confiscate: ReturnType<typeof setTimeout> | undefined
+
+let lastJoke = 0
+/** how long security holds the field before handing it back, empty */
+const HOLD_MS = 5000
+
+function deny() {
+  // a different joke from the last one, so trying again still gets a laugh
+  const pick = (Math.floor(Math.random() * 3) + 1) as 1 | 2 | 3
+  rude.value = pick === lastJoke ? (((pick % 3) + 1) as 1 | 2 | 3) : pick
+  lastJoke = rude.value
+  denials.value++
+  deniedBuzz()
+  // off and on again, so the shake runs every time
+  denied.value = false
+  requestAnimationFrame(() => (denied.value = true))
+  clearTimeout(confiscate)
+  // the field stays locked while the alert reads, then comes back empty
+  confiscate = setTimeout(() => {
+    rude.value = undefined
+    denied.value = false
+    initials.value = ''
+    if (initialsInput.value) initialsInput.value.value = ''
+    initialsInput.value?.focus({ preventScroll: true })
+  }, HOLD_MS)
 }
 
 function sign() {
   const name = cleanInitials(initials.value)
   if (!name) return
+  if (isRude(name)) return deny()
   const entry = { initials: name, points: points.value, at: Date.now() }
   ranking.value = addToRanking(ranking.value, entry)
   saveRanking(ranking.value)
@@ -274,6 +312,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   cancelAnimationFrame(frame)
+  clearTimeout(confiscate)
   document.removeEventListener('keydown', onKey)
   document.removeEventListener('keyup', onKey)
 })
@@ -315,7 +354,7 @@ onBeforeUnmount(() => {
     <!-- a good landing signs the board; under the screen so it fits on a phone -->
     <form v-if="signing" class="game__sign" @submit.prevent="sign">
       <label for="pilot" class="game__sign-label">{{ t('game.sign') }}</label>
-      <div class="game__sign-row">
+      <div class="game__sign-row" :class="{ 'is-denied': denied }">
         <input
           id="pilot"
           ref="initialsInput"
@@ -326,13 +365,29 @@ onBeforeUnmount(() => {
           autocapitalize="characters"
           spellcheck="false"
           enterkeyhint="done"
-          :placeholder="t('game.initials')"
+          placeholder="ABC"
+          :readonly="!!rude"
           @input="typeInitials"
         />
-        <button type="submit" class="sign sign--amber" :disabled="!initials">
+        <button type="submit" class="sign sign--amber" :disabled="!initials || !!rude">
           {{ t('game.save') }}
         </button>
+        <!-- a new stamp each time, so it slams down again -->
+        <Transition name="security">
+          <span v-if="rude" :key="denials" class="game__stamp" aria-hidden="true">{{
+            t(`game.stamp${rude}`)
+          }}</span>
+        </Transition>
       </div>
+      <Transition name="security">
+        <div v-if="rude" :key="denials" class="security" role="alert">
+          <span class="security__siren" aria-hidden="true" />
+          <p>
+            <strong class="security__title">{{ t('game.security') }}</strong>
+            {{ t(`game.rude${rude}`) }}
+          </p>
+        </div>
+      </Transition>
     </form>
 
     <section class="board" aria-labelledby="board-title">
@@ -475,6 +530,7 @@ onBeforeUnmount(() => {
 }
 
 .game__sign-row {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
@@ -495,11 +551,10 @@ onBeforeUnmount(() => {
   text-transform: uppercase;
 }
 
-/* the placeholder is a hint in words, so it sits smaller than the letters */
+/* "ABC" shows the shape of the answer, faint until typed over */
 .game__initials::placeholder {
   color: var(--letter-dim);
-  font-size: 0.8125rem;
-  letter-spacing: 0.08em;
+  opacity: 0.45;
 }
 
 .game__initials:focus-visible {
@@ -510,6 +565,110 @@ onBeforeUnmount(() => {
 .game__sign .sign:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* security: the field shakes its head, the border goes red */
+.game__sign-row.is-denied .game__initials {
+  border-color: var(--signal-red);
+  animation: head-shake 420ms var(--ease-out);
+}
+
+@keyframes head-shake {
+  15% {
+    transform: translateX(-8px);
+  }
+  35% {
+    transform: translateX(7px);
+  }
+  55% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(3px);
+  }
+}
+
+/* the stamp slams down across the letters, a little crooked */
+.game__stamp {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  padding: 2px var(--space-3);
+  border: 3px solid var(--signal-red);
+  background: rgb(22 23 26 / 0.88);
+  color: var(--signal-red);
+  font-family: var(--font-board);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateY(-50%) rotate(-7deg);
+  animation: stamp-slam 220ms var(--ease-out) 120ms both;
+}
+
+@keyframes stamp-slam {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) rotate(-7deg) scale(1.9);
+  }
+}
+
+/* the security desk's note, with its siren blinking a few times */
+.security {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--signal-red);
+  background: rgb(229 72 77 / 0.12);
+  color: var(--letter);
+  animation: security-in 260ms var(--ease-out) 200ms both;
+}
+
+.security__siren {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: var(--signal-red);
+  box-shadow: 0 0 12px var(--signal-red);
+  animation: siren 500ms steps(1, end) 6;
+}
+
+.security__title {
+  display: block;
+  color: var(--signal-red);
+  font-family: var(--font-board);
+  font-size: 0.875rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* after the hold, the stamp and the note fade away together */
+.security-leave-active {
+  animation: none;
+  transition: opacity 320ms var(--ease-out);
+}
+
+.security-leave-to {
+  opacity: 0;
+}
+
+@keyframes security-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes siren {
+  50% {
+    opacity: 0.2;
+    box-shadow: none;
+  }
 }
 
 @keyframes sign-in {
@@ -578,8 +737,15 @@ onBeforeUnmount(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .game__sign {
+  .game__sign,
+  .game__stamp,
+  .security {
     animation-name: sign-fade;
+  }
+
+  .game__sign-row.is-denied .game__initials,
+  .security__siren {
+    animation: none;
   }
 }
 

@@ -115,6 +115,27 @@ export function scannerBeep() {
   tone.stop(now + 0.15)
 }
 
+/** the metal detector's double buzz when the game refuses some initials */
+export function deniedBuzz() {
+  if (!soundOn.value) return
+  ensureAudio()
+  if (!ctx || ctx.state !== 'running') return
+  const now = ctx.currentTime
+  for (const at of [now, now + 0.2]) {
+    const tone = ctx.createOscillator()
+    tone.type = 'square'
+    tone.frequency.value = 140
+    const volume = ctx.createGain()
+    volume.gain.setValueAtTime(0.0001, at)
+    volume.gain.exponentialRampToValueAtTime(0.04, at + 0.01)
+    volume.gain.setValueAtTime(0.04, at + 0.11)
+    volume.gain.exponentialRampToValueAtTime(0.0001, at + 0.14)
+    tone.connect(volume).connect(ctx.destination)
+    tone.start(at)
+    tone.stop(at + 0.15)
+  }
+}
+
 /** the single soft ding when the seatbelt sign lights up; it follows the sound switch */
 export function seatbeltDing() {
   if (!soundOn.value) return

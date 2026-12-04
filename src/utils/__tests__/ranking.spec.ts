@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { RANK_KEY, addToRanking, cleanInitials, loadRanking, makesRanking } from '../ranking'
+import {
+  RANK_KEY,
+  addToRanking,
+  cleanInitials,
+  isRude,
+  loadRanking,
+  makesRanking,
+} from '../ranking'
 
 const entry = (initials: string, points: number, at = points) => ({ initials, points, at })
 
@@ -24,6 +31,16 @@ describe('placar de pousos', () => {
     expect(makesRanking(full, 101)).toBe(true)
     expect(makesRanking([], 0)).toBe(false)
     expect(makesRanking([], 1)).toBe(true)
+  })
+
+  it('recusa palavrões e ofensas, mesmo escritos com números', () => {
+    // the list left over must be empty: every one refused
+    expect(
+      ['fdp', 'Pqp', 'NIG', 'n1g', 'f4g', 'kkk', 'hdp', 'cu', '88', '455'].filter(
+        (w) => !isRude(w),
+      ),
+    ).toEqual([])
+    expect(['ABN', 'EDU', 'ZE', 'ANA', 'GAY', 'BOB', 'AB1'].filter(isRude)).toEqual([])
   })
 
   it('ignora um placar estragado ou mexido à mão', () => {

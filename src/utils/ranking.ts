@@ -20,6 +20,40 @@ export const cleanInitials = (text: string) =>
     .toUpperCase()
     .slice(0, 3)
 
+/**
+ * initials the board refuses: swear words and slurs in English, Portuguese and Spanish.
+ * kept in ROT13 so the list does not read as plain text in the source
+ */
+const BLOCKED = new Set(
+  (
+    'NFF SHX SHP SPX SHD SHK XXX AVT ATE ATN AVD SNT SNC PHZ PAG WVM GVG QVX QVP QPX PBX PBP ' +
+    'FRK KKK JGS XLF UBR FUG OPU AMV FF UU GJG FYG PH PHM CNH CDC IFS IGP GAP SQC XPG XEY PEY ' +
+    'CAP OPG CHG CGN ZEQ KBG CVX CVP CVE CED UQC PGZ CGZ PFZ IET ZZT ZEP PAB CWN PUT'
+  )
+    .split(' ')
+    .map((word) =>
+      word.replace(/[A-Z]/g, (c) => String.fromCharCode(((c.charCodeAt(0) - 52) % 26) + 65)),
+    ),
+)
+
+// numbers standing in for letters: N1G, F4G, 455
+const LEET: Record<string, string> = {
+  '0': 'O',
+  '1': 'I',
+  '3': 'E',
+  '4': 'A',
+  '5': 'S',
+  '7': 'T',
+  '8': 'B',
+}
+
+/** whether the board should refuse these initials */
+export function isRude(initials: string) {
+  const clean = cleanInitials(initials)
+  if (clean === '88') return true
+  return BLOCKED.has(clean) || BLOCKED.has(clean.replace(/[0-9]/g, (d) => LEET[d] ?? d))
+}
+
 const isEntry = (e: unknown): e is Entry =>
   typeof e === 'object' &&
   e !== null &&
@@ -33,7 +67,10 @@ export function loadRanking(): Entry[] {
     const list: unknown = JSON.parse(localStorage.getItem(RANK_KEY) ?? '[]')
     if (!Array.isArray(list)) return []
     return sortRanking(
-      list.filter(isEntry).map((e) => ({ ...e, initials: cleanInitials(e.initials) || '???' })),
+      list.filter(isEntry).map((e) => {
+        const initials = cleanInitials(e.initials)
+        return { ...e, initials: initials && !isRude(initials) ? initials : '???' }
+      }),
     ).slice(0, RANK_SIZE)
   } catch {
     return []

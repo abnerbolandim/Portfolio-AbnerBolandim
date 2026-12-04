@@ -53,6 +53,37 @@ describe('placar do jogo', () => {
     wrapper.unmount()
   })
 
+  it('recusa sigla ofensiva: a segurança segura o campo 5 segundos e devolve vazio', async () => {
+    const { wrapper, stored, fly } = setup()
+    await fly()
+    vi.useFakeTimers()
+    const field = wrapper.find<HTMLInputElement>('.game__initials')
+    await field.setValue('fdp')
+    await wrapper.find('.game__sign').trigger('submit')
+
+    expect(wrapper.find('.security').text()).toContain('Segurança do aeroporto')
+    expect(wrapper.find('.security').text()).toMatch(/raio-X|voo família|confiscou/)
+    expect(wrapper.find('.game__stamp').text()).toMatch(/Retido no raio-X|Negado|Confiscado/)
+    expect(field.attributes('readonly')).toBeDefined()
+    expect(stored[RANK_KEY]).toBeUndefined()
+
+    vi.advanceTimersByTime(4900)
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('.security').exists()).toBe(true)
+
+    vi.advanceTimersByTime(100)
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('.security').exists()).toBe(false)
+    expect(field.element.value).toBe('')
+    expect(field.attributes('readonly')).toBeUndefined()
+    vi.useRealTimers()
+
+    await field.setValue('abn')
+    await wrapper.find('.game__sign').trigger('submit')
+    expect(JSON.parse(stored[RANK_KEY]!)[0].initials).toBe('ABN')
+    wrapper.unmount()
+  })
+
   it('com o placar cheio de pousos melhores, não pede nada', async () => {
     const full = [1, 2, 3, 4, 5].map((n) => ({ initials: `P${n}`, points: 900, at: n }))
     const { wrapper, fly } = setup({ [RANK_KEY]: JSON.stringify(full) })
