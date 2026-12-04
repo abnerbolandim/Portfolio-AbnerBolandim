@@ -1,33 +1,32 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import SplitFlap from '@/components/board/SplitFlap.vue'
 import { chime } from '@/audio/flapSound'
 import { lang, t } from '@/i18n'
 import { earn } from '@/utils/miles'
+import { litByChar, litByTime, spokenLine, wordTimings } from '@/utils/announce'
 
 // the browser's own voice reads it: no audio file to download
 const supported = ref(false)
 // after the voice, the caption turns into a call to the contact gate
 const state = ref<'idle' | 'chime' | 'speaking' | 'gate'>('idle')
 const busy = computed(() => state.value === 'chime' || state.value === 'speaking')
-// how far the voice has read, so the caption can light up as it goes
-const spoken = ref(-1)
-const tracked = ref(false)
+
+const RATE = 0.95
+const text = computed(() => t('announce.text'))
+const words = computed(() => wordTimings(text.value, RATE, lang.value))
+// how many words the voice has reached, so the caption lights up as it goes
+const lit = ref(0)
+let reported = false
+let startedAt = 0
+let frame = 0
+
 // the gate closes by itself, unless the visitor is reading it or about to click
-const GATE_MS = 5000
+const GATE_MS = 10_000
 const held = ref(false)
 let wait: ReturnType<typeof setTimeout> | undefined
 let gateTimer: ReturnType<typeof setTimeout> | undefined
-
-const text = computed(() => t('announce.text'))
-const words = computed(() => {
-  let at = 0
-  return text.value.split(' ').map((word) => {
-    const start = at
-    at += word.length + 1
-    return { word, start }
-  })
-})
 
 onMounted(() => {
   supported.value = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window
@@ -46,31 +45,58 @@ function voiceFor(code: string) {
 function play() {
   if (busy.value) return stop()
   clearTimeout(gateTimer)
+  // phones only let a page talk from inside the tap itself, so a silent line is
+  // spoken right now; the real one, a second later, is then allowed through
+  if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel()
+  const unlock = new SpeechSynthesisUtterance(' ')
+  unlock.volume = 0
+  speechSynthesis.speak(unlock)
+
   state.value = 'chime'
-  spoken.value = -1
-  tracked.value = false
+  lit.value = 0
+  reported = false
   // the chime first, then the voice, as in a real terminal
   wait = setTimeout(speak, chime())
 }
 
 function speak() {
   const code = lang.value === 'pt' ? 'pt-BR' : 'en-US'
-  const line = new SpeechSynthesisUtterance(text.value)
+  const line = new SpeechSynthesisUtterance(spokenLine(words.value))
   line.lang = code
   const voice = voiceFor(code)
   if (voice) line.voice = voice
-  line.rate = 0.95
+  line.rate = RATE
+  line.onstart = () => {
+    startedAt = performance.now()
+  }
+  // a voice that says where it is wins over the estimate
   line.onboundary = (event) => {
-    tracked.value = true
-    spoken.value = event.charIndex
+    if (event.name && event.name !== 'word') return
+    reported = true
+    lit.value = litByChar(words.value, event.charIndex)
   }
   line.onend = () => {
-    if (state.value === 'speaking') openGate()
+    if (state.value !== 'speaking') return
+    cancelAnimationFrame(frame)
+    lit.value = words.value.length
+    // a beat with every word lit, then the gate flips in
+    wait = setTimeout(openGate, 600)
   }
-  line.onerror = () => (state.value = 'idle')
+  line.onerror = () => {
+    if (state.value === 'speaking') stop()
+  }
   state.value = 'speaking'
-  speechSynthesis.cancel()
+  startedAt = performance.now()
   speechSynthesis.speak(line)
+  follow()
+}
+
+function follow() {
+  frame = requestAnimationFrame(() => {
+    if (state.value !== 'speaking') return
+    if (!reported) lit.value = litByTime(words.value, performance.now() - startedAt)
+    follow()
+  })
 }
 
 function openGate() {
@@ -95,6 +121,7 @@ function closeGate() {
 function stop() {
   clearTimeout(wait)
   clearTimeout(gateTimer)
+  cancelAnimationFrame(frame)
   state.value = 'idle'
   if (supported.value) speechSynthesis.cancel()
 }
@@ -117,12 +144,13 @@ function stop() {
               v-for="(item, i) in words"
               :key="i"
               class="caption__word"
-              :class="{ 'is-lit': state === 'speaking' && (!tracked || item.start <= spoken) }"
+              :class="{ 'is-lit': i < lit }"
               >{{ item.word + ' ' }}
             </span>
           </span>
         </p>
 
+        <!-- the last call: flips in like a board panel and flashes to catch the eye -->
         <div
           v-else-if="state === 'gate'"
           key="gate"
@@ -131,7 +159,10 @@ function stop() {
           @mouseenter="hold"
           @focusin="hold"
         >
-          <span class="caption__tag">{{ t('announce.gateTag') }}</span>
+          <p class="caption__call">
+            <span class="caption__lamp" aria-hidden="true" />
+            <SplitFlap :segments="[{ text: t('announce.gateTag'), amber: true }]" />
+          </p>
           <p class="caption__gate">{{ t('announce.gateText') }}</p>
           <div class="caption__actions">
             <RouterLink to="/sobre#contato" class="sign sign--amber" @click="closeGate">{{
@@ -265,12 +296,75 @@ function stop() {
   height: 3px;
   background: var(--amber);
   transform-origin: left;
-  animation: run-out 5000ms linear both;
+  animation: run-out 10s linear both;
 }
 
 @keyframes run-out {
   to {
     transform: scaleX(0);
+  }
+}
+
+.caption__call {
+  --cell: clamp(14px, 3.6vw, 34px);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: none;
+}
+
+/* the warning lamp beside the call, blinking like the one over a gate desk */
+.caption__lamp {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--signal-red);
+  box-shadow: 0 0 10px 2px rgb(224 87 74 / 0.7);
+  animation: lamp 900ms steps(1) infinite;
+}
+
+@keyframes lamp {
+  50% {
+    background: var(--lamp-off);
+    box-shadow: none;
+  }
+}
+
+/* the panel drops in from its top hinge, like a flap falling into place */
+.caption--gate.caption-enter-active {
+  transform-origin: top;
+  animation: gate-in 560ms var(--ease-out);
+}
+
+@keyframes gate-in {
+  0% {
+    transform: perspective(900px) rotateX(-80deg);
+    opacity: 0;
+  }
+  60% {
+    transform: perspective(900px) rotateX(10deg);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* then an amber frame flashes twice around it */
+.caption--gate::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 4px solid var(--amber);
+  opacity: 0;
+  pointer-events: none;
+  animation: gate-flash 420ms var(--ease-out) 560ms 2;
+}
+
+@keyframes gate-flash {
+  40% {
+    opacity: 1;
   }
 }
 
@@ -295,6 +389,15 @@ function stop() {
 @media (prefers-reduced-motion: reduce) {
   .caption__timer {
     display: none;
+  }
+
+  .caption__lamp,
+  .caption--gate::after {
+    animation: none;
+  }
+
+  .caption--gate.caption-enter-active {
+    animation: none;
   }
 
   .caption-enter-from,
