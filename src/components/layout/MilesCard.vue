@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import SplitFlap from '@/components/board/SplitFlap.vue'
 import { flapClick } from '@/audio/flapSound'
@@ -7,6 +7,8 @@ import { t } from '@/i18n'
 import { FEATS, earned, miles, nextTier, tier, type Feat } from '@/utils/miles'
 
 const dialog = ref<HTMLDialogElement>()
+// the contents only exist while it's open, so the page starts up without building them
+const shown = ref(false)
 const feats = Object.keys(FEATS) as Feat[]
 
 const padded = computed(() => String(miles.value).padStart(4, '0'))
@@ -15,7 +17,9 @@ const progress = computed(() => {
   return next ? Math.min(100, (miles.value / next.from) * 100) : 100
 })
 
-function open() {
+async function open() {
+  shown.value = true
+  await nextTick()
   dialog.value?.showModal()
   // the browser focuses the close button at the bottom; start at the card instead
   dialog.value?.scrollTo?.(0, 0)
@@ -31,8 +35,14 @@ const close = () => dialog.value?.close()
     <span class="miles-sign__tier" :class="`is-${tier}`">{{ t(`miles.tier.${tier}`) }}</span>
   </button>
 
-  <dialog ref="dialog" class="miles" aria-labelledby="miles-title" @click.self="close">
-    <div class="miles__board">
+  <dialog
+    ref="dialog"
+    class="miles"
+    aria-labelledby="miles-title"
+    @click.self="close"
+    @close="shown = false"
+  >
+    <div v-if="shown" class="miles__board">
       <h2 id="miles-title" class="miles__title">{{ t('miles.title') }}</h2>
 
       <!-- the loyalty card itself, in the colour of its tier -->

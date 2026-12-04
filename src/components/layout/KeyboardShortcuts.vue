@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { flapClick } from '@/audio/flapSound'
 import { t } from '@/i18n'
@@ -36,9 +36,13 @@ function setEnabled(on: boolean) {
 }
 
 const dialog = ref<HTMLDialogElement>()
+// the contents only exist while it's open, so the page starts up without building them
+const shown = ref(false)
 
-function open() {
+async function open() {
   if (dialog.value?.open) return
+  shown.value = true
+  await nextTick()
   dialog.value?.showModal()
   flapClick()
   earn('keys')
@@ -98,13 +102,21 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
   </button>
 
   <!-- a click on the dim area around the board closes it -->
-  <dialog ref="dialog" class="keys" aria-labelledby="keys-title" @click.self="close">
-    <div class="keys__board">
+  <dialog
+    ref="dialog"
+    class="keys"
+    aria-labelledby="keys-title"
+    @click.self="close"
+    @close="shown = false"
+  >
+    <div v-if="shown" class="keys__board">
       <h2 id="keys-title" class="keys__title">{{ t('keys.title') }}</h2>
 
       <dl class="keys__list">
         <div v-for="platform in PLATFORMS" :key="platform.key">
-          <dt><kbd>{{ platform.key }}</kbd></dt>
+          <dt>
+            <kbd>{{ platform.key }}</kbd>
+          </dt>
           <dd>{{ t(platform.label) }}</dd>
         </div>
         <div>

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import MilesCard from '../layout/MilesCard.vue'
 import MilesToast from '../layout/MilesToast.vue'
@@ -13,7 +13,17 @@ const router = createRouter({
 beforeEach(() => {
   vi.stubGlobal('localStorage', { getItem: () => null, setItem() {}, removeItem() {} })
   resetMiles()
+  // jsdom has no modal dialogs
+  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+    this.open = true
+  }
 })
+
+// the card is only built once the dialog opens
+async function openCard(wrapper: VueWrapper) {
+  await wrapper.find('.miles-sign').trigger('click')
+  await flushPromises()
+}
 afterEach(() => vi.useRealTimers())
 
 describe('MilesCard', () => {
@@ -24,6 +34,7 @@ describe('MilesCard', () => {
     earn('xray')
     await wrapper.vm.$nextTick()
     expect(wrapper.find('.miles-sign').text()).toContain('0150')
+    await openCard(wrapper)
     expect(wrapper.text()).toContain('Um segredo deste painel')
     expect(wrapper.text()).not.toContain('Painel secreto')
     expect(wrapper.find('.vip').exists()).toBe(false)
@@ -42,7 +53,7 @@ describe('MilesCard', () => {
       'journey',
     ] as const)
       earn(feat)
-    await wrapper.vm.$nextTick()
+    await openCard(wrapper)
     expect(wrapper.find('.vip').text()).toContain('Sala VIP liberada')
   })
 })

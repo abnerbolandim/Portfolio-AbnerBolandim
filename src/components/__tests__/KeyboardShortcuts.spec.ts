@@ -75,16 +75,21 @@ describe('KeyboardShortcuts', () => {
     await setup()
     const dialog = wrapper.find('dialog').element as HTMLDialogElement
     press(']')
+    await flushPromises()
     expect(dialog.open).toBe(true)
     press(']')
     expect(dialog.open).toBe(false)
 
     await wrapper.find('.keys-sign').trigger('click')
+    await flushPromises()
     expect(dialog.open).toBe(true)
   })
 
   it('pode ser desligado, e lembra a escolha', async () => {
     await setup()
+    // the switch lives on the board, so open it first
+    await wrapper.find('.keys-sign').trigger('click')
+    await flushPromises()
     await wrapper.find('input[type="checkbox"]').setValue(false)
     press('2')
     await flushPromises()

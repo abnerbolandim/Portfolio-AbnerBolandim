@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import PassportStrip from '../layout/PassportStrip.vue'
 import { earned, resetMiles } from '@/utils/miles'
@@ -24,6 +24,12 @@ beforeEach(() => {
 })
 afterEach(() => vi.unstubAllGlobals())
 
+// the pages are only built once the book opens
+async function openBook(wrapper: VueWrapper) {
+  await wrapper.find('.passport__title').trigger('click')
+  await flushPromises()
+}
+
 describe('PassportBook', () => {
   it('carimba cada parte com a cidade e a hora, e o resto espera com o caminho', async () => {
     vi.setSystemTime(new Date(2026, 11, 4, 9, 5))
@@ -33,6 +39,7 @@ describe('PassportBook', () => {
     expect(stampedAt.value.departures).toBe(new Date(2026, 11, 4, 9, 5).getTime())
 
     const wrapper = mount(PassportStrip, { global: { plugins: [router] } })
+    await openBook(wrapper)
     const stamps = wrapper.findAll('.slot.is-inked')
     expect(stamps).toHaveLength(2)
     expect(stamps[0]!.text()).toContain("Santa Bárbara d'Oeste")
@@ -54,10 +61,11 @@ describe('PassportBook', () => {
     wrapper.unmount()
   })
 
-  it('com tudo carimbado, ganha o selo de rota completa', () => {
+  it('com tudo carimbado, ganha o selo de rota completa', async () => {
     for (const stop of ['departures', 'projects', 'project', 'journey', 'contact'] as const)
       stamp(stop)
     const wrapper = mount(PassportStrip, { global: { plugins: [router] } })
+    await openBook(wrapper)
     expect(wrapper.find('.seal.is-sealed').text()).toContain('Rota completa')
     const inked = wrapper.findAll('.slot.is-inked')
     expect(inked[inked.length - 1]!.text()).toContain('Sua equipe')

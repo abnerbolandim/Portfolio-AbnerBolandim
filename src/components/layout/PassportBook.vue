@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { flapClick } from '@/audio/flapSound'
 import { t } from '@/i18n'
@@ -32,6 +32,8 @@ const VISAS: Record<
 }
 
 const dialog = ref<HTMLDialogElement>()
+// the contents only exist while it's open, so the page starts up without building them
+const shown = ref(false)
 const opened = ref(0)
 
 const two = (n: number) => String(n).padStart(2, '0')
@@ -56,8 +58,10 @@ const visas = computed(() =>
 const pages = computed(() => [visas.value.slice(0, 3), visas.value.slice(3)])
 const complete = computed(() => visited.value.length === STOPS.length)
 
-function open() {
+async function open() {
   opened.value++
+  shown.value = true
+  await nextTick()
   dialog.value?.showModal()
   dialog.value?.scrollTo?.(0, 0)
   flapClick()
@@ -69,8 +73,14 @@ defineExpose({ open })
 </script>
 
 <template>
-  <dialog ref="dialog" class="book" aria-labelledby="book-title" @click.self="close">
-    <div class="book__cover">
+  <dialog
+    ref="dialog"
+    class="book"
+    aria-labelledby="book-title"
+    @click.self="close"
+    @close="shown = false"
+  >
+    <div v-if="shown" class="book__cover">
       <h2 id="book-title" class="book__title">
         {{ t('passport.title') }}
         <span class="book__count">{{ visited.length }}/{{ STOPS.length }}</span>
