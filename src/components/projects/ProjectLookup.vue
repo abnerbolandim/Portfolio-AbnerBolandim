@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import SplitFlap from '@/components/board/SplitFlap.vue'
 import DepartureBoard from '@/components/board/DepartureBoard.vue'
 import { useProjectsStore } from '@/stores/projects'
@@ -21,6 +21,26 @@ watch(typed, (value) => {
   pause = setTimeout(() => (query.value = value.trim()), 300)
 })
 onBeforeUnmount(() => clearTimeout(pause))
+
+// the bags ride in on the belt the first time it comes into view, then stay put to be picked
+const belt = ref<HTMLElement>()
+const arrival = ref<'wait' | 'go' | 'done'>('done')
+let observer: IntersectionObserver | undefined
+onMounted(() => {
+  if (typeof IntersectionObserver === 'undefined') return
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+  arrival.value = 'wait'
+  observer = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry?.isIntersecting) return
+      arrival.value = 'go'
+      observer?.disconnect()
+    },
+    { threshold: 0.5 },
+  )
+  observer.observe(belt.value!)
+})
+onBeforeUnmount(() => observer?.disconnect())
 
 function pick(tech: string) {
   clearTimeout(pause)
@@ -76,11 +96,17 @@ const count = computed(() => {
           />
         </span>
       </div>
-      <ul class="lookup__chips" :aria-label="t('lookup.suggestions')">
-        <li v-for="tech in SUGGESTIONS" :key="tech">
+      <ul
+        ref="belt"
+        class="lookup__chips"
+        :data-arrival="arrival"
+        :aria-label="t('lookup.suggestions')"
+      >
+        <li v-for="(tech, i) in SUGGESTIONS" :key="tech" :style="{ '--i': i }">
           <button
             type="button"
             class="lookup__chip"
+            :class="`is-tone-${i % 4}`"
             :aria-pressed="query.toLowerCase() === tech.toLowerCase()"
             @click="pick(tech)"
           >
@@ -177,42 +203,124 @@ const count = computed(() => {
   min-width: calc(var(--cell) * 12);
 }
 
+/* the suggestions ride a short conveyor belt, rollers showing along the bottom */
 .lookup__chips {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  padding: 0;
+  align-items: flex-end;
+  gap: var(--space-4) var(--space-3);
+  padding: 18px var(--space-3) var(--space-3);
   list-style: none;
+  background:
+    repeating-linear-gradient(90deg, var(--hinge) 0 3px, transparent 3px 34px) bottom / 100% 6px
+      no-repeat,
+    var(--flap);
+  overflow: hidden;
 }
 
+/* each one a small suitcase: hard shell, handle on top, the technology on its side */
 .lookup__chip {
+  --shell: #f5a623;
+  position: relative;
   min-height: 40px;
   padding: 0 var(--space-3);
   border: 0;
-  background: var(--flap);
-  color: var(--letter);
+  border-radius: 7px;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 16%,
+      rgb(0 0 0 / 0.14) 16% 19%,
+      transparent 19% 81%,
+      rgb(0 0 0 / 0.14) 81% 84%,
+      transparent 84%
+    ),
+    var(--shell);
+  box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.18);
+  color: #16171a;
   font-family: var(--font-board);
   font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  font-weight: 800;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out);
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 
-.lookup__chip:hover {
-  background: var(--steel-dark);
+.lookup__chip::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 22px;
+  height: 9px;
+  border: 3px solid var(--shell);
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  translate: -50% 0;
 }
 
-.lookup__chip[aria-pressed='true'] {
-  background: var(--amber);
-  color: var(--dark-ink);
+.is-tone-1 {
+  --shell: #e0574a;
+}
+
+.is-tone-2 {
+  --shell: #9aa0a8;
+}
+
+.is-tone-3 {
+  --shell: #f2f0ea;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lookup__chip:hover {
+    transform: translateY(-3px);
+  }
 }
 
 .lookup__chip:active {
   transform: scale(0.97);
+}
+
+/* the picked bag comes off the belt */
+.lookup__chip[aria-pressed='true'] {
+  outline: 3px solid var(--letter);
+  outline-offset: 2px;
+  transform: translateY(-4px);
+}
+
+.lookup__chip:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+
+/* arrival: the belt runs, the bags slide in one after another, then it all stops */
+.lookup__chips[data-arrival='wait'] li {
+  opacity: 0;
+}
+
+.lookup__chips[data-arrival='go'] li {
+  animation: ride-in 520ms var(--ease-out) both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+
+.lookup__chips[data-arrival='go'] {
+  animation: roll 900ms linear;
+}
+
+@keyframes ride-in {
+  from {
+    transform: translateX(-80px);
+    opacity: 0;
+  }
+}
+
+@keyframes roll {
+  from {
+    background-position:
+      -102px 100%,
+      0 0;
+  }
 }
 
 /* nothing found: a cancelled sign, and a hint to try something else */
