@@ -1,16 +1,20 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import SplitFlap from '@/components/board/SplitFlap.vue'
 import AlternativeFlights from '@/components/projects/AlternativeFlights.vue'
 import LandingGame from '@/components/projects/LandingGame.vue'
+import SeatbeltSign from '@/components/projects/SeatbeltSign.vue'
 import { t } from '@/i18n'
 
 const route = useRoute()
+// the seatbelt sign shakes the board now and then
+const bumpy = ref(false)
 </script>
 
 <template>
   <section class="missing" aria-labelledby="missing-title">
-    <div class="missing__board">
+    <div class="missing__board" :class="{ 'is-bumpy': bumpy }">
       <h1 id="missing-title" class="missing__title">
         <SplitFlap :segments="[{ text: t('missing.title'), red: true }]" />
         <span class="sr-only">{{ t('missing.sr') }}</span>
@@ -24,6 +28,7 @@ const route = useRoute()
           <dt>{{ t('board.status') }}</dt>
           <dd class="missing__status">{{ t('missing.status') }}</dd>
         </div>
+        <SeatbeltSign v-model:bumpy="bumpy" />
       </dl>
     </div>
 
@@ -57,7 +62,7 @@ const route = useRoute()
 
 .missing__strip {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
   margin: 0;
   border-top: 2px solid var(--hinge);
   font-family: var(--font-board);
@@ -108,6 +113,62 @@ const route = useRoute()
   flex-wrap: wrap;
   gap: var(--space-3);
   margin-top: var(--space-6);
+}
+
+/* turbulence: a first rough patch, a bigger jolt, then the board settles */
+.missing__board.is-bumpy {
+  animation: bump 2600ms ease-in-out;
+}
+
+@keyframes bump {
+  4% {
+    transform: translate(-3px, 2px) rotate(-0.35deg);
+  }
+  9% {
+    transform: translate(4px, -2px) rotate(0.3deg);
+  }
+  14% {
+    transform: translate(-4px, 1px) rotate(-0.3deg);
+  }
+  19% {
+    transform: translate(3px, -2px) rotate(0.25deg);
+  }
+  25% {
+    transform: translate(-2px, 1px) rotate(-0.15deg);
+  }
+  31% {
+    transform: translate(2px, 0px) rotate(0.1deg);
+  }
+  38% {
+    transform: translate(-5px, 3px) rotate(-0.45deg);
+  }
+  43% {
+    transform: translate(5px, -3px) rotate(0.4deg);
+  }
+  48% {
+    transform: translate(-4px, 2px) rotate(-0.35deg);
+  }
+  54% {
+    transform: translate(4px, -1px) rotate(0.25deg);
+  }
+  61% {
+    transform: translate(-3px, 1px) rotate(-0.2deg);
+  }
+  69% {
+    transform: translate(2px, -1px) rotate(0.12deg);
+  }
+  78% {
+    transform: translate(-1px, 1px) rotate(-0.06deg);
+  }
+  88% {
+    transform: translate(1px, 0px) rotate(0.03deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .missing__board.is-bumpy {
+    animation: none;
+  }
 }
 
 @media (max-width: 600px) {

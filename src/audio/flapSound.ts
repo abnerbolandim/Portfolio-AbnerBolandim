@@ -115,6 +115,24 @@ export function scannerBeep() {
   tone.stop(now + 0.15)
 }
 
+/** the single soft ding when the seatbelt sign lights up; it follows the sound switch */
+export function seatbeltDing() {
+  if (!soundOn.value) return
+  ensureAudio()
+  if (!ctx || ctx.state !== 'running') return
+  const now = ctx.currentTime
+  const tone = ctx.createOscillator()
+  tone.type = 'sine'
+  tone.frequency.value = 880
+  const volume = ctx.createGain()
+  volume.gain.setValueAtTime(0.0001, now)
+  volume.gain.exponentialRampToValueAtTime(0.06, now + 0.015)
+  volume.gain.exponentialRampToValueAtTime(0.0001, now + 1.2)
+  tone.connect(volume).connect(ctx.destination)
+  tone.start(now)
+  tone.stop(now + 1.25)
+}
+
 /**
  * the two-note chime before an airport announcement. it plays even with the flaps muted,
  * since the visitor asked for the announcement; returns how long it lasts, in ms

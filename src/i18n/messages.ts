@@ -180,6 +180,7 @@ export const pt = {
   'miles.feat.bag': 'Abrir uma mala na esteira',
   'miles.feat.rank': 'Assinar o placar de pousos',
   'miles.feat.seat': 'Escolher um assento',
+  'miles.feat.belt': 'Apertar o cinto na turbulência',
   'bag.hint': 'Cada mala é uma competência. Abra uma para ver onde eu usei.',
   'bag.items': '{n} itens dentro',
   'bag.projects': 'Projetos',
@@ -284,6 +285,10 @@ export const pt = {
   'missing.text':
     'Nada sai deste endereço. Talvez o link esteja errado ou a página tenha mudado de lugar.',
   'missing.home': 'Ir para as partidas',
+  'belt.label': 'Aviso',
+  'belt.sign': 'Apertem os cintos',
+  'belt.fastened': 'Cinto afivelado',
+  'belt.alert': 'Turbulência! Apertem os cintos: toque no aviso aceso.',
 }
 
 export type Messages = typeof pt
@@ -469,6 +474,7 @@ export const en: Messages = {
   'miles.feat.bag': 'Open a bag on the belt',
   'miles.feat.rank': 'Sign the landing board',
   'miles.feat.seat': 'Pick a seat',
+  'miles.feat.belt': 'Fasten your seatbelt in turbulence',
   'bag.hint': 'Each bag is a skill. Open one to see where I used it.',
   'bag.items': '{n} items inside',
   'bag.projects': 'Projects',
@@ -573,4 +579,8 @@ export const en: Messages = {
   'missing.text':
     'Nothing departs from this address. The link may be wrong or the page may have moved.',
   'missing.home': 'Go to departures',
+  'belt.label': 'Sign',
+  'belt.sign': 'Fasten seatbelts',
+  'belt.fastened': 'Seatbelt fastened',
+  'belt.alert': 'Turbulence! Fasten your seatbelt: press the lit sign.',
 }
