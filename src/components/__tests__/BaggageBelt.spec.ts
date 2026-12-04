@@ -40,6 +40,6 @@ describe('BaggageBelt', () => {
   it('diz com honestidade quando a mala está vazia', async () => {
     const wrapper = mount(BaggageBelt, { global: { plugins: [router] } })
     await bag(wrapper, 'Hardware').trigger('click')
-    expect(wrapper.find('.contents').text()).toContain('Ainda não tem projeto')
+    expect(wrapper.find('.contents').text()).toContain('Nenhum projeto ou certificado')
   })
 })

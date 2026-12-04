@@ -34,7 +34,7 @@ export const projects: Project[] = [
     title: 'KodaPet · Backend',
     summary: 'API do KodaPet: autenticação, posts, treinos e observabilidade.',
     description:
-      'Backend do KodaPet, feito em NestJS com Prisma e PostgreSQL. Cuida do cadastro e login, recuperação de senha por código OTP, posts com salvamento, cards de conquista de treino e da segurança das rotas, incluindo validação contra SSRF.\n\nToda requisição gera log estruturado com request id, e as métricas de API ficam centralizadas para um futuro painel. Roda em Docker, com manifests de Kubernetes e um hook de pre-commit que obriga migrations do Prisma.\n\nProjeto finalizado, mas o app não chegou a ser publicado nas lojas.',
+      'Backend do KodaPet, feito em NestJS com Prisma e PostgreSQL. Cuida de cadastro e login, recuperação de senha por código OTP, posts com salvamento, cards de conquista de treino e segurança das rotas, incluindo validação contra SSRF.\n\nToda requisição gera log estruturado com request id, e as métricas de API ficam centralizadas para um futuro painel. Roda em Docker, com manifests de Kubernetes e um hook de pre-commit que obriga migrations do Prisma.\n\nProjeto finalizado, mas o app não chegou a ser publicado nas lojas.',
     en: {
       summary: 'KodaPet API: authentication, posts, training and observability.',
       description:
