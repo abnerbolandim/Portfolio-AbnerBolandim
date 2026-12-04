@@ -71,12 +71,12 @@ describe('KeyboardShortcuts', () => {
     input.remove()
   })
 
-  it('abre a placa com ? e pelo botão do rodapé', async () => {
+  it('abre a placa com ] e pelo botão do rodapé', async () => {
     await setup()
     const dialog = wrapper.find('dialog').element as HTMLDialogElement
-    press('?')
+    press(']')
     expect(dialog.open).toBe(true)
-    press('?')
+    press(']')
     expect(dialog.open).toBe(false)
 
     await wrapper.find('.keys-sign').trigger('click')

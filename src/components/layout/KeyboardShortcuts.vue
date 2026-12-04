@@ -79,7 +79,7 @@ function onKey(event: KeyboardEvent) {
     event.preventDefault()
     close()
     search()
-  } else if (event.key === '?') {
+  } else if (event.key === ']') {
     event.preventDefault()
     if (dialog.value?.open) close()
     else open()
@@ -92,7 +92,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
 
 <template>
   <button type="button" class="keys-sign" aria-haspopup="dialog" @click="open">
-    {{ t('keys.open') }} <kbd aria-hidden="true">?</kbd>
+    {{ t('keys.open') }} <kbd aria-hidden="true">]</kbd>
   </button>
 
   <!-- a click on the dim area around the board closes it -->
@@ -110,7 +110,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
           <dd>{{ t('keys.search') }}</dd>
         </div>
         <div>
-          <dt><kbd>?</kbd></dt>
+          <dt><kbd>]</kbd></dt>
           <dd>{{ t('keys.help') }}</dd>
         </div>
         <div>
