@@ -32,9 +32,11 @@ export const pt = {
   'keys.open': 'Atalhos',
   'secret.label': 'Painel secreto',
   'secret.title': 'Embarque autorizado',
-  'secret.text': 'Você achou o painel secreto. Gosto de quem repara nos detalhes, é assim que eu trabalho também. Vamos conversar?',
+  'secret.text':
+    'Você achou o painel secreto. Gosto de quem repara nos detalhes, é assim que eu trabalho também. Vamos conversar?',
   'secret.cta': 'Falar comigo',
-  'secret.hintKeys': 'Psst… este painel guarda um segredo. Digite o primeiro nome que vier em mente em qualquer página.',
+  'secret.hintKeys':
+    'Psst… este painel guarda um segredo. Digite o primeiro nome que vier em mente em qualquer página.',
   'secret.hintTouch': 'Psst… este painel guarda um segredo. Toque 5 vezes no nome lá no topo.',
   'keys.title': 'Atalhos',
   'keys.search': 'Buscar projeto',
@@ -157,7 +159,8 @@ export const pt = {
   'miles.upgrade': 'Subiu para {tier}!',
   'miles.hidden': 'Um segredo deste painel',
   'miles.vipTitle': 'Sala VIP liberada',
-  'miles.vipText': 'Você explorou este painel de ponta a ponta. Obrigado pela visita! A sala é sua: se quiser conversar, é só chamar.',
+  'miles.vipText':
+    'Você explorou este painel de ponta a ponta. Obrigado pela visita! A sala é sua: se quiser conversar, é só chamar.',
   'miles.kept': 'As milhas ficam guardadas neste navegador.',
   'miles.feat.departures': 'Painel de partidas',
   'miles.feat.projects': 'Lista de projetos',
@@ -189,9 +192,11 @@ export const pt = {
   'announce.gateTag': 'Primeira chamada',
   'announce.gateText': 'Não perca o voo! O portão de contato está aberto e o embarque é imediato.',
   'announce.gateGo': 'Ir ao portão',
-  'announce.text': 'Atenção, senhores passageiros. Abner Bolandim, desenvolvedor full stack júnior, está pronto para embarque. Bagagem: C#, React e TypeScript. Recrutadores, dirijam-se ao portão de contato. Obrigado, e boa viagem.',
+  'announce.text':
+    'Atenção, senhores passageiros. Abner Bolandim, desenvolvedor full stack júnior, está pronto para embarque. Bagagem: C#, React e TypeScript. Recrutadores, dirijam-se ao portão de contato. Obrigado, e boa viagem.',
   'game.title': 'Enquanto isso: pouse o avião',
-  'game.help': 'Segure espaço, a seta ↑ ou o dedo na tela para segurar o avião no ar. Toque a pista devagar, perto da marca amarela.',
+  'game.help':
+    'Segure espaço, a seta ↑ ou o dedo na tela para segurar o avião no ar. Toque a pista devagar, perto da marca amarela.',
   'game.label': 'Jogo: pouse o avião na pista',
   'game.start': 'Decolar',
   'game.again': 'Tentar de novo',
@@ -301,9 +306,11 @@ export const en: Messages = {
   'keys.open': 'Shortcuts',
   'secret.label': 'Secret board',
   'secret.title': 'Boarding approved',
-  'secret.text': 'You found the secret board. I like people who notice details, it is how I work too. Shall we talk?',
+  'secret.text':
+    'You found the secret board. I like people who notice details, it is how I work too. Shall we talk?',
   'secret.cta': 'Talk to me',
-  'secret.hintKeys': 'Psst… this board keeps a secret. Type the first name that comes to mind on any page.',
+  'secret.hintKeys':
+    'Psst… this board keeps a secret. Type the first name that comes to mind on any page.',
   'secret.hintTouch': 'Psst… this board keeps a secret. Tap the name at the top 5 times.',
   'keys.title': 'Shortcuts',
   'keys.search': 'Search projects',
@@ -426,7 +433,8 @@ export const en: Messages = {
   'miles.upgrade': 'Upgraded to {tier}!',
   'miles.hidden': 'A secret of this board',
   'miles.vipTitle': 'VIP lounge unlocked',
-  'miles.vipText': 'You explored this board end to end. Thanks for visiting! The lounge is yours: if you want to talk, just call.',
+  'miles.vipText':
+    'You explored this board end to end. Thanks for visiting! The lounge is yours: if you want to talk, just call.',
   'miles.kept': 'Miles are kept in this browser.',
   'miles.feat.departures': 'Departures board',
   'miles.feat.projects': 'Project list',
@@ -456,11 +464,13 @@ export const en: Messages = {
   'announce.stop': 'Stop',
   'announce.tag': 'Passenger announcement',
   'announce.gateTag': 'First call',
-  'announce.gateText': 'Don\'t miss your flight! The contact gate is open and boarding now.',
+  'announce.gateText': "Don't miss your flight! The contact gate is open and boarding now.",
   'announce.gateGo': 'Go to the gate',
-  'announce.text': 'Attention, passengers. Abner Bolandim, junior full stack developer, is ready for boarding. Baggage: C#, React and TypeScript. Recruiters, please proceed to the contact gate. Thank you, and have a pleasant flight.',
+  'announce.text':
+    'Attention, passengers. Abner Bolandim, junior full stack developer, is ready for boarding. Baggage: C#, React and TypeScript. Recruiters, please proceed to the contact gate. Thank you, and have a pleasant flight.',
   'game.title': 'Meanwhile: land the plane',
-  'game.help': 'Hold space, the up arrow or your finger on the screen to keep the plane up. Touch the runway gently, near the yellow mark.',
+  'game.help':
+    'Hold space, the up arrow or your finger on the screen to keep the plane up. Touch the runway gently, near the yellow mark.',
   'game.label': 'Game: land the plane on the runway',
   'game.start': 'Take off',
   'game.again': 'Try again',
