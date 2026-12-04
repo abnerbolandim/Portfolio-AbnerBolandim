@@ -1,16 +1,23 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import { chime } from '@/audio/flapSound'
 import { lang, t } from '@/i18n'
 import { earn } from '@/utils/miles'
 
 // the browser's own voice reads it: no audio file to download
 const supported = ref(false)
-const state = ref<'idle' | 'chime' | 'speaking'>('idle')
+// after the voice, the caption turns into a call to the contact gate
+const state = ref<'idle' | 'chime' | 'speaking' | 'gate'>('idle')
+const busy = computed(() => state.value === 'chime' || state.value === 'speaking')
 // how far the voice has read, so the caption can light up as it goes
 const spoken = ref(-1)
 const tracked = ref(false)
+// the gate closes by itself, unless the visitor is reading it or about to click
+const GATE_MS = 5000
+const held = ref(false)
 let wait: ReturnType<typeof setTimeout> | undefined
+let gateTimer: ReturnType<typeof setTimeout> | undefined
 
 const text = computed(() => t('announce.text'))
 const words = computed(() => {
@@ -37,7 +44,8 @@ function voiceFor(code: string) {
 }
 
 function play() {
-  if (state.value !== 'idle') return stop()
+  if (busy.value) return stop()
+  clearTimeout(gateTimer)
   state.value = 'chime'
   spoken.value = -1
   tracked.value = false
@@ -57,9 +65,7 @@ function speak() {
     spoken.value = event.charIndex
   }
   line.onend = () => {
-    if (state.value === 'idle') return
-    state.value = 'idle'
-    earn('announce')
+    if (state.value === 'speaking') openGate()
   }
   line.onerror = () => (state.value = 'idle')
   state.value = 'speaking'
@@ -67,8 +73,28 @@ function speak() {
   speechSynthesis.speak(line)
 }
 
+function openGate() {
+  state.value = 'gate'
+  held.value = false
+  gateTimer = setTimeout(closeGate, GATE_MS)
+}
+
+// pointing at it or tabbing into it keeps it open until closed by hand
+function hold() {
+  if (state.value !== 'gate' || held.value) return
+  held.value = true
+  clearTimeout(gateTimer)
+}
+
+function closeGate() {
+  clearTimeout(gateTimer)
+  state.value = 'idle'
+  earn('announce')
+}
+
 function stop() {
   clearTimeout(wait)
+  clearTimeout(gateTimer)
   state.value = 'idle'
   if (supported.value) speechSynthesis.cancel()
 }
@@ -76,21 +102,15 @@ function stop() {
 
 <template>
   <span class="announce-wrap">
-    <button
-      v-if="supported"
-      type="button"
-      class="announce"
-      :aria-pressed="state !== 'idle'"
-      @click.stop="play"
-    >
-      <span aria-hidden="true">{{ state === 'idle' ? '▶' : '■' }}</span>
-      {{ state === 'idle' ? t('announce.play') : t('announce.stop') }}
+    <button v-if="supported" type="button" class="announce" :aria-pressed="busy" @click.stop="play">
+      <span aria-hidden="true">{{ busy ? '■' : '▶' }}</span>
+      {{ busy ? t('announce.stop') : t('announce.play') }}
     </button>
 
-    <!-- the words on screen too, like captions, for anyone who can't hear it -->
     <Teleport to="body">
-      <Transition name="caption">
-        <p v-if="state !== 'idle'" class="caption">
+      <Transition name="caption" mode="out-in">
+        <!-- the words on screen too, like captions, for anyone who can't hear it -->
+        <p v-if="busy" key="speech" class="caption">
           <span class="caption__tag">{{ t('announce.tag') }}</span>
           <span>
             <span
@@ -102,6 +122,28 @@ function stop() {
             </span>
           </span>
         </p>
+
+        <div
+          v-else-if="state === 'gate'"
+          key="gate"
+          class="caption caption--gate"
+          role="status"
+          @mouseenter="hold"
+          @focusin="hold"
+        >
+          <span class="caption__tag">{{ t('announce.gateTag') }}</span>
+          <p class="caption__gate">{{ t('announce.gateText') }}</p>
+          <div class="caption__actions">
+            <RouterLink to="/sobre#contato" class="sign sign--amber" @click="closeGate">{{
+              t('announce.gateGo')
+            }}</RouterLink>
+            <button type="button" class="caption__close" @click="closeGate">
+              {{ t('keys.close') }}
+            </button>
+          </div>
+          <!-- how long until it closes by itself -->
+          <span v-if="!held" class="caption__timer" aria-hidden="true" />
+        </div>
       </Transition>
     </Teleport>
   </span>
@@ -176,6 +218,62 @@ function stop() {
   color: var(--letter);
 }
 
+/* the gate call takes clicks, unlike the captions */
+.caption--gate {
+  pointer-events: auto;
+  overflow: hidden;
+}
+
+.caption__gate {
+  max-width: none;
+  color: var(--letter);
+}
+
+.caption__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+
+.caption__close {
+  min-height: 52px;
+  padding: var(--space-2) var(--space-5);
+  border: 0;
+  background: var(--board);
+  box-shadow: inset 0 0 0 2px var(--steel);
+  color: var(--letter);
+  font-family: var(--font-board);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.caption__close:hover {
+  background: var(--steel-dark);
+}
+
+/* a thin amber line along the bottom that runs out as the gate closes */
+.caption__timer {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--amber);
+  transform-origin: left;
+  animation: run-out 5000ms linear both;
+}
+
+@keyframes run-out {
+  to {
+    transform: scaleX(0);
+  }
+}
+
 .caption-enter-active {
   transition:
     transform 220ms var(--ease-out),
@@ -195,6 +293,10 @@ function stop() {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .caption__timer {
+    display: none;
+  }
+
   .caption-enter-from,
   .caption-leave-to {
     transform: none;
