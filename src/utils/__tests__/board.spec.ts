@@ -3,6 +3,7 @@ import { arrivalRows, careerRows, projectRows } from '../board'
 import { career } from '@/data/career'
 import { certificates } from '@/data/certificates'
 import { projects } from '@/data/projects'
+import { setLang } from '@/i18n'
 
 describe('careerRows', () => {
   const rows = careerRows(career)
@@ -63,5 +64,18 @@ describe('arrivalRows', () => {
     expect(
       rows.map((r) => r.destination).filter((d) => /sold|máquinas|marketing/i.test(d)),
     ).toEqual([])
+  })
+
+  it('mostra os títulos em inglês quando o site está em inglês', () => {
+    setLang('en')
+    try {
+      expect(arrivalRows(certificates)[0]).toMatchObject({
+        destination: 'Cybersecurity Fundamentals',
+        status: 'Landed',
+      })
+      expect(certificates.every((cert) => cert.en?.title)).toBe(true)
+    } finally {
+      setLang('pt')
+    }
   })
 })

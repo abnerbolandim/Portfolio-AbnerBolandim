@@ -38,7 +38,7 @@ export function arrivalRows(certificates: Certificate[], limit = 5): DepartureRo
     .map((cert) => ({
       id: cert.title,
       time: formatMonth(cert.issuedAt),
-      destination: cert.title,
+      destination: tr(cert, 'title'),
       detail: t(`area.${cert.area}`),
       place: cert.issuer,
       status: t('arrivals.landed'),

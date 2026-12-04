@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { CERTIFICATES_URL, certificates, type CertificateArea } from '@/data/certificates'
-import { t } from '@/i18n'
+import { t, tr } from '@/i18n'
 import { formatMonth } from '@/utils/date'
 
 const order: CertificateArea[] = [
@@ -24,8 +24,10 @@ const groups = order
       <h3 class="certs__area">{{ t(`area.${group.area}`) }}</h3>
       <ul>
         <li v-for="cert in group.items" :key="cert.title">
-          <a v-if="cert.url" :href="cert.url" target="_blank" rel="noopener">{{ cert.title }}</a>
-          <span v-else>{{ cert.title }}</span>
+          <a v-if="cert.url" :href="cert.url" target="_blank" rel="noopener">{{
+            tr(cert, 'title')
+          }}</a>
+          <span v-else>{{ tr(cert, 'title') }}</span>
           <span class="certs__meta">{{ cert.issuer }} · {{ formatMonth(cert.issuedAt) }}</span>
         </li>
       </ul>
