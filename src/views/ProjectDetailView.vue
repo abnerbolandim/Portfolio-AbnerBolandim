@@ -21,6 +21,12 @@ const paragraphs = computed(() =>
 )
 
 // "KodaPet · App" → "KodaPet"
+// on a phone the flaps shrink so the longest word of the title still fits on one line
+const fit = computed(() => {
+  const words = project.value ? tr(project.value, 'title').split(/\s+/) : []
+  const longest = Math.max(0, ...words.map((w) => w.length))
+  return Math.max(11, Math.ceil(longest * 1.06))
+})
 const groupName = computed(() => project.value?.title.split(' · ')[0])
 const siblings = computed(() => {
   const current = project.value
@@ -71,7 +77,7 @@ const statusTone = computed(() => {
 
     <!-- the gate screen: name on flaps, the departure facts in a strip below -->
     <header class="gate">
-      <h1 class="gate__title">
+      <h1 class="gate__title" :style="{ '--fit': fit }">
         <SplitFlap :segments="[{ text: tr(project, 'title') }]" />
       </h1>
       <dl class="gate__strip">
@@ -504,7 +510,7 @@ const statusTone = computed(() => {
 
 @media (max-width: 600px) {
   .gate__title {
-    --cell: calc((100vw - 2 * var(--gutter) - 36px) / 11);
+    --cell: calc((100vw - 2 * var(--gutter) - 36px) / var(--fit, 11));
   }
 
   .gate__strip {
