@@ -1,5 +1,5 @@
 import { watch } from 'vue'
-import { createRouter, createWebHistory } from 'vue-router'
+import { START_LOCATION, createRouter, createWebHistory } from 'vue-router'
 import HomeView from '@/views/HomeView.vue'
 import ProjectsView from '@/views/ProjectsView.vue'
 import ProjectDetailView from '@/views/ProjectDetailView.vue'
@@ -48,7 +48,14 @@ const router = createRouter({
       meta: { title: 'head.missing' },
     },
   ],
-  scrollBehavior: (to) => (to.hash ? waitFor(to.hash).then((el) => ({ el })) : { top: 0 }),
+  scrollBehavior: (to, from, saved) => {
+    if (to.hash) return waitFor(to.hash).then((el) => ({ el }))
+    if (saved) return saved
+    // the first page already opens at the top; scrolling there anyway would make the
+    // browser lay the whole page out in the middle of starting up
+    if (from === START_LOCATION) return false
+    return { top: 0 }
+  },
 })
 
 // the page fades in after the route changes, so the anchor may not exist yet
