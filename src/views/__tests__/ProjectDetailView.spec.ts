@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { mount, RouterLinkStub } from '@vue/test-utils'
+import { describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount, RouterLinkStub } from '@vue/test-utils'
 import { createPinia } from 'pinia'
 import ProjectDetailView from '../ProjectDetailView.vue'
 
@@ -51,5 +51,18 @@ describe('ProjectDetailView', () => {
 
   it('avisa quando o projeto não existe', () => {
     expect(mountDetail('nao-existe').text()).toContain('Projeto não encontrado')
+  })
+
+  it('copia o link do projeto para compartilhar no computador', async () => {
+    const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    const wrapper = mountDetail('portfolio-edson')
+    const button = wrapper.find('.info__share')
+    expect(button.text()).toBe('Compartilhar')
+
+    await button.trigger('click')
+    await flushPromises()
+    expect(writeText).toHaveBeenCalledWith(location.href)
+    expect(button.text()).toBe('Link copiado ✓')
   })
 })

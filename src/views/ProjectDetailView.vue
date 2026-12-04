@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import SplitFlap from '@/components/board/SplitFlap.vue'
 import DepartureBoard from '@/components/board/DepartureBoard.vue'
@@ -31,6 +31,32 @@ const siblings = computed(() => {
 const index = computed(() => store.projects.findIndex((p) => p.slug === props.slug))
 const newer = computed<Project | undefined>(() => store.projects[index.value - 1])
 const older = computed<Project | undefined>(() => store.projects[index.value + 1])
+
+// phones open their own share sheet; computers copy the link, ready to paste in a post
+const shared = ref(false)
+let sharedTimer: ReturnType<typeof setTimeout> | undefined
+onBeforeUnmount(() => clearTimeout(sharedTimer))
+
+async function share() {
+  const url = location.href
+  const touch = window.matchMedia?.('(pointer: coarse)').matches
+  if (touch && navigator.share) {
+    try {
+      await navigator.share({ title: document.title, url })
+    } catch {
+      // the visitor closed the share sheet
+    }
+    return
+  }
+  try {
+    await navigator.clipboard.writeText(url)
+  } catch {
+    return
+  }
+  shared.value = true
+  clearTimeout(sharedTimer)
+  sharedTimer = setTimeout(() => (shared.value = false), 2400)
+}
 
 const statusTone = computed(() => {
   const status = project.value?.status
@@ -138,6 +164,10 @@ const statusTone = computed(() => {
           <p v-else-if="project.privateRepo" class="info__private">
             {{ t('detail.private') }}
           </p>
+          <button type="button" class="sign info__share" @click="share">
+            {{ shared ? t('detail.linkCopied') + ' ✓' : t('detail.shareLink') }}
+          </button>
+          <p class="sr-only" aria-live="polite">{{ shared ? t('detail.linkCopied') : '' }}</p>
         </div>
       </aside>
     </div>
@@ -373,6 +403,11 @@ const statusTone = computed(() => {
 .info .sign {
   outline: 2px solid var(--steel);
   outline-offset: -2px;
+}
+
+.info__share {
+  border: 0;
+  cursor: pointer;
 }
 
 .info .sign--amber {
