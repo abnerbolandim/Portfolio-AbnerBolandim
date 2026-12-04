@@ -113,8 +113,9 @@ async function copyEmail() {
       <div class="pass__stub">
         <p class="pass__stub-title">{{ t('pass.stub') }}</p>
 
-        <!-- the address breaks after the @, never inside a word -->
-        <a :href="mailto" class="pass__email"
+        <!-- the address breaks after the @, never inside a word; a click also copies it,
+             since most people have no mail app to open -->
+        <a :href="mailto" class="pass__email" @click="copyEmail"
           >{{ email.text.split('@')[0] }}@<wbr />{{ email.text.split('@')[1] }}</a
         >
         <button type="button" class="pass__copy" @click="copyEmail">
