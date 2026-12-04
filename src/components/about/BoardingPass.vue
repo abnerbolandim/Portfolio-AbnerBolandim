@@ -4,6 +4,7 @@ import { profile } from '@/data/profile'
 import { flapClick } from '@/audio/flapSound'
 import { t } from '@/i18n'
 import { stamp } from '@/utils/passport'
+import { earn } from '@/utils/miles'
 
 const email = profile.contacts.find((c) => c.href.startsWith('mailto:'))!
 const others = profile.contacts.filter((c) => c !== email)
@@ -127,7 +128,13 @@ async function copyEmail() {
             <a :href="contact.href" target="_blank" rel="noopener">{{ contact.label }}</a>
           </li>
           <li v-for="file in profile.cv" :key="file.href">
-            <a :href="file.href" :hreflang="file.lang" target="_blank" rel="noopener"
+            <a
+              :href="file.href"
+              :hreflang="file.lang"
+              target="_blank"
+              rel="noopener"
+              @click="earn('cv')"
+              @auxclick="earn('cv')"
               >{{ t('pass.cv') }} {{ file.lang === 'en' ? 'EN' : 'PT' }}</a
             >
           </li>

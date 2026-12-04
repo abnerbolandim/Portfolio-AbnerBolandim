@@ -5,6 +5,7 @@ import { flapClick } from '@/audio/flapSound'
 import { t } from '@/i18n'
 import type { Messages } from '@/i18n/messages'
 import { STOPS, visited, type Stop } from '@/utils/passport'
+import MilesCard from '@/components/layout/MilesCard.vue'
 
 const LABELS: Record<Stop, keyof Messages> = {
   departures: 'nav.departures',
@@ -84,6 +85,7 @@ watch(visited, land)
         <RouterLink to="/sobre#contato" class="passport__talk">{{ t('passport.talk') }}</RouterLink>
       </p>
     </Transition>
+    <div class="passport__miles"><MilesCard /></div>
   </section>
 </template>
 
@@ -150,6 +152,17 @@ watch(visited, land)
   gap: var(--space-2) var(--space-4);
   max-width: none;
   margin-left: auto;
+}
+
+/* the miles sit at the far end of the strip */
+.passport__miles {
+  margin-left: auto;
+}
+
+@media (max-width: 600px) {
+  .passport__miles {
+    margin-left: 0;
+  }
 }
 
 .passport__big {

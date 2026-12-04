@@ -1,4 +1,5 @@
 import { ref } from 'vue'
+import { earn } from './miles'
 
 const STORAGE_KEY = 'night'
 
@@ -12,6 +13,7 @@ function apply(on: boolean) {
 }
 
 export function setNight(on: boolean) {
+  earn('night')
   night.value = on
   try {
     localStorage.setItem(STORAGE_KEY, on ? 'on' : 'off')

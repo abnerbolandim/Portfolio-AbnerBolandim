@@ -1,4 +1,5 @@
 import { ref } from 'vue'
+import { earn } from '@/utils/miles'
 
 const STORAGE_KEY = 'sound'
 
@@ -90,6 +91,7 @@ export function setSound(on: boolean) {
     // the choice just won't be remembered
   }
   if (!on) return
+  earn('sound')
   ensureAudio()
   // a short rattle so turning it on is heard at once
   rattle(12)

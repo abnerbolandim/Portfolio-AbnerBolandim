@@ -3,6 +3,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { flapClick } from '@/audio/flapSound'
 import { t } from '@/i18n'
+import { earn } from '@/utils/miles'
 
 const STORAGE_KEY = 'shortcuts'
 const router = useRouter()
@@ -40,6 +41,7 @@ function open() {
   if (dialog.value?.open) return
   dialog.value?.showModal()
   flapClick()
+  earn('keys')
 }
 
 const close = () => dialog.value?.close()

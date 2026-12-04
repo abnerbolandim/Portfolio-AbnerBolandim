@@ -1,5 +1,6 @@
 import { ref, watch } from 'vue'
 import { en, pt, type Messages } from './messages'
+import { earn } from '@/utils/miles'
 
 export type Lang = 'pt' | 'en'
 
@@ -36,6 +37,7 @@ watch(
 )
 
 export function setLang(value: Lang) {
+  if (value !== lang.value) earn('lang')
   lang.value = value
 }
 

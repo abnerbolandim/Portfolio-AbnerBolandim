@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 import { t } from '@/i18n'
 import { scannerBeep } from '@/audio/flapSound'
 import { materialOf, type Material } from '@/utils/xray'
+import { earn } from '@/utils/miles'
 
 const props = defineProps<{ technologies: string[] }>()
 
@@ -52,6 +53,7 @@ async function scan() {
 function clear() {
   state.value = 'cleared'
   scannerBeep()
+  earn('xray')
 }
 </script>
 

@@ -1,4 +1,5 @@
 import { ref } from 'vue'
+import { earn } from './miles'
 
 /** the five stops of the site, stamped as the visitor reaches them */
 export const STOPS = ['departures', 'projects', 'project', 'journey', 'contact'] as const
@@ -19,6 +20,7 @@ function load(): Stop[] {
 export const visited = ref<Stop[]>(load())
 
 export function stamp(stop: Stop) {
+  earn(stop)
   if (visited.value.includes(stop)) return
   visited.value = [...visited.value, stop]
   try {
