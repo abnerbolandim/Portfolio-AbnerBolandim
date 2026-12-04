@@ -5,8 +5,28 @@ import KeyboardShortcuts from '@/components/layout/KeyboardShortcuts.vue'
 import NightSwitch from '@/components/layout/NightSwitch.vue'
 import { profile } from '@/data/profile'
 import { t } from '@/i18n'
+import { ref } from 'vue'
+import { flapClick } from '@/audio/flapSound'
 
 const year = new Date().getFullYear()
+
+// most people have no mail app set up, so mailto alone often does nothing:
+// the click also copies the address and says so
+const copied = ref(false)
+let timer: ReturnType<typeof setTimeout> | undefined
+
+async function copyEmail(contact: { href: string; text: string }) {
+  if (!contact.href.startsWith('mailto:')) return
+  try {
+    await navigator.clipboard.writeText(contact.text)
+  } catch {
+    return // no clipboard: the mailto link is all we have
+  }
+  copied.value = true
+  flapClick()
+  clearTimeout(timer)
+  timer = setTimeout(() => (copied.value = false), 2400)
+}
 </script>
 
 <template>
@@ -21,9 +41,15 @@ const year = new Date().getFullYear()
           :href="contact.href"
           :target="contact.href.startsWith('http') ? '_blank' : undefined"
           rel="noopener"
-          >{{ contact.label }}</a
+          @click="copyEmail(contact)"
+          >{{
+            copied && contact.href.startsWith('mailto:')
+              ? t('footer.copied') + ' ✓'
+              : contact.label
+          }}</a
         >
       </nav>
+      <p class="sr-only" aria-live="polite">{{ copied ? t('contact.emailCopied') : '' }}</p>
       <KeyboardShortcuts />
       <NightSwitch class="footer__night" />
       <span class="footer__years">2020 — {{ year }}</span>

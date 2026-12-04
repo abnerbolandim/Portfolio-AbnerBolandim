@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
 import TheFooter from '../layout/TheFooter.vue'
 
 // the shortcuts sign needs a router; its own spec covers it
@@ -21,5 +21,20 @@ describe('TheFooter', () => {
   it('não abre o e-mail em nova aba', () => {
     const mail = mount(TheFooter, opts).find('a[href^="mailto:"]')
     expect(mail.attributes('target')).toBeUndefined()
+  })
+})
+
+describe('TheFooter e-mail', () => {
+  it('copia o endereço ao clicar, porque nem todo mundo tem app de e-mail', async () => {
+    const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+    const wrapper = mount(TheFooter, opts)
+    const mail = wrapper.find('a[href^="mailto:"]')
+    mail.element.addEventListener('click', (e) => e.preventDefault())
+
+    await mail.trigger('click')
+    await flushPromises()
+    expect(writeText).toHaveBeenCalledWith('contato.abnerbolandim@gmail.com')
+    expect(mail.text()).toBe('Copiado ✓')
   })
 })
