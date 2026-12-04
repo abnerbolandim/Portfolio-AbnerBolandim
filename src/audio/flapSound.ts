@@ -115,6 +115,30 @@ export function scannerBeep() {
   tone.stop(now + 0.15)
 }
 
+/**
+ * the two-note chime before an airport announcement. it plays even with the flaps muted,
+ * since the visitor asked for the announcement; returns how long it lasts, in ms
+ */
+export function chime() {
+  ensureAudio()
+  if (!ctx) return 0
+  const now = ctx.currentTime
+  for (const [i, pitch] of [659.25, 523.25].entries()) {
+    const at = now + i * 0.45
+    const tone = ctx.createOscillator()
+    tone.type = 'sine'
+    tone.frequency.value = pitch
+    const volume = ctx.createGain()
+    volume.gain.setValueAtTime(0.0001, at)
+    volume.gain.exponentialRampToValueAtTime(0.08, at + 0.02)
+    volume.gain.exponentialRampToValueAtTime(0.0001, at + 0.9)
+    tone.connect(volume).connect(ctx.destination)
+    tone.start(at)
+    tone.stop(at + 0.95)
+  }
+  return 1100
+}
+
 /** a run of flaps, as when a whole board updates */
 export function rattle(count = 6) {
   if (!soundOn.value) return

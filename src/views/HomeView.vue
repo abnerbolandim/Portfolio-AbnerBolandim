@@ -12,6 +12,7 @@ import { career } from '@/data/career'
 import { profile } from '@/data/profile'
 import { useProjectsStore } from '@/stores/projects'
 import ProjectLookup from '@/components/projects/ProjectLookup.vue'
+import AnnounceButton from '@/components/board/AnnounceButton.vue'
 import { careerRows } from '@/utils/board'
 import { t, tr } from '@/i18n'
 
@@ -111,6 +112,7 @@ function nextFrame() {
         <span aria-hidden="true">↻</span> {{ t('hero.flip') }}
         <span class="hero__step">{{ frame + 1 }}/{{ frames.length }}</span>
       </button>
+      <AnnounceButton class="hero__announce" />
     </div>
 
     <div class="hero__lede">
@@ -178,7 +180,15 @@ function nextFrame() {
 }
 
 /* the board's own switch, for keyboards and for anyone who wants a hint it can be clicked */
+/* sits beside the flip button, on the same line when there is room */
+.hero__announce {
+  display: inline-flex;
+  margin-top: calc(var(--name-cell) * 0.2);
+}
+
 .hero__flip {
+  /* the space sits after it, so a button that wraps below starts flush left */
+  margin-right: var(--space-2);
   display: inline-flex;
   align-items: center;
   gap: 0.5em;
