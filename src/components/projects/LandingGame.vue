@@ -1,8 +1,17 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { t } from '@/i18n'
 import { rattle } from '@/audio/flapSound'
+import SplitFlap from '@/components/board/SplitFlap.vue'
 import { earn } from '@/utils/miles'
+import {
+  RANK_SIZE,
+  addToRanking,
+  cleanInitials,
+  loadRanking,
+  makesRanking,
+  saveRanking,
+} from '@/utils/ranking'
 import {
   FIELD,
   GROUND,
@@ -23,6 +32,71 @@ const state = ref<'ready' | 'flying' | Outcome>('ready')
 const points = ref(0)
 const best = ref(loadBest())
 const newBest = ref(false)
+
+// the top five board, and the pilot signing it after a good landing
+const PILOT_KEY = 'landing-pilot'
+const ranking = ref(loadRanking())
+// the record never sits below the top of the board
+best.value = Math.max(best.value, ranking.value[0]?.points ?? 0)
+const signing = ref(false)
+const initials = ref(loadPilot())
+const fresh = ref<number>()
+const initialsInput = ref<HTMLInputElement>()
+
+function loadPilot() {
+  try {
+    return cleanInitials(localStorage.getItem(PILOT_KEY) ?? '')
+  } catch {
+    return ''
+  }
+}
+
+// every line of the board is five rows tall, empty ones wait with dashes
+const rows = computed(() =>
+  Array.from({ length: RANK_SIZE }, (_, i) => {
+    const entry = ranking.value[i]
+    const place = String(i + 1).padStart(2, '0')
+    return {
+      key: entry ? `${entry.at}` : `empty-${i}`,
+      place: i + 1,
+      isFresh: !!entry && entry.at === fresh.value,
+      segments: entry
+        ? [
+            { text: place, dim: true },
+            { text: entry.initials, amber: entry.at === fresh.value },
+            { text: String(entry.points).padStart(4, '0') },
+          ]
+        : [
+            { text: place, dim: true },
+            { text: '---', dim: true },
+            { text: '----', dim: true },
+          ],
+    }
+  }),
+)
+
+// a typed symbol leaves the cleaned value unchanged, so the field is set by hand too
+function typeInitials(event: Event) {
+  const field = event.target as HTMLInputElement
+  initials.value = cleanInitials(field.value)
+  field.value = initials.value
+}
+
+function sign() {
+  const name = cleanInitials(initials.value)
+  if (!name) return
+  const entry = { initials: name, points: points.value, at: Date.now() }
+  ranking.value = addToRanking(ranking.value, entry)
+  saveRanking(ranking.value)
+  fresh.value = entry.at
+  signing.value = false
+  try {
+    localStorage.setItem(PILOT_KEY, name)
+  } catch {
+    // next time they type it again
+  }
+  earn('rank')
+}
 
 let plane: Plane = takeOff()
 let trail: { x: number; y: number }[] = []
@@ -159,6 +233,13 @@ function land(result: Outcome) {
   }
   rattle(8)
   earn('game')
+  if (makesRanking(ranking.value, points.value)) {
+    signing.value = true
+    void nextTick(() => {
+      initialsInput.value?.focus({ preventScroll: true })
+      initialsInput.value?.select()
+    })
+  }
 }
 
 function start() {
@@ -168,6 +249,8 @@ function start() {
   trail = []
   holding = false
   newBest.value = false
+  signing.value = false
+  fresh.value = undefined
   state.value = 'flying'
   last = performance.now()
   frame = requestAnimationFrame(tick)
@@ -228,6 +311,52 @@ onBeforeUnmount(() => {
         </button>
       </div>
     </div>
+
+    <!-- a good landing signs the board; under the screen so it fits on a phone -->
+    <form v-if="signing" class="game__sign" @submit.prevent="sign">
+      <label for="pilot" class="game__sign-label">{{ t('game.sign') }}</label>
+      <div class="game__sign-row">
+        <input
+          id="pilot"
+          ref="initialsInput"
+          class="game__initials"
+          :value="initials"
+          maxlength="3"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          enterkeyhint="done"
+          :placeholder="t('game.initials')"
+          @input="typeInitials"
+        />
+        <button type="submit" class="sign sign--amber" :disabled="!initials">
+          {{ t('game.save') }}
+        </button>
+      </div>
+    </form>
+
+    <section class="board" aria-labelledby="board-title">
+      <h3 id="board-title" class="board__title">{{ t('game.board') }}</h3>
+      <ol class="board__list">
+        <li
+          v-for="row in rows"
+          :key="row.key"
+          class="board__row"
+          :class="{ 'is-fresh': row.isFresh }"
+        >
+          <!-- one flap block per column, so short initials keep the points in line -->
+          <SplitFlap
+            v-for="(segment, c) in row.segments"
+            :key="c"
+            class="board__cell"
+            :segments="[segment]"
+            when="visible"
+            :delay="row.place * 90 + c * 60"
+          />
+        </li>
+      </ol>
+      <p class="board__note">{{ t('game.boardNote') }}</p>
+    </section>
 
     <p class="sr-only" aria-live="polite">
       {{
@@ -325,5 +454,138 @@ onBeforeUnmount(() => {
 .game__result strong {
   color: var(--amber);
   font-size: 0.875em;
+}
+
+.game__sign {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--board);
+  border-left: 6px solid var(--amber);
+  animation: sign-in 240ms var(--ease-out);
+}
+
+.game__sign-label {
+  color: var(--amber);
+  font-family: var(--font-board);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.game__sign-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* three letters on a flap-dark plate, typed big */
+.game__initials {
+  width: 7ch;
+  min-height: 52px;
+  padding: 0 var(--space-3);
+  border: 2px solid var(--steel);
+  background: var(--flap);
+  color: var(--letter);
+  font-family: var(--font-board);
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+/* the placeholder is a hint in words, so it sits smaller than the letters */
+.game__initials::placeholder {
+  color: var(--letter-dim);
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+}
+
+.game__initials:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+
+.game__sign .sign:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@keyframes sign-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* the top five, a small departures board of its own */
+.board {
+  --cell: clamp(18px, 5.2vw, 30px);
+  justify-self: start;
+  display: grid;
+  gap: var(--space-2);
+  max-width: 100%;
+  margin-top: var(--space-3);
+  padding: var(--space-4);
+  background: var(--board);
+  border: 6px solid var(--steel);
+  box-shadow: inset 0 0 0 2px var(--hinge);
+}
+
+.board__title {
+  color: var(--letter);
+  font-family: var(--font-board);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.board__list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* the rows share the list's columns, the points flush right */
+.board__list {
+  grid-template-columns: auto auto auto;
+  column-gap: calc(var(--cell) * 0.8);
+}
+
+.board__row {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: center;
+}
+
+.board__cell:last-child {
+  justify-self: end;
+}
+
+.board__row.is-fresh {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+
+.board__note {
+  color: var(--letter-dim);
+  font-size: 0.875rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game__sign {
+    animation-name: sign-fade;
+  }
+}
+
+@keyframes sign-fade {
+  from {
+    opacity: 0;
+  }
 }
 </style>
