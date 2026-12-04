@@ -154,7 +154,8 @@ const jobs = career.filter((s) => !s.school).reverse()
   margin-top: var(--space-9);
   padding-top: var(--space-5);
   border-top: 4px solid var(--steel);
-  scroll-margin-top: var(--space-6);
+  /* clear of the route board docked at the top */
+  scroll-margin-top: var(--space-9);
 }
 
 .block__title {

@@ -49,7 +49,7 @@ const router = createRouter({
     },
   ],
   scrollBehavior: (to, from, saved) => {
-    if (to.hash) return waitFor(to.hash).then((el) => ({ el }))
+    if (to.hash) return waitFor(to.hash).then((el) => ({ el, top: marginAbove(el) }))
     if (saved) return saved
     // the first page already opens at the top; scrolling there anyway would make the
     // browser lay the whole page out in the middle of starting up
@@ -69,6 +69,13 @@ function waitFor(selector: string, timeout = 1000) {
     }
     check()
   })
+}
+
+// the router scrolls by hand, so it must honour the CSS scroll-margin itself;
+// otherwise a docked bar at the top covers the heading it was sent to
+function marginAbove(selector: string) {
+  const el = document.querySelector(selector)
+  return el ? parseFloat(getComputedStyle(el).scrollMarginTop) || 0 : 0
 }
 
 // route meta holds dictionary keys, so the tab title follows the chosen language
