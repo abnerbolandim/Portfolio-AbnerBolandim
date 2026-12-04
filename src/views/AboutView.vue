@@ -2,6 +2,7 @@
 import CertificateList from '@/components/about/CertificateList.vue'
 import BoardingPass from '@/components/about/BoardingPass.vue'
 import CvLinks from '@/components/about/CvLinks.vue'
+import BaggageBelt from '@/components/about/BaggageBelt.vue'
 import RouteStrip from '@/components/about/RouteStrip.vue'
 import SplitFlap from '@/components/board/SplitFlap.vue'
 import { career, education } from '@/data/career'
@@ -73,21 +74,20 @@ const jobs = career.filter((s) => !s.school).reverse()
 
   <section class="block" aria-labelledby="skills">
     <h2 id="skills" class="block__title">{{ t('about.skills') }}</h2>
-    <dl class="skills">
-      <div v-for="group in tr(profile, 'skills')" :key="group.area">
-        <dt>{{ group.area }}</dt>
-        <dd>{{ group.items.join(' · ') }}</dd>
-      </div>
-      <div>
-        <dt>{{ t('about.languages') }}</dt>
-        <dd>
-          <template v-for="(lang, i) in tr(profile, 'languages')" :key="lang.name">
-            <template v-if="i"> · </template>{{ lang.name }}
-            <span class="skills__level">{{ lang.level }}</span>
-          </template>
-        </dd>
-      </div>
-    </dl>
+    <div class="skills-block">
+      <BaggageBelt />
+      <dl class="skills">
+        <div>
+          <dt>{{ t('about.languages') }}</dt>
+          <dd>
+            <template v-for="(lang, i) in tr(profile, 'languages')" :key="lang.name">
+              <template v-if="i"> · </template>{{ lang.name }}
+              <span class="skills__level">{{ lang.level }}</span>
+            </template>
+          </dd>
+        </div>
+      </dl>
+    </div>
   </section>
 
   <section class="block" aria-labelledby="certs">
@@ -220,6 +220,12 @@ const jobs = career.filter((s) => !s.school).reverse()
 }
 
 /* platform signs for each skill area */
+.skills-block {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
 .skills {
   display: grid;
   gap: var(--space-3);
@@ -266,7 +272,6 @@ const jobs = career.filter((s) => !s.school).reverse()
   font-weight: 500;
   line-height: 1.3;
 }
-
 
 @media (max-width: 760px) {
   /* one stop per row so the flaps stay readable */
