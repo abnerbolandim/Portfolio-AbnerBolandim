@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onMounted } from 'vue'
 import { RouterView } from 'vue-router'
 import TheHeader from '@/components/layout/TheHeader.vue'
 import TheFooter from '@/components/layout/TheFooter.vue'
@@ -7,6 +8,10 @@ import MilesToast from '@/components/layout/MilesToast.vue'
 import LostBag from '@/components/layout/LostBag.vue'
 import { t } from '@/i18n'
 import { rattle } from '@/audio/flapSound'
+import { endBoot } from '@/utils/later'
+
+// from here on, pages render whole: only the first load holds parts back
+onMounted(endBoot)
 </script>
 
 <template>

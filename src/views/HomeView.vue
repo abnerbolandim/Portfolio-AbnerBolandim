@@ -14,6 +14,7 @@ import { profile } from '@/data/profile'
 import { useProjectsStore } from '@/stores/projects'
 import ProjectLookup from '@/components/projects/ProjectLookup.vue'
 import AnnounceButton from '@/components/board/AnnounceButton.vue'
+import AfterPaint from '@/components/layout/AfterPaint.vue'
 import { arrivalRows, careerRows } from '@/utils/board'
 import { t, tr } from '@/i18n'
 
@@ -127,38 +128,45 @@ function nextFrame() {
     </div>
   </section>
 
-  <section class="block" aria-labelledby="departures-title">
-    <h2 id="departures-title" class="block__title">{{ t('home.departures') }}</h2>
-    <DepartureBoard
-      :rows="departures"
-      :columns="[t('board.time'), t('board.destination'), t('board.place'), t('board.status')]"
-      labelledby="departures-title"
-    />
-  </section>
+  <!-- below the fold: built just after the top has painted on first load -->
+  <AfterPaint>
+    <section class="block" aria-labelledby="departures-title">
+      <h2 id="departures-title" class="block__title">{{ t('home.departures') }}</h2>
+      <DepartureBoard
+        :rows="departures"
+        :columns="[t('board.time'), t('board.destination'), t('board.place'), t('board.status')]"
+        labelledby="departures-title"
+      />
+    </section>
+  </AfterPaint>
 
-  <section class="block" aria-labelledby="arrivals-title">
-    <div class="block__head">
-      <h2 id="arrivals-title" class="block__title">{{ t('home.arrivals') }}</h2>
-      <RouterLink to="/sobre#certs" class="block__more">{{
-        t('home.all', { n: certificates.length })
-      }}</RouterLink>
-    </div>
-    <DepartureBoard
-      :rows="arrivals"
-      :columns="[t('arrivals.time'), t('arrivals.cargo'), t('arrivals.from'), t('board.status')]"
-      labelledby="arrivals-title"
-    />
-  </section>
+  <AfterPaint>
+    <section class="block" aria-labelledby="arrivals-title">
+      <div class="block__head">
+        <h2 id="arrivals-title" class="block__title">{{ t('home.arrivals') }}</h2>
+        <RouterLink to="/sobre#certs" class="block__more">{{
+          t('home.all', { n: certificates.length })
+        }}</RouterLink>
+      </div>
+      <DepartureBoard
+        :rows="arrivals"
+        :columns="[t('arrivals.time'), t('arrivals.cargo'), t('arrivals.from'), t('board.status')]"
+        labelledby="arrivals-title"
+      />
+    </section>
+  </AfterPaint>
 
-  <section class="block" aria-labelledby="featured-title">
-    <div class="block__head">
-      <h2 id="featured-title" class="block__title">{{ t('home.featured') }}</h2>
-      <RouterLink to="/projetos" class="block__more">{{
-        t('home.all', { n: store.projects.length })
-      }}</RouterLink>
-    </div>
-    <ProjectLookup labelledby="featured-title" />
-  </section>
+  <AfterPaint>
+    <section class="block" aria-labelledby="featured-title">
+      <div class="block__head">
+        <h2 id="featured-title" class="block__title">{{ t('home.featured') }}</h2>
+        <RouterLink to="/projetos" class="block__more">{{
+          t('home.all', { n: store.projects.length })
+        }}</RouterLink>
+      </div>
+      <ProjectLookup labelledby="featured-title" />
+    </section>
+  </AfterPaint>
 </template>
 
 <style scoped>
