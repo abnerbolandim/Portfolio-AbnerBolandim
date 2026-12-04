@@ -2,6 +2,7 @@
 import CertificateList from '@/components/about/CertificateList.vue'
 import BoardingPass from '@/components/about/BoardingPass.vue'
 import SeatMap from '@/components/about/SeatMap.vue'
+import GateSign from '@/components/about/GateSign.vue'
 import CvLinks from '@/components/about/CvLinks.vue'
 import BaggageBelt from '@/components/about/BaggageBelt.vue'
 import RouteStrip from '@/components/about/RouteStrip.vue'
@@ -103,6 +104,7 @@ const jobs = career.filter((s) => !s.school).reverse()
   <section id="contato" class="block" aria-labelledby="contact">
     <h2 id="contact" class="block__title">{{ t('about.contact') }}</h2>
     <div>
+      <GateSign :seat="seat" />
       <p class="contact__text">
         {{ t('about.contactText') }}
       </p>

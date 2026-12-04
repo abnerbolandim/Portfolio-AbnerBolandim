@@ -269,6 +269,9 @@ export const pt = {
     'Aberto a vagas de desenvolvimento e a projetos freelance. Escolha o canal que preferir.',
 
   'certs.all': 'Ver todos com as credenciais no LinkedIn',
+  'gate.label': 'Portão',
+  'gate.open': 'Embarque imediato',
+  'gate.call': 'Última chamada · {seat}',
   'contact.copy': 'Copiar',
   'contact.copied': 'Copiado',
   'contact.emailCopied': 'E-mail copiado',
@@ -592,6 +595,9 @@ export const en: Messages = {
     'Open to developer roles and freelance projects. Pick whichever channel suits you.',
 
   'certs.all': 'See them all with credentials on LinkedIn',
+  'gate.label': 'Gate',
+  'gate.open': 'Boarding now',
+  'gate.call': 'Final call · {seat}',
   'contact.copy': 'Copy',
   'contact.copied': 'Copied',
   'contact.emailCopied': 'Email copied',
