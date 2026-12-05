@@ -6,6 +6,7 @@ import TheFooter from '@/components/layout/TheFooter.vue'
 import SecretBoard from '@/components/layout/SecretBoard.vue'
 import MilesToast from '@/components/layout/MilesToast.vue'
 import LostBag from '@/components/layout/LostBag.vue'
+import AfterPaint from '@/components/layout/AfterPaint.vue'
 import { t } from '@/i18n'
 import { rattle } from '@/audio/flapSound'
 import { endBoot } from '@/utils/later'
@@ -27,7 +28,10 @@ onMounted(endBoot)
     </RouterView>
   </main>
   <LostBag />
-  <TheFooter />
+  <!-- the footer is the last thing in line on the first load -->
+  <AfterPaint>
+    <TheFooter />
+  </AfterPaint>
   <SecretBoard />
   <MilesToast />
 </template>
