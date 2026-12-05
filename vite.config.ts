@@ -57,6 +57,14 @@ function sharePages(): Plugin {
         mkdirSync(dirname(file), { recursive: true })
         writeFileSync(file, html)
       }
+
+      // Vercel answers any unknown address with this page and a real 404 status;
+      // the app inside still shows the lost-flight board, and search engines skip it
+      const lostTitle = attr(`${pt['head.missing']} | Abner Bolandim`)
+      let lost = base.replace(/<title>.*?<\/title>/, `<title>${lostTitle}</title>`)
+      lost = lost.replace(/\s*<link rel="canonical"[^>]*>/, '')
+      lost = lost.replace('</head>', '  <meta name="robots" content="noindex">\n  </head>')
+      writeFileSync(join(outDir, '404.html'), lost)
     },
   }
 }
