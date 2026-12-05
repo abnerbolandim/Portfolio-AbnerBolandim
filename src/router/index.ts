@@ -9,6 +9,7 @@ import { projects } from '@/data/projects'
 import { setHead } from '@/utils/head'
 import { stamp, stopFor } from '@/utils/passport'
 import { lang, t, tr } from '@/i18n'
+import { isBooting } from '@/utils/later'
 import type { Messages } from '@/i18n/messages'
 import type { RouteLocationNormalized } from 'vue-router'
 
@@ -58,12 +59,14 @@ const router = createRouter({
   },
 })
 
-// the page fades in after the route changes, so the anchor may not exist yet
-function waitFor(selector: string, timeout = 1000) {
+// the page fades in after the route changes, so the anchor may not exist yet;
+// on the first load the lower sections are still being built, so wait for them too
+function waitFor(selector: string, timeout = 3000) {
   return new Promise<string>((resolve) => {
     const start = performance.now()
     const check = () => {
-      if (document.querySelector(selector) || performance.now() - start > timeout) {
+      const ready = document.querySelector(selector) && !isBooting()
+      if (ready || performance.now() - start > timeout) {
         resolve(selector)
       } else requestAnimationFrame(check)
     }
