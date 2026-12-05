@@ -304,9 +304,11 @@ async function savePass() {
   letter-spacing: 0.12em;
 }
 
+/* a 44px target that reaches up over its label, the text stays where it was */
 .pass__company {
   width: 100%;
-  padding: 0 0 2px;
+  margin-top: -18px;
+  padding: 18px 0 2px;
   border: 0;
   border-bottom: 2px dashed var(--ink-soft);
   background: transparent;
@@ -383,6 +385,7 @@ async function savePass() {
 }
 
 .pass__email {
+  padding-block: 6px;
   color: var(--ink);
   font-family: var(--font-board);
   font-size: 1.25rem;
@@ -418,15 +421,16 @@ async function savePass() {
 
 .pass__links {
   display: grid;
-  gap: var(--space-1);
   margin-top: var(--space-2);
   padding: 0;
   list-style: none;
 }
 
 .pass__links a {
-  display: inline-block;
-  padding-block: var(--space-1);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.45em;
   color: var(--ink);
   font-family: var(--font-board);
   font-size: 1.0625rem;
@@ -437,7 +441,7 @@ async function savePass() {
 }
 
 .pass__links a::before {
-  content: '→ ';
+  content: '→';
   color: var(--amber);
   -webkit-text-stroke: 0.5px var(--ink);
 }
