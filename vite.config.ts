@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 
@@ -25,7 +25,9 @@ function sharePages(): Plugin {
       path: `/projetos/${p.slug}`,
       title: p.title,
       text: p.summary,
-      image: p.image ? `/og/${p.slug}.jpg` : undefined,
+      // a screenshot or a departure card with the project's facts; the site's own picture
+      // stands in for a project that has neither yet
+      image: existsSync(`public/og/${p.slug}.jpg`) ? `/og/${p.slug}.jpg` : undefined,
     })),
   ]
 
@@ -47,6 +49,7 @@ function sharePages(): Plugin {
         html = meta(html, /(<meta property="og:url" content=")[^"]*/, url)
         html = meta(html, /(<meta property="og:title" content=")[^"]*/, title)
         html = meta(html, /(<meta property="og:description" content=")[^"]*/, text)
+        html = meta(html, /(<meta property="og:image:alt" content=")[^"]*/, title)
         if (page.image)
           html = meta(html, /(<meta property="og:image" content=")[^"]*/, SITE + page.image)
         // /projetos/x is served from projetos/x.html (cleanUrls in vercel.json)
