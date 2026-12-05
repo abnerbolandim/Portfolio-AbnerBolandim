@@ -6,6 +6,7 @@ import GateSign from '@/components/about/GateSign.vue'
 import CvLinks from '@/components/about/CvLinks.vue'
 import BaggageBelt from '@/components/about/BaggageBelt.vue'
 import RouteStrip from '@/components/about/RouteStrip.vue'
+import AfterPaint from '@/components/layout/AfterPaint.vue'
 import SplitFlap from '@/components/board/SplitFlap.vue'
 import { career, education } from '@/data/career'
 import { t, tr } from '@/i18n'
@@ -39,79 +40,89 @@ const jobs = career.filter((s) => !s.school).reverse()
   <!-- docks at the top and flies the plane along as the page is read -->
   <RouteStrip class="about__trip" />
 
-  <section class="block" aria-labelledby="exp">
-    <h2 id="exp" class="block__title">{{ t('about.experience') }}</h2>
-    <ol class="entries">
-      <li
-        v-for="job in jobs"
-        :key="job.from"
-        class="entry"
-        :class="{ 'is-current': job.current, 'is-off': job.offTech }"
-      >
-        <span class="entry__when">{{ formatRange(job.from, job.to) }}</span>
-        <div>
-          <h3 class="entry__title">{{ tr(job, 'title') }}</h3>
-          <p class="entry__place">
-            {{ job.place }}<template v-if="job.offTech"> · {{ t('about.offTech') }}</template>
-          </p>
-          <p v-if="job.note" class="entry__note">{{ tr(job, 'note') }}</p>
-        </div>
-      </li>
-    </ol>
-  </section>
+  <AfterPaint>
+    <section class="block" aria-labelledby="exp">
+      <h2 id="exp" class="block__title">{{ t('about.experience') }}</h2>
+      <ol class="entries">
+        <li
+          v-for="job in jobs"
+          :key="job.from"
+          class="entry"
+          :class="{ 'is-current': job.current, 'is-off': job.offTech }"
+        >
+          <span class="entry__when">{{ formatRange(job.from, job.to) }}</span>
+          <div>
+            <h3 class="entry__title">{{ tr(job, 'title') }}</h3>
+            <p class="entry__place">
+              {{ job.place }}<template v-if="job.offTech"> · {{ t('about.offTech') }}</template>
+            </p>
+            <p v-if="job.note" class="entry__note">{{ tr(job, 'note') }}</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+  </AfterPaint>
 
-  <section class="block" aria-labelledby="edu">
-    <h2 id="edu" class="block__title">{{ t('about.education') }}</h2>
-    <ol class="entries">
-      <li
-        v-for="course in education"
-        :key="course.title"
-        class="entry"
-        :class="{ 'is-current': course.status === 'cursando' }"
-      >
-        <span class="entry__when">{{ tr(course, 'period') }}</span>
-        <div>
-          <h3 class="entry__title">{{ tr(course, 'title') }}</h3>
-          <p class="entry__place">{{ course.school }} · {{ t(`course.${course.status}`) }}</p>
-        </div>
-      </li>
-    </ol>
-  </section>
+  <AfterPaint>
+    <section class="block" aria-labelledby="edu">
+      <h2 id="edu" class="block__title">{{ t('about.education') }}</h2>
+      <ol class="entries">
+        <li
+          v-for="course in education"
+          :key="course.title"
+          class="entry"
+          :class="{ 'is-current': course.status === 'cursando' }"
+        >
+          <span class="entry__when">{{ tr(course, 'period') }}</span>
+          <div>
+            <h3 class="entry__title">{{ tr(course, 'title') }}</h3>
+            <p class="entry__place">{{ course.school }} · {{ t(`course.${course.status}`) }}</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+  </AfterPaint>
 
-  <section class="block" aria-labelledby="skills">
-    <h2 id="skills" class="block__title">{{ t('about.skills') }}</h2>
-    <div class="skills-block">
-      <BaggageBelt />
-      <dl class="skills">
-        <div>
-          <dt>{{ t('about.languages') }}</dt>
-          <dd>
-            <template v-for="(lang, i) in tr(profile, 'languages')" :key="lang.name">
-              <template v-if="i"> · </template>{{ lang.name }}
-              <span class="skills__level">{{ lang.level }}</span>
-            </template>
-          </dd>
-        </div>
-      </dl>
-    </div>
-  </section>
+  <AfterPaint>
+    <section class="block" aria-labelledby="skills">
+      <h2 id="skills" class="block__title">{{ t('about.skills') }}</h2>
+      <div class="skills-block">
+        <BaggageBelt />
+        <dl class="skills">
+          <div>
+            <dt>{{ t('about.languages') }}</dt>
+            <dd>
+              <template v-for="(lang, i) in tr(profile, 'languages')" :key="lang.name">
+                <template v-if="i"> · </template>{{ lang.name }}
+                <span class="skills__level">{{ lang.level }}</span>
+              </template>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+  </AfterPaint>
 
-  <section class="block" aria-labelledby="certs">
-    <h2 id="certs" class="block__title">{{ t('about.certificates') }}</h2>
-    <CertificateList />
-  </section>
+  <AfterPaint>
+    <section class="block" aria-labelledby="certs">
+      <h2 id="certs" class="block__title">{{ t('about.certificates') }}</h2>
+      <CertificateList />
+    </section>
+  </AfterPaint>
 
-  <section id="contato" class="block" aria-labelledby="contact">
-    <h2 id="contact" class="block__title">{{ t('about.contact') }}</h2>
-    <div>
-      <GateSign :seat="seat" />
-      <p class="contact__text">
-        {{ t('about.contactText') }}
-      </p>
-      <SeatMap v-model="seat" />
-      <BoardingPass :seat="seat" />
-    </div>
-  </section>
+  <AfterPaint>
+    <section id="contato" class="block" aria-labelledby="contact">
+      <h2 id="contact" class="block__title">{{ t('about.contact') }}</h2>
+      <div>
+        <GateSign :seat="seat" />
+        <p class="contact__text">
+          {{ t('about.contactText') }}
+        </p>
+        <SeatMap v-model="seat" />
+        <BoardingPass :seat="seat" />
+      </div>
+    </section>
+  </AfterPaint>
 </template>
 
 <style scoped>

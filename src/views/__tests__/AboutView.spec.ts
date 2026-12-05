@@ -1,8 +1,11 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import AboutView from '../AboutView.vue'
 import { existsSync } from 'node:fs'
+import { endBoot } from '@/utils/later'
 
+// as if the site were already open, so every section renders at once (AfterPaint has its own test)
+beforeAll(endBoot)
 afterEach(() => vi.unstubAllGlobals())
 
 describe('AboutView', () => {
