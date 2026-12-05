@@ -83,7 +83,9 @@ const groups = order
   letter-spacing: 0.02em;
 }
 
+/* padding on an inline link grows the finger's target without moving the line */
 .certs li a {
+  padding-block: 6px;
   color: var(--ink);
   text-decoration-color: var(--amber);
   text-decoration-thickness: 2px;
@@ -119,6 +121,11 @@ const groups = order
 
   .certs__area {
     justify-self: start;
+  }
+
+  /* on a phone the issuer always sits under the title, short title or long */
+  .certs li {
+    flex-direction: column;
   }
 }
 </style>
