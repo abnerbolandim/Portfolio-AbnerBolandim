@@ -54,6 +54,28 @@ function leave(event: PointerEvent) {
   if (event.pointerType === 'mouse') picked.value = undefined
 }
 
+// the keyboard walks the grid as it's drawn: a column is a week, a row is a weekday
+const lampsEl = ref<HTMLElement>()
+const STEPS: Record<string, number> = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 }
+
+function walk(event: KeyboardEvent) {
+  const last = days.length - 1
+  const at = picked.value?.index ?? last
+  let next: number | undefined
+  if (event.key in STEPS) next = picked.value ? at + STEPS[event.key]! : last
+  else if (event.key === 'Home') next = 0
+  else if (event.key === 'End') next = last
+  else if (event.key === 'Escape') picked.value = undefined
+  else return
+  event.preventDefault()
+  if (next === undefined) return
+  picked.value = days[Math.min(Math.max(next, 0), last)]
+  // on a phone the strip scrolls along, so the lit lamp is never off screen
+  lampsEl.value
+    ?.querySelector(`[data-i="${picked.value!.index}"]`)
+    ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+}
+
 // four small signs under the total: how steady the year was, not just how busy
 const dayCount = (n: number) => (n === 1 ? t('activity.dayOne') : t('activity.dayMany', { n }))
 const week = busiestWeek(weeks)
@@ -135,13 +157,19 @@ onBeforeUnmount(() => observer?.disconnect())
           aria-hidden="true"
           >{{ months[start.month] }}</span
         >
-        <!-- one lamp per day; pointing at one shows its day below -->
+        <!-- one lamp per day; pointing at one, or walking to it with the arrows, shows it below -->
         <div
+          ref="lampsEl"
           class="runway__lamps"
-          aria-hidden="true"
+          role="group"
+          tabindex="0"
+          :aria-label="t('activity.keys')"
+          aria-describedby="runway-readout"
           @pointerover="point"
           @pointerdown="point"
           @pointerleave="leave"
+          @keydown="walk"
+          @blur="picked = undefined"
         >
           <template v-for="(week, column) in weeks" :key="column">
             <span
@@ -152,13 +180,14 @@ onBeforeUnmount(() => observer?.disconnect())
               :data-i="day?.index"
               :data-level="day?.level ?? 'none'"
               :style="{ gridColumn: column + 1, gridRow: row + 1, '--c': column }"
+              aria-hidden="true"
             />
           </template>
         </div>
       </div>
     </div>
 
-    <p class="runway__readout" aria-hidden="true">{{ readout }}</p>
+    <p id="runway-readout" class="runway__readout" aria-live="polite">{{ readout }}</p>
 
     <div class="runway__foot">
       <span class="runway__legend" aria-hidden="true">
@@ -242,6 +271,9 @@ onBeforeUnmount(() => observer?.disconnect())
 
 /* the lamps scroll sideways on a phone instead of shrinking to dots */
 .runway__strip {
+  /* room for the focus frame, which the sideways scroll would otherwise clip */
+  margin: -8px;
+  padding: 8px;
   overflow-x: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--steel) transparent;
@@ -276,6 +308,16 @@ onBeforeUnmount(() => observer?.disconnect())
   grid-template-columns: subgrid;
   grid-template-rows: repeat(7, auto);
   gap: 3px;
+}
+
+.runway__lamps:focus {
+  outline: none;
+}
+
+/* keyboard focus frames the whole field in amber, like a row of the departures board */
+.runway__lamps:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 4px;
 }
 
 /* an unlit lamp is a dark flap; lit ones glow from faint to full amber */

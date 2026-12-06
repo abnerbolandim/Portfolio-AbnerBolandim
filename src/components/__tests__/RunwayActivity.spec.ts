@@ -43,6 +43,40 @@ describe('RunwayActivity', () => {
     expect(wrapper.find('.runway__readout').text()).toMatch(/^Dia mais movimentado/)
   })
 
+  it('anda pelos dias com as setas: lado a lado é uma semana, para baixo é um dia', async () => {
+    const wrapper = mount(RunwayActivity)
+    const lamps = wrapper.find('.runway__lamps')
+    const picked = () => Number(wrapper.find('.is-picked').attributes('data-i'))
+    const last = saved.counts.length - 1
+
+    expect(lamps.attributes('tabindex')).toBe('0')
+    await lamps.trigger('keydown', { key: 'ArrowLeft' })
+    expect(picked()).toBe(last) // the first arrow starts on the newest day
+    await lamps.trigger('keydown', { key: 'ArrowLeft' })
+    expect(picked()).toBe(last - 7)
+    await lamps.trigger('keydown', { key: 'ArrowUp' })
+    expect(picked()).toBe(last - 8)
+    await lamps.trigger('keydown', { key: 'Home' })
+    expect(picked()).toBe(0)
+    await lamps.trigger('keydown', { key: 'ArrowLeft' })
+    expect(picked()).toBe(0) // the walk stops at the edges
+    await lamps.trigger('keydown', { key: 'End' })
+    expect(picked()).toBe(last)
+  })
+
+  it('Esc e sair do quadro devolvem o dia mais movimentado ao letreiro', async () => {
+    const wrapper = mount(RunwayActivity)
+    const lamps = wrapper.find('.runway__lamps')
+    const readout = () => wrapper.find('.runway__readout').text()
+    await lamps.trigger('keydown', { key: 'Home' })
+    expect(readout()).not.toMatch(/^Dia mais movimentado/)
+    await lamps.trigger('keydown', { key: 'Escape' })
+    expect(readout()).toMatch(/^Dia mais movimentado/)
+    await lamps.trigger('keydown', { key: 'End' })
+    await lamps.trigger('blur')
+    expect(readout()).toMatch(/^Dia mais movimentado/)
+  })
+
   it('dá os totais por mês para quem usa leitor de tela, nos dois idiomas', async () => {
     const wrapper = mount(RunwayActivity)
     expect(wrapper.findAll('ul.sr-only li').length).toBeGreaterThanOrEqual(12)
