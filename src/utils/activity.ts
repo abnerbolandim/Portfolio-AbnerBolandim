@@ -2,6 +2,8 @@
 export interface Activity {
   user: string
   updated: string
+  /** public repositories, as the GitHub profile counts them */
+  repos?: number
   from: string
   counts: number[]
 }
@@ -93,6 +95,30 @@ export function monthTotals(days: Day[]) {
 }
 
 export const totalOf = (days: Day[]) => days.reduce((sum, day) => sum + day.count, 0)
+
+export const activeDays = (days: Day[]) => days.filter((day) => day.count > 0).length
+
+/** the most days in a row with at least one contribution */
+export function longestStreak(days: Day[]) {
+  let best = 0
+  let run = 0
+  for (const day of days) {
+    run = day.count > 0 ? run + 1 : 0
+    best = Math.max(best, run)
+  }
+  return best
+}
+
+/** the week (a column of the grid) with the most contributions; the latest one wins a tie */
+export function busiestWeek(weeks: (Day | null)[][]) {
+  let best: { start: string; total: number } | undefined
+  for (const week of weeks) {
+    const days = week.filter((d): d is Day => d !== null)
+    const total = totalOf(days)
+    if (days[0] && (!best || total >= best.total)) best = { start: days[0].date, total }
+  }
+  return best
+}
 
 /** the busiest day; the latest one wins a tie */
 export const busiest = (days: Day[]) =>

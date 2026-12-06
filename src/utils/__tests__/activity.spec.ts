@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
+  activeDays,
   activityDays,
   busiest,
+  busiestWeek,
+  longestStreak,
   monthStarts,
   monthTotals,
   toWeeks,
@@ -54,5 +57,15 @@ describe('activity', () => {
       { month: '2026-05', total: 30 },
     ])
     expect(busiest(days)!.date).toBe('2026-05-06')
+  })
+
+  it('conta os dias com atividade e a maior sequência seguida', () => {
+    expect(activeDays(days)).toBe(7)
+    // 1, 2, 3, 4, 8 in a row, then a quiet day breaks it
+    expect(longestStreak(days)).toBe(5)
+  })
+
+  it('acha a semana mais movimentada e o domingo em que ela começa', () => {
+    expect(busiestWeek(toWeeks(days))).toEqual({ start: '2026-05-03', total: 25 })
   })
 })
