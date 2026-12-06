@@ -119,7 +119,7 @@ const statusTone = computed(() => {
         <dl class="info__facts">
           <div>
             <dt>{{ t('detail.period') }}</dt>
-            <dd>{{ formatRange(project.startedAt, project.endedAt) }}</dd>
+            <dd class="info__when">{{ formatRange(project.startedAt, project.endedAt) }}</dd>
           </div>
           <div v-if="project.collaborators?.length">
             <dt>{{ t('detail.madeWith') }}</dt>
@@ -360,6 +360,11 @@ const statusTone = computed(() => {
   font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: 0.03em;
+}
+
+/* dates read in capitals everywhere on the board, so here too */
+.info__when {
+  text-transform: uppercase;
 }
 
 .info__facts a {
