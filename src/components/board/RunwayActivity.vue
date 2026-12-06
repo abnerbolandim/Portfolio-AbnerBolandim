@@ -3,8 +3,11 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import SplitFlap from './SplitFlap.vue'
 import saved from '@/data/githubActivity.json'
 import {
+  activeDays,
   activityDays,
   busiest,
+  busiestWeek,
+  longestStreak,
   monthStarts,
   monthTotals,
   toWeeks,
@@ -22,9 +25,10 @@ const starts = monthStarts(weeks)
 const total = totalOf(days)
 const best = busiest(days)
 
-function dayLabel(date: string, withWeekday = true) {
+function dayLabel(date: string, { withWeekday = true, withYear = true } = {}) {
   const [year, month, day] = date.split('-')
-  const text = `${day} ${t('months').split(' ')[Number(month) - 1]} ${year}`
+  let text = `${day} ${t('months').split(' ')[Number(month) - 1]}`
+  if (withYear) text += ` ${year}`
   return withWeekday ? `${t('weekdays').split(' ')[weekday(date)]} ${text}` : text
 }
 
@@ -49,6 +53,26 @@ function point(event: Event) {
 function leave(event: PointerEvent) {
   if (event.pointerType === 'mouse') picked.value = undefined
 }
+
+// four small signs under the total: how steady the year was, not just how busy
+const dayCount = (n: number) => (n === 1 ? t('activity.dayOne') : t('activity.dayMany', { n }))
+const week = busiestWeek(weeks)
+const facts = computed<{ label: string; value: string; note?: string }[]>(() => [
+  ...(saved.repos ? [{ label: t('activity.repos'), value: String(saved.repos) }] : []),
+  { label: t('activity.activeDays'), value: dayCount(activeDays(days)) },
+  { label: t('activity.streak'), value: dayCount(longestStreak(days)) },
+  ...(week
+    ? [
+        {
+          label: t('activity.week'),
+          value: String(week.total),
+          note: t('activity.weekOf', {
+            date: dayLabel(week.start, { withWeekday: false, withYear: false }),
+          }),
+        },
+      ]
+    : []),
+])
 
 const months = computed(() => t('months').split(' '))
 const totals = computed(() =>
@@ -89,6 +113,16 @@ onBeforeUnmount(() => observer?.disconnect())
       />
       <span class="sr-only">{{ t('activity.total', { n: total }) }}</span>
     </p>
+
+    <dl class="runway__facts">
+      <div v-for="fact in facts" :key="fact.label">
+        <dt>{{ fact.label }}</dt>
+        <dd>
+          {{ fact.value }}
+          <small v-if="fact.note" class="runway__note">{{ fact.note }}</small>
+        </dd>
+      </div>
+    </dl>
 
     <div ref="strip" class="runway__strip">
       <div class="runway__grid" :style="{ '--weeks': weeks.length }">
@@ -133,7 +167,7 @@ onBeforeUnmount(() => observer?.disconnect())
         {{ t('activity.more') }}
       </span>
       <span class="runway__updated">{{
-        t('activity.updated', { date: dayLabel(saved.updated, false) })
+        t('activity.updated', { date: dayLabel(saved.updated, { withWeekday: false }) })
       }}</span>
     </div>
 
@@ -161,6 +195,49 @@ onBeforeUnmount(() => observer?.disconnect())
 .runway__total {
   --cell: clamp(18px, 2.6vw, 30px);
   max-width: none;
+}
+
+/* the small signs, split by hairlines like the facts strip on a project page */
+.runway__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 2px;
+  background: var(--hinge);
+}
+
+.runway__facts div {
+  padding: var(--space-2) var(--space-3);
+  background: var(--flap);
+}
+
+.runway__facts dt {
+  color: var(--letter-dim);
+  font-size: 0.8125rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.runway__facts dd {
+  margin: 2px 0 0;
+  font-size: clamp(1.125rem, 1.8vw, 1.375rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* the note moves down whole when it doesn't fit, never splitting "29 nov" */
+.runway__note {
+  display: inline-block;
+  white-space: nowrap;
+  color: var(--letter-dim);
+  font-size: 0.75em;
+  letter-spacing: 0.08em;
+}
+
+/* two by two on a phone, so the signs don't push the lamps a screen down */
+@media (max-width: 600px) {
+  .runway__facts {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 /* the lamps scroll sideways on a phone instead of shrinking to dots */

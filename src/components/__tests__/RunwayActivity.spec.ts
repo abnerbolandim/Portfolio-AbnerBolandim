@@ -12,6 +12,16 @@ describe('RunwayActivity', () => {
     expect(lamps).toHaveLength(saved.counts.length)
   })
 
+  it('mostra os quatro números do ano em letreiros', () => {
+    const facts = mount(RunwayActivity).findAll('.runway__facts dt').map((d) => d.text())
+    expect(facts).toEqual([
+      'Repositórios públicos',
+      'Dias com atividade',
+      'Maior sequência',
+      'Semana mais movimentada',
+    ])
+  })
+
   it('mostra o dia mais movimentado e troca pelo dia apontado', async () => {
     const wrapper = mount(RunwayActivity)
     const readout = wrapper.find('.runway__readout')
