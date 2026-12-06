@@ -16,10 +16,22 @@ try {
   const { contributions } = await res.json()
   if (!Array.isArray(contributions) || contributions.length < 300) throw new Error('unexpected data')
 
+  // the repo count matches the number on the GitHub profile; if it fails, the saved one stays
+  const saved = JSON.parse(readFileSync(FILE, 'utf8'))
+  let repos = saved.repos
+  try {
+    const profile = await fetch(`https://api.github.com/users/${USER}`, {
+      headers: { 'User-Agent': 'portfolio-build' },
+      signal: AbortSignal.timeout(10_000),
+    })
+    if (profile.ok) repos = (await profile.json()).public_repos ?? repos
+  } catch {}
+
   // only the counts, one per day from the first date on: small enough to ship with the page
   const data = {
     user: USER,
     updated: new Date().toISOString().slice(0, 10),
+    repos,
     from: contributions[0].date,
     counts: contributions.map((day) => day.count),
   }
