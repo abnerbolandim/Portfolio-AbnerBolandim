@@ -25,11 +25,17 @@ describe('careerRows', () => {
   })
 
   it('marca os três trabalhos fora de TI', () => {
-    expect(rows.filter((r) => r.tone === 'off').map((r) => r.place)).toEqual([
+    const visible = (place: string) => place.replace(/⁠/g, '')
+    expect(rows.filter((r) => r.tone === 'off').map((r) => visible(r.place))).toEqual([
       'Albergaria-a-Velha',
       'Vagos',
       'Vagos',
     ])
+  })
+
+  it('não deixa o nome do lugar quebrar no hífen', () => {
+    const place = rows.find((r) => r.place.includes('Albergaria'))!.place
+    expect(place).toBe('Albergaria-⁠a-⁠Velha')
   })
 
   it('não repete a escola como empresa', () => {

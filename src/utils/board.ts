@@ -11,6 +11,10 @@ function stageStatus(stage: Stage): [string, StatusTone] {
   return [t('stage.done'), 'done']
 }
 
+// an invisible word joiner after each hyphen, so "Albergaria-a-Velha" never breaks
+// at "A-" on a narrow column (the board font has no non-breaking hyphen of its own)
+const keepWhole = (place: string) => place.replace(/-/g, '-⁠')
+
 /** career stages as departures, newest first */
 export function careerRows(stages: Stage[]): DepartureRow[] {
   return [...stages].reverse().map((stage) => {
@@ -20,7 +24,7 @@ export function careerRows(stages: Stage[]): DepartureRow[] {
       time: formatMonth(stage.from),
       destination: tr(stage, 'title'),
       detail: stage.school ? undefined : stage.place.split(',')[0],
-      place: stage.city,
+      place: keepWhole(stage.city),
       status,
       tone,
     }
