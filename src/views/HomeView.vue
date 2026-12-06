@@ -15,6 +15,7 @@ import { useProjectsStore } from '@/stores/projects'
 import ProjectLookup from '@/components/projects/ProjectLookup.vue'
 import AnnounceButton from '@/components/board/AnnounceButton.vue'
 import AfterPaint from '@/components/layout/AfterPaint.vue'
+import RunwayActivity from '@/components/board/RunwayActivity.vue'
 import { arrivalRows, careerRows } from '@/utils/board'
 import { t, tr } from '@/i18n'
 
@@ -165,6 +166,19 @@ function nextFrame() {
         }}</RouterLink>
       </div>
       <ProjectLookup labelledby="featured-title" />
+    </section>
+  </AfterPaint>
+
+  <AfterPaint>
+    <section class="block" aria-labelledby="activity-title">
+      <div class="block__head">
+        <h2 id="activity-title" class="block__title">{{ t('activity.title') }}</h2>
+        <a href="https://github.com/abnerbolandim" target="_blank" rel="noopener" class="block__more">{{
+          t('activity.profile')
+        }}</a>
+      </div>
+      <p class="block__intro">{{ t('activity.intro') }}</p>
+      <RunwayActivity />
     </section>
   </AfterPaint>
 </template>
@@ -318,6 +332,13 @@ function nextFrame() {
   font-weight: 800;
   line-height: 0.9;
   letter-spacing: 0.01em;
+}
+
+.block__intro {
+  max-width: 46rem;
+  margin-bottom: var(--space-4);
+  color: var(--ink-soft);
+  font-size: 1.125rem;
 }
 
 .block__more {

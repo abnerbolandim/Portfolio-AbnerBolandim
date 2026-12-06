@@ -1,0 +1,290 @@
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import SplitFlap from './SplitFlap.vue'
+import saved from '@/data/githubActivity.json'
+import {
+  activityDays,
+  busiest,
+  monthStarts,
+  monthTotals,
+  toWeeks,
+  totalOf,
+  weekday,
+  type Day,
+} from '@/utils/activity'
+import { formatMonth } from '@/utils/date'
+import { t } from '@/i18n'
+
+// the year of GitHub activity, saved when the site was last published
+const days = activityDays(saved)
+const weeks = toWeeks(days)
+const starts = monthStarts(weeks)
+const total = totalOf(days)
+const best = busiest(days)
+
+function dayLabel(date: string, withWeekday = true) {
+  const [year, month, day] = date.split('-')
+  const text = `${day} ${t('months').split(' ')[Number(month) - 1]} ${year}`
+  return withWeekday ? `${t('weekdays').split(' ')[weekday(date)]} ${text}` : text
+}
+
+const countLabel = (n: number) =>
+  n === 0 ? t('activity.none') : t(n === 1 ? 'activity.one' : 'activity.many', { n })
+
+// the readout under the lamps: the day pointed at, or the busiest one while nothing is
+const picked = ref<Day>()
+const readout = computed(() => {
+  const day = picked.value ?? best
+  if (!day) return ''
+  const line = `${dayLabel(day.date)} · ${countLabel(day.count)}`
+  return picked.value ? line : `${t('activity.busiest')}: ${line}`
+})
+
+function point(event: Event) {
+  const lamp = (event.target as HTMLElement).closest<HTMLElement>('[data-i]')
+  if (lamp) picked.value = days[Number(lamp.dataset.i)]
+}
+
+// a finger "leaves" as soon as it lifts, so only the mouse puts the busiest day back
+function leave(event: PointerEvent) {
+  if (event.pointerType === 'mouse') picked.value = undefined
+}
+
+const months = computed(() => t('months').split(' '))
+const totals = computed(() =>
+  monthTotals(days).map((m) => `${formatMonth(m.month)}: ${countLabel(m.total)}`),
+)
+
+// the newest weeks are on the right; on a phone the strip opens there
+const strip = ref<HTMLElement>()
+// the lamps come on in a sweep, left to right, the first time the board is seen
+const plate = ref<HTMLElement>()
+const lights = ref<'wait' | 'go' | 'done'>('done')
+let observer: IntersectionObserver | undefined
+
+onMounted(() => {
+  if (strip.value) strip.value.scrollLeft = strip.value.scrollWidth
+  if (typeof IntersectionObserver === 'undefined') return
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+  lights.value = 'wait'
+  observer = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry?.isIntersecting) return
+      lights.value = 'go'
+      observer?.disconnect()
+    },
+    { threshold: 0.4 },
+  )
+  observer.observe(plate.value!)
+})
+onBeforeUnmount(() => observer?.disconnect())
+</script>
+
+<template>
+  <div ref="plate" class="runway" :data-lights="lights">
+    <p class="runway__total">
+      <SplitFlap
+        :segments="[{ text: String(total), amber: true }, { text: t('activity.period') }]"
+        when="visible"
+      />
+      <span class="sr-only">{{ t('activity.total', { n: total }) }}</span>
+    </p>
+
+    <div ref="strip" class="runway__strip">
+      <div class="runway__grid" :style="{ '--weeks': weeks.length }">
+        <span
+          v-for="start in starts"
+          :key="start.column"
+          class="runway__month"
+          :class="{ 'is-last': start.column > weeks.length - 4 }"
+          :style="{ gridColumn: start.column + 1 }"
+          aria-hidden="true"
+          >{{ months[start.month] }}</span
+        >
+        <!-- one lamp per day; pointing at one shows its day below -->
+        <div
+          class="runway__lamps"
+          aria-hidden="true"
+          @pointerover="point"
+          @pointerdown="point"
+          @pointerleave="leave"
+        >
+          <template v-for="(week, column) in weeks" :key="column">
+            <span
+              v-for="(day, row) in week"
+              :key="`${column}-${row}`"
+              class="runway__lamp"
+              :class="{ 'is-picked': day && picked?.index === day.index }"
+              :data-i="day?.index"
+              :data-level="day?.level ?? 'none'"
+              :style="{ gridColumn: column + 1, gridRow: row + 1, '--c': column }"
+            />
+          </template>
+        </div>
+      </div>
+    </div>
+
+    <p class="runway__readout" aria-hidden="true">{{ readout }}</p>
+
+    <div class="runway__foot">
+      <span class="runway__legend" aria-hidden="true">
+        {{ t('activity.less') }}
+        <span v-for="level in 5" :key="level" class="runway__lamp" :data-level="level - 1" />
+        {{ t('activity.more') }}
+      </span>
+      <span class="runway__updated">{{
+        t('activity.updated', { date: dayLabel(saved.updated, false) })
+      }}</span>
+    </div>
+
+    <ul class="sr-only" :aria-label="t('activity.months')">
+      <li v-for="line in totals" :key="line">{{ line }}</li>
+    </ul>
+  </div>
+</template>
+
+<style scoped>
+/* a black field in a steel frame, like the other boards */
+.runway {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--board);
+  border: 6px solid var(--steel);
+  box-shadow: inset 0 0 0 2px var(--hinge);
+  color: var(--letter);
+  font-family: var(--font-board);
+  /* a weight the page already loads, so the board brings no extra font file */
+  font-weight: 700;
+}
+
+.runway__total {
+  --cell: clamp(18px, 2.6vw, 30px);
+  max-width: none;
+}
+
+/* the lamps scroll sideways on a phone instead of shrinking to dots */
+.runway__strip {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--steel) transparent;
+}
+
+.runway__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--weeks), minmax(10px, 1fr));
+  gap: 6px 3px;
+  min-width: calc(var(--weeks) * 13px);
+}
+
+.runway__month {
+  grid-row: 1;
+  color: var(--letter-dim);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* the current month sits flush with the right edge instead of running past it */
+.runway__month.is-last {
+  grid-column-end: -1 !important;
+  justify-self: end;
+}
+
+.runway__lamps {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  grid-template-rows: repeat(7, auto);
+  gap: 3px;
+}
+
+/* an unlit lamp is a dark flap; lit ones glow from faint to full amber */
+.runway__lamp {
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: var(--flap);
+}
+
+.runway__lamp[data-level='none'] {
+  background: transparent;
+}
+
+.runway__lamp[data-level='1'] {
+  background: color-mix(in srgb, var(--amber) 30%, var(--flap));
+}
+
+.runway__lamp[data-level='2'] {
+  background: color-mix(in srgb, var(--amber) 55%, var(--flap));
+}
+
+.runway__lamp[data-level='3'] {
+  background: color-mix(in srgb, var(--amber) 80%, var(--flap));
+}
+
+.runway__lamp[data-level='4'] {
+  background: var(--amber);
+  box-shadow: 0 0 6px rgb(245 166 35 / 0.45);
+}
+
+.runway__lamp.is-picked {
+  outline: 2px solid var(--letter);
+  outline-offset: 1px;
+}
+
+.runway__readout {
+  max-width: none;
+  min-height: 1.5em;
+  color: var(--amber);
+  font-size: clamp(1rem, 1.6vw, 1.25rem);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.runway__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  color: var(--letter-dim);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.runway__legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.runway__legend .runway__lamp {
+  width: 12px;
+}
+
+/* lights on: a sweep from the oldest week to the newest, once */
+.runway[data-lights='wait'] .runway__lamps .runway__lamp:not([data-level='0'], [data-level='none']) {
+  opacity: 0;
+}
+
+.runway[data-lights='go'] .runway__lamps .runway__lamp:not([data-level='0'], [data-level='none']) {
+  animation: light-up 240ms var(--ease-out) both;
+  animation-delay: calc(var(--c) * 14ms);
+}
+
+@keyframes light-up {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .runway {
+    padding: var(--space-4);
+  }
+}
+</style>
