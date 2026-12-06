@@ -1,0 +1,26 @@
+name: Daily refresh
+
+# republishes the site once a day, so the GitHub activity board on the home stays current;
+# the Vercel deploy hook is a secret of the repository, never part of the code
+on:
+  schedule:
+    - cron: '0 9 * * *' # 06:00 in Brasília
+  workflow_dispatch:
+
+# nothing in the repository is read or written
+permissions: {}
+
+jobs:
+  redeploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask Vercel for a new deploy
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "VERCEL_DEPLOY_HOOK is not set yet; nothing to do."
+            exit 0
+          fi
+          curl --fail --silent --show-error -X POST "$HOOK" > /dev/null
+          echo "Deploy requested."
