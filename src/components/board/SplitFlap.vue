@@ -287,6 +287,22 @@ onBeforeUnmount(() => {
   content: attr(data-c);
 }
 
+/* paper gets the words once, as plain text, instead of the drawn letters */
+@media print {
+  .flaps__row {
+    display: none;
+  }
+
+  .flaps .sr-only {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+}
+
 @keyframes fall {
   to {
     transform: rotateX(-90deg);

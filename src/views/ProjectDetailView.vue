@@ -11,6 +11,7 @@ import { CATEGORY_LABELS, type Project } from '@/types/project'
 import { t, tr } from '@/i18n'
 import { projectRows } from '@/utils/board'
 import { formatMonth, formatRange } from '@/utils/date'
+import { SITE } from '@/utils/head'
 
 const props = defineProps<{ slug: string }>()
 const store = useProjectsStore()
@@ -64,6 +65,8 @@ async function share() {
   clearTimeout(sharedTimer)
   sharedTimer = setTimeout(() => (shared.value = false), 2400)
 }
+
+const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
 
 const statusTone = computed(() => {
   const status = project.value?.status
@@ -176,6 +179,22 @@ const statusTone = computed(() => {
           </button>
           <p class="sr-only" aria-live="polite">{{ shared ? t('detail.linkCopied') : '' }}</p>
         </div>
+
+        <!-- paper can't follow a button, so the addresses are written out -->
+        <dl class="info__print">
+          <div v-if="project.demoUrl">
+            <dt>{{ t('detail.printLive') }}</dt>
+            <dd>{{ bare(project.demoUrl) }}</dd>
+          </div>
+          <div v-if="project.repositoryUrl">
+            <dt>{{ t('detail.printCode') }}</dt>
+            <dd>{{ bare(project.repositoryUrl) }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('detail.printPage') }}</dt>
+            <dd>{{ bare(`${SITE}/projetos/${project.slug}`) }}</dd>
+          </div>
+        </dl>
       </aside>
     </div>
 
@@ -505,6 +524,81 @@ const statusTone = computed(() => {
 
 .missing .gate {
   margin-top: 0;
+}
+
+.info__print {
+  display: none;
+}
+
+/* the printed page: the facts and the picture, black on white, addresses written out */
+@media print {
+  .detail__back,
+  .info__links,
+  .xray-block,
+  .detail__group,
+  .detail__pager {
+    display: none;
+  }
+
+  .gate {
+    border: 0;
+    border-bottom: 1px solid var(--steel);
+    box-shadow: none;
+  }
+
+  .gate__title {
+    padding: 0;
+    color: var(--ink);
+    font-family: var(--font-board);
+    font-size: 2.5rem;
+    font-weight: 800;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .gate__strip,
+  .info__facts div {
+    border-color: #ccc;
+  }
+
+  .gate__strip div {
+    padding-inline: 0;
+  }
+
+  .detail__summary {
+    max-width: none;
+    margin-top: var(--space-4);
+    font-size: 1.125rem;
+  }
+
+  .info__facts div {
+    padding-inline: 0;
+    break-inside: avoid;
+  }
+
+  .info__print {
+    display: grid;
+    gap: var(--space-1);
+    margin: var(--space-3) 0 0;
+    break-inside: avoid;
+  }
+
+  .info__print div {
+    display: flex;
+    gap: 0.5em;
+  }
+
+  .info__print dt {
+    font-weight: 700;
+  }
+
+  .info__print dt::after {
+    content: ':';
+  }
+
+  .info__print dd {
+    margin: 0;
+  }
 }
 
 @media (max-width: 860px) {

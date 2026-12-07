@@ -144,6 +144,29 @@ onBeforeUnmount(() => observer?.disconnect())
   }
 }
 
+/* on paper: the picture alone, shown even if the TV never scrolled into view */
+@media print {
+  .screen {
+    break-inside: avoid;
+  }
+
+  .screen__set {
+    border: 1px solid #ccc;
+    outline: 0;
+  }
+
+  .screen__set::after,
+  .screen__static,
+  .screen__label {
+    display: none;
+  }
+
+  [data-power] .screen__image {
+    opacity: 1;
+    animation: none;
+  }
+}
+
 @keyframes static {
   0% {
     opacity: 0.85;
