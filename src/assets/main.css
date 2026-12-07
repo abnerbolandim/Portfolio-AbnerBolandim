@@ -212,3 +212,48 @@ main.container {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* on paper the lights go off: black on white, and only what a CV needs */
+@media print {
+  :root,
+  :root[data-night] {
+    color-scheme: light;
+
+    --alu: #fff;
+    --alu-hi: #fff;
+    --alu-lo: #ccc;
+    --steel: #999;
+    --board: #fff;
+    --letter: #000;
+    --letter-dim: #444;
+    --ink: #000;
+    --ink-soft: #444;
+  }
+
+  @page {
+    margin: 14mm 16mm;
+  }
+
+  body {
+    background: none;
+    font-size: 11pt;
+  }
+
+  .container,
+  main.container {
+    max-width: none;
+    padding: 0;
+  }
+
+  /* the controls and the games stay on the screen */
+  .skip-link,
+  .header__nav,
+  .header__lang,
+  .footer,
+  .lost__bag,
+  .miles-toast,
+  .miles-sign,
+  .secret {
+    display: none !important;
+  }
+}

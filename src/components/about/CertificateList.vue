@@ -113,6 +113,26 @@ const groups = order
   text-underline-offset: 0.35em;
 }
 
+@media print {
+  .certs__area {
+    padding: 0;
+  }
+
+  .certs li {
+    break-inside: avoid;
+    font-size: 1.0625rem;
+  }
+
+  .certs li a {
+    padding-block: 0;
+  }
+
+  /* the credentials live online; paper only needs the list */
+  .certs__all {
+    display: none;
+  }
+}
+
 @media (max-width: 600px) {
   .certs__group {
     grid-template-columns: 1fr;

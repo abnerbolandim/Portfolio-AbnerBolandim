@@ -12,6 +12,7 @@ import { career, education } from '@/data/career'
 import { t, tr } from '@/i18n'
 import { profile } from '@/data/profile'
 import { formatRange } from '@/utils/date'
+import { SITE } from '@/utils/head'
 import type { Seat } from '@/utils/seats'
 import { ref } from 'vue'
 
@@ -19,6 +20,13 @@ import { ref } from 'vue'
 // the seat picked on the map goes onto the boarding pass
 const seat = ref<Seat>()
 const jobs = career.filter((s) => !s.school).reverse()
+
+// on paper a link can't be clicked, so the address itself is printed
+const bare = (href: string) => href.replace(/^(mailto:|https:\/\/(www\.)?)/, '')
+const printed = [
+  ...profile.contacts.map((c) => ({ label: c.label, text: bare(c.href) })),
+  { label: 'Portfolio', text: bare(SITE) },
+]
 </script>
 
 <template>
@@ -120,6 +128,11 @@ const jobs = career.filter((s) => !s.school).reverse()
         </p>
         <SeatMap v-model="seat" />
         <BoardingPass :seat="seat" />
+        <ul class="contact__print">
+          <li v-for="c in printed" :key="c.label">
+            <strong>{{ c.label }}</strong> {{ c.text }}
+          </li>
+        </ul>
       </div>
     </section>
   </AfterPaint>
@@ -291,6 +304,70 @@ const jobs = career.filter((s) => !s.school).reverse()
   font-size: clamp(1.25rem, 2vw, 1.625rem);
   font-weight: 500;
   line-height: 1.3;
+}
+
+.contact__print {
+  display: none;
+}
+
+/* the printed CV: plain dates, no boards, and the contact as addresses */
+@media print {
+  .about__title {
+    font-size: 2.5rem;
+  }
+
+  .about__route,
+  .about__cv,
+  .about__trip,
+  .gate,
+  .cabin,
+  .pass-wrap {
+    display: none;
+  }
+
+  .about__intro {
+    max-width: none;
+    margin-top: var(--space-4);
+    font-size: 1rem;
+  }
+
+  .block {
+    margin-top: var(--space-6);
+    padding-top: var(--space-3);
+    border-top-width: 1px;
+  }
+
+  .block__title {
+    break-after: avoid;
+  }
+
+  .entry {
+    break-inside: avoid;
+  }
+
+  .entry__when,
+  .entry.is-current .entry__when,
+  .skills dt {
+    padding: 0;
+    background: none;
+    color: var(--ink);
+  }
+
+  .entry__title {
+    font-size: 1.25rem;
+  }
+
+  .contact__text {
+    margin-bottom: var(--space-3);
+    font-size: 1rem;
+  }
+
+  .contact__print {
+    display: grid;
+    gap: var(--space-1);
+    padding: 0;
+    list-style: none;
+  }
 }
 
 @media (max-width: 760px) {

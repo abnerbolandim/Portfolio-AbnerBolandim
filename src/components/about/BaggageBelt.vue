@@ -388,6 +388,46 @@ onBeforeUnmount(() => observer?.disconnect())
   }
 }
 
+/* on paper the bags become a plain list, even ones that never rode in on screen */
+@media print {
+  .belt__hint,
+  .belt__open,
+  .bag__count,
+  .bag::before {
+    display: none;
+  }
+
+  .belt__row {
+    break-inside: avoid;
+  }
+
+  .belt__area {
+    padding: 0;
+  }
+
+  .belt__track {
+    min-height: 0;
+    padding: 0;
+    gap: 0 0.4em;
+    background: none;
+    border: 0;
+  }
+
+  .belt .bag {
+    min-height: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--ink);
+    opacity: 1;
+    animation: none;
+  }
+
+  .bag:not(:last-child)::after {
+    content: ' ·';
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .belt__open {
     transition: none;
