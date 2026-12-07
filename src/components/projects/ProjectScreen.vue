@@ -2,6 +2,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { monitorStatic } from '@/audio/flapSound'
 import { t } from '@/i18n'
+import { screenSrcset } from '@/utils/screens'
 
 defineProps<{ image: string; title: string; alt: string }>()
 
@@ -31,8 +32,11 @@ onBeforeUnmount(() => observer?.disconnect())
 <template>
   <figure ref="tv" class="screen" :data-power="power">
     <div class="screen__set">
+      <!-- on phones the TV spans the page less its margins and frame -->
       <img
         :src="image"
+        :srcset="screenSrcset(image)"
+        sizes="(max-width: 860px) calc(100vw - 52px), 640px"
         :alt="alt"
         width="1280"
         height="800"

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { t } from '@/i18n'
+import { screenSrcset } from '@/utils/screens'
 
 defineProps<{
   image: string
@@ -14,7 +15,15 @@ defineProps<{
   <div class="monitor" :style="{ transform: `translate(${x}px, ${y}px)` }" aria-hidden="true">
     <div class="monitor__set">
       <div class="monitor__screen">
-        <img :src="image" alt="" width="1280" height="800" class="monitor__image" />
+        <img
+          :src="image"
+          :srcset="screenSrcset(image)"
+          sizes="360px"
+          alt=""
+          width="1280"
+          height="800"
+          class="monitor__image"
+        />
         <span :key="image" class="monitor__static" />
       </div>
       <p class="monitor__label">
