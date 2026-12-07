@@ -103,6 +103,25 @@ const totals = computed(() =>
 
 // the newest weeks are on the right; on a phone the strip opens there
 const strip = ref<HTMLElement>()
+// a faded edge wherever more weeks hide past the side, so a phone shows it can be dragged
+const hidden = ref({ left: false, right: false })
+let edgeFrame = 0
+
+function measureEdges() {
+  edgeFrame = 0
+  const s = strip.value
+  if (!s) return
+  // the strip keeps 8px of room for the focus frame; scrolling within it hides no lamps
+  const room = 10
+  hidden.value = {
+    left: s.scrollLeft > room,
+    right: s.scrollLeft + s.clientWidth < s.scrollWidth - room,
+  }
+}
+
+const onStripMove = () => {
+  if (!edgeFrame) edgeFrame = requestAnimationFrame(measureEdges)
+}
 // the lamps come on in a sweep, left to right, the first time the board is seen
 const plate = ref<HTMLElement>()
 const lights = ref<'wait' | 'go' | 'done'>('done')
@@ -110,6 +129,8 @@ let observer: IntersectionObserver | undefined
 
 onMounted(() => {
   if (strip.value) strip.value.scrollLeft = strip.value.scrollWidth
+  measureEdges()
+  window.addEventListener('resize', onStripMove, { passive: true })
   if (typeof IntersectionObserver === 'undefined') return
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
   lights.value = 'wait'
@@ -123,7 +144,11 @@ onMounted(() => {
   )
   observer.observe(plate.value!)
 })
-onBeforeUnmount(() => observer?.disconnect())
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  cancelAnimationFrame(edgeFrame)
+  window.removeEventListener('resize', onStripMove)
+})
 </script>
 
 <template>
@@ -146,7 +171,11 @@ onBeforeUnmount(() => observer?.disconnect())
       </div>
     </dl>
 
-    <div ref="strip" class="runway__strip">
+    <div
+      class="runway__window"
+      :class="{ 'has-left': hidden.left, 'has-right': hidden.right }"
+    >
+    <div ref="strip" class="runway__strip" @scroll.passive="onStripMove">
       <div class="runway__grid" :style="{ '--weeks': weeks.length }">
         <span
           v-for="start in starts"
@@ -185,6 +214,7 @@ onBeforeUnmount(() => observer?.disconnect())
           </template>
         </div>
       </div>
+    </div>
     </div>
 
     <p id="runway-readout" class="runway__readout" aria-live="polite">{{ readout }}</p>
@@ -267,6 +297,41 @@ onBeforeUnmount(() => observer?.disconnect())
   .runway__facts {
     grid-template-columns: 1fr 1fr;
   }
+}
+
+/* the faded edges sit over the strip and let touches through to it */
+.runway__window {
+  position: relative;
+  /* a grid item grows to its content unless told it may shrink; the strip inside scrolls instead */
+  min-width: 0;
+}
+
+.runway__window::before,
+.runway__window::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -8px;
+  bottom: -8px;
+  width: 40px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.runway__window::before {
+  left: -8px;
+  background: linear-gradient(to right, var(--board), transparent);
+}
+
+.runway__window::after {
+  right: -8px;
+  background: linear-gradient(to left, var(--board), transparent);
+}
+
+.runway__window.has-left::before,
+.runway__window.has-right::after {
+  opacity: 1;
 }
 
 /* the lamps scroll sideways on a phone instead of shrinking to dots */

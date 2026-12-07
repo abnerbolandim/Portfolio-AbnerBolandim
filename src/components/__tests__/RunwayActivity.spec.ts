@@ -77,6 +77,30 @@ describe('RunwayActivity', () => {
     expect(readout()).toMatch(/^Dia mais movimentado/)
   })
 
+  it('esmaece a borda do lado onde ainda há semanas escondidas', async () => {
+    const wrapper = mount(RunwayActivity)
+    const strip = wrapper.find('.runway__strip')
+    const box = wrapper.find('.runway__window')
+    // a phone-sized window over a strip three times wider
+    Object.defineProperty(strip.element, 'clientWidth', { value: 300, configurable: true })
+    Object.defineProperty(strip.element, 'scrollWidth', { value: 900, configurable: true })
+    const scrollTo = async (x: number) => {
+      strip.element.scrollLeft = x
+      await strip.trigger('scroll')
+      await new Promise(requestAnimationFrame)
+    }
+
+    await scrollTo(600)
+    expect(box.classes()).toEqual(['runway__window', 'has-left'])
+    await scrollTo(300)
+    expect(box.classes()).toEqual(['runway__window', 'has-left', 'has-right'])
+    await scrollTo(0)
+    expect(box.classes()).toEqual(['runway__window', 'has-right'])
+    // the 8px kept for the focus frame hides no lamps, so it fades nothing
+    await scrollTo(8)
+    expect(box.classes()).toEqual(['runway__window', 'has-right'])
+  })
+
   it('dá os totais por mês para quem usa leitor de tela, nos dois idiomas', async () => {
     const wrapper = mount(RunwayActivity)
     expect(wrapper.findAll('ul.sr-only li').length).toBeGreaterThanOrEqual(12)
