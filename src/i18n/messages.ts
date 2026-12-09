@@ -183,7 +183,7 @@ export const pt = {
   'hero.since': 'Desde 2020',
   'next.time': 'Agora',
   'next.destination': 'Próximo destino: a sua equipe',
-  'next.detail': 'Vaga de dev ou projeto freelance',
+  'next.detail': 'Vaga de dev júnior',
   'next.place': 'A definir',
   'next.boarding': 'Embarque',
   'next.talk': 'Fale comigo',
@@ -383,7 +383,7 @@ export const pt = {
   'about.certificates': 'Certificados',
   'about.contact': 'Contato',
   'about.contactText':
-    'Aberto a vagas de desenvolvimento e a projetos freelance. Escolha o canal que preferir.',
+    'Aberto a vagas de dev júnior: remoto, híbrido ou presencial na região de Campinas. Escolha o canal que preferir.',
 
   'certs.all': 'Ver todos com as credenciais no LinkedIn',
   'gate.label': 'Portão',
@@ -626,7 +626,7 @@ export const en: Messages = {
   'hero.since': 'Since 2020',
   'next.time': 'Now',
   'next.destination': 'Next stop: your team',
-  'next.detail': 'A dev role or a freelance project',
+  'next.detail': 'A junior dev role',
   'next.place': 'To be decided',
   'next.boarding': 'Boarding',
   'next.talk': 'Get in touch',
@@ -827,7 +827,7 @@ export const en: Messages = {
   'about.certificates': 'Certificates',
   'about.contact': 'Contact',
   'about.contactText':
-    'Open to developer roles and freelance projects. Pick whichever channel suits you.',
+    'Open to junior developer roles: remote, or hybrid or on-site around Campinas, Brazil. Pick whichever channel suits you.',
 
   'certs.all': 'See them all with credentials on LinkedIn',
   'gate.label': 'Gate',
