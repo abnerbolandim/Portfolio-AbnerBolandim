@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { matchJobs, matchProjects } from '../checkin'
+import { checkinLink, matchJobs, matchProjects, parseCheckin } from '../checkin'
 import { projects } from '@/data/projects'
 import { career } from '@/data/career'
 
@@ -43,5 +43,36 @@ describe('checkin', () => {
       'Desenvolvedor Full Stack Júnior',
       'Estágio em Desenvolvimento Full Stack',
     ])
+  })
+})
+
+describe('link de check-in', () => {
+  it('lê as respostas do link, com acento, em inglês ou fora de ordem', () => {
+    const all = { area: 'fullstack', tech: 'csharp', mode: 'remote' }
+    expect(parseCheckin('fullstack-csharp-remoto')).toEqual(all)
+    expect(parseCheckin('Remote_CSHARP,fullstack')).toEqual(all)
+    expect(parseCheckin('mobile-flutter-híbrido')).toEqual({
+      area: 'mobile',
+      tech: 'flutter',
+      mode: 'hybrid',
+    })
+  })
+
+  it('ignora o que não conhece e aceita link incompleto', () => {
+    expect(parseCheckin('backend-cobol-lua')).toEqual({ area: 'backend' })
+    expect(parseCheckin('')).toEqual({})
+    expect(parseCheckin(undefined)).toEqual({})
+  })
+
+  it('monta o link que abre a home já respondida', () => {
+    const link = checkinLink('https://abnerbolandim.vercel.app', 'frontend', 'vue', 'onsite')
+    expect(link).toBe(
+      'https://abnerbolandim.vercel.app/?checkin=frontend-vue-presencial#checkin-pass',
+    )
+    expect(parseCheckin(new URL(link).searchParams.get('checkin'))).toEqual({
+      area: 'frontend',
+      tech: 'vue',
+      mode: 'onsite',
+    })
   })
 })

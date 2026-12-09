@@ -63,3 +63,39 @@ export function matchJobs(tech: Tech, career: Stage[]) {
     .filter((s) => TECH_WORDS[tech].some((w) => `${s.title} ${s.note ?? ''}`.includes(w)))
     .reverse()
 }
+
+export interface Answers {
+  area?: Area
+  tech?: Tech
+  mode?: Mode
+}
+
+// the work mode goes in the link in Portuguese; the English ids work too
+const MODE_WORDS: Record<Mode, string> = {
+  remote: 'remoto',
+  hybrid: 'hibrido',
+  onsite: 'presencial',
+}
+
+/** a ready-made check-in from a link, e.g. ?checkin=fullstack-csharp-remoto; unknown words are skipped */
+export function parseCheckin(value: string | null | undefined): Answers {
+  const answers: Answers = {}
+  const words = (value ?? '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .split(/[^a-z0-9]+/)
+  for (const word of words) {
+    if ((AREAS as string[]).includes(word)) answers.area = word as Area
+    else if ((TECHS as string[]).includes(word)) answers.tech = word as Tech
+    else {
+      const mode = MODES.find((m) => m === word || MODE_WORDS[m] === word)
+      if (mode) answers.mode = mode
+    }
+  }
+  return answers
+}
+
+/** the link that opens the home page with these answers already in */
+export const checkinLink = (site: string, area: Area, tech: Tech, mode: Mode) =>
+  `${site}/?checkin=${area}-${tech}-${MODE_WORDS[mode]}#checkin-pass`

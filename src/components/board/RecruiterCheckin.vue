@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
-import { RouterLink } from 'vue-router'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
 import { lang, t, tr } from '@/i18n'
 import type { Messages } from '@/i18n/messages'
 import { projects } from '@/data/projects'
@@ -8,20 +8,25 @@ import { career } from '@/data/career'
 import { profile } from '@/data/profile'
 import { earn } from '@/utils/miles'
 import { formatRange } from '@/utils/date'
+import { SITE } from '@/utils/head'
 import {
   AREAS,
   MODES,
   TECHS,
+  checkinLink,
   matchJobs,
   matchProjects,
+  parseCheckin,
   type Area,
   type Mode,
   type Tech,
 } from '@/utils/checkin'
 
-const area = ref<Area>()
-const tech = ref<Tech>()
-const mode = ref<Mode>()
+// a link like ?checkin=fullstack-csharp-remoto arrives with the answers already in
+const ready = parseCheckin(String(useRoute().query.checkin ?? ''))
+const area = ref<Area | undefined>(ready.area)
+const tech = ref<Tech | undefined>(ready.tech)
+const mode = ref<Mode | undefined>(ready.mode)
 
 const done = computed(() => !!(area.value && tech.value && mode.value))
 const pass = ref<HTMLElement>()
@@ -48,6 +53,22 @@ const cv = computed(() => profile.cv.find((c) => c.lang.startsWith(lang.value)) 
 function again() {
   area.value = tech.value = mode.value = undefined
 }
+
+// the same pass as a link, to send along with an application
+const copied = ref(false)
+let copiedTimer: ReturnType<typeof setTimeout> | undefined
+async function copyLink() {
+  if (!area.value || !tech.value || !mode.value) return
+  try {
+    await navigator.clipboard.writeText(checkinLink(SITE, area.value, tech.value, mode.value))
+  } catch {
+    return // no clipboard access: nothing to confirm
+  }
+  copied.value = true
+  clearTimeout(copiedTimer)
+  copiedTimer = setTimeout(() => (copied.value = false), 2400)
+}
+onBeforeUnmount(() => clearTimeout(copiedTimer))
 
 const questions = [
   { name: 'area', legend: 'checkin.area', options: AREAS, model: area },
@@ -77,7 +98,7 @@ const questions = [
     </form>
 
     <!-- the pass prints as soon as the third answer is in -->
-    <div ref="pass" class="checkin__pass" aria-live="polite">
+    <div id="checkin-pass" ref="pass" class="checkin__pass" aria-live="polite">
       <p v-if="!done" class="checkin__waiting">{{ t('checkin.waiting') }}</p>
       <template v-else>
         <p class="checkin__ready">
@@ -121,7 +142,10 @@ const questions = [
             @click="earn('cv')"
             >{{ t('checkin.cv') }}</a
           >
-          <button type="button" class="checkin__again" @click="again">
+          <button type="button" class="checkin__plain checkin__copy" @click="copyLink">
+            {{ copied ? t('checkin.copied') : t('checkin.copy') }}
+          </button>
+          <button type="button" class="checkin__plain checkin__again" @click="again">
             {{ t('checkin.again') }}
           </button>
         </div>
@@ -226,6 +250,8 @@ const questions = [
   border: 6px solid var(--steel);
   box-shadow: inset 0 0 0 2px var(--hinge);
   color: var(--letter);
+  /* a shared link lands here; side by side, the section title stays in view above */
+  scroll-margin-top: 8rem;
 }
 
 .checkin__waiting {
@@ -312,7 +338,7 @@ const questions = [
   margin-top: var(--space-2);
 }
 
-.checkin__again {
+.checkin__plain {
   min-height: 44px;
   padding: 0 var(--space-2);
   border: 0;
@@ -328,13 +354,17 @@ const questions = [
   cursor: pointer;
 }
 
-.checkin__again:hover {
+.checkin__plain:hover {
   color: var(--letter);
 }
 
 @media (max-width: 860px) {
   .checkin {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .checkin__pass {
+    scroll-margin-top: var(--space-4);
   }
 }
 
