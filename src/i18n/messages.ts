@@ -187,6 +187,9 @@ export const pt = {
   'next.place': 'A definir',
   'next.boarding': 'Embarque',
   'next.talk': 'Fale comigo',
+  'next.offDuty': 'Fora do turno',
+  'next.leaveNote': 'Deixe recado',
+  'next.detailNight': 'Vaga de dev júnior · respondo a partir das {hour}h',
 
   'projects.title': 'Projetos',
   'projects.intro': 'Do primeiro site feito na ETEC ao KodaPet. Os mais novos vêm primeiro.',
@@ -626,6 +629,9 @@ export const en: Messages = {
   'next.place': 'To be decided',
   'next.boarding': 'Boarding',
   'next.talk': 'Get in touch',
+  'next.offDuty': 'Off duty',
+  'next.leaveNote': 'Leave a note',
+  'next.detailNight': 'A junior dev role · replies from {hour} am, Brasília time',
 
   'projects.title': 'Projects',
   'projects.intro': 'From my first site at ETEC to KodaPet. Newest first.',

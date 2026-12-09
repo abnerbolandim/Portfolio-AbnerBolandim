@@ -18,6 +18,7 @@ import AfterPaint from '@/components/layout/AfterPaint.vue'
 import RunwayActivity from '@/components/board/RunwayActivity.vue'
 import RecruiterCheckin from '@/components/board/RecruiterCheckin.vue'
 import { arrivalRows, careerRows } from '@/utils/board'
+import { brasiliaHour, nextRow, offDuty } from '@/utils/shift'
 import { t, tr } from '@/i18n'
 
 const store = useProjectsStore()
@@ -25,9 +26,16 @@ const playIntro = !introPlayed
 introPlayed = true
 
 // the top row is the open seat: the next destination is the reader's team
-const NEXT_STATUS = ['next.boarding', 'next.talk'] as const
-const nextStatus = ref(0)
+const nextStatus = ref<0 | 1>(0)
 let swap: ReturnType<typeof setTimeout> | undefined
+
+// at night in Brasília the row says when I'm back; checked each minute while open
+const offShift = ref(offDuty(brasiliaHour()))
+let shiftCheck: ReturnType<typeof setInterval> | undefined
+onMounted(
+  () => (shiftCheck = setInterval(() => (offShift.value = offDuty(brasiliaHour())), 60_000)),
+)
+onBeforeUnmount(() => clearInterval(shiftCheck))
 
 onMounted(() => {
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
@@ -40,16 +48,7 @@ onMounted(() => {
 onBeforeUnmount(() => clearTimeout(swap))
 
 const departures = computed<DepartureRow[]>(() => [
-  {
-    id: 'next',
-    time: t('next.time'),
-    destination: t('next.destination'),
-    detail: t('next.detail'),
-    place: t('next.place'),
-    status: t(NEXT_STATUS[nextStatus.value]!),
-    tone: 'now',
-    to: '/sobre#contato',
-  },
+  nextRow(offShift.value, nextStatus.value),
   ...careerRows(career),
 ])
 
