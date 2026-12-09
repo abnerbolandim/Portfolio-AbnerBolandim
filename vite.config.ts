@@ -9,6 +9,7 @@ import { projects } from './src/data/projects'
 import { SITE } from './src/utils/head'
 import { pt } from './src/i18n/messages'
 import { llmsText } from './src/utils/llms'
+import { pageDates } from './scripts/lastmod'
 
 // link previews (LinkedIn, WhatsApp) don't run the app, they only read the first html.
 // so each page gets its own copy of index.html with its own title, text and picture.
@@ -77,7 +78,12 @@ function sitemap(): Plugin {
     apply: 'build',
     generateBundle() {
       const paths = ['/', '/projetos', '/sobre', ...projects.map((p) => `/projetos/${p.slug}`)]
-      const urls = paths.map((path) => `  <url><loc>${SITE}${path}</loc></url>`)
+      // lastmod only where git knows the date, so search engines can trust it
+      const dates = pageDates(projects.map((p) => p.slug))
+      const urls = paths.map((path) => {
+        const lastmod = dates[path] ? `<lastmod>${dates[path]}</lastmod>` : ''
+        return `  <url><loc>${SITE}${path}</loc>${lastmod}</url>`
+      })
       // the same site in plain text, for AI assistants (llmstxt.org)
       this.emitFile({ type: 'asset', fileName: 'llms.txt', source: llmsText() })
       this.emitFile({
