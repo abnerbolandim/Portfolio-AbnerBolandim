@@ -41,13 +41,27 @@ export function shallowCutoffs(git: Git = runGit) {
   }
 }
 
-/** a shallow clone of the public repo tries to fetch the rest; if it can't, dates are skipped */
-export function deepen(git: Git = runGit) {
-  try {
-    if (git(['rev-parse', '--is-shallow-repository']).trim() === 'true')
-      git(['fetch', '--unshallow', '--quiet'])
-  } catch {
-    // offline or no remote: the cut-off check above keeps wrong dates out
+// the repo is public, so its history can be fetched without a login
+export const PUBLIC_REPO = 'https://github.com/abnerbolandim/Portfolio-AbnerBolandim.git'
+
+/** a shallow clone fetches the rest of the history; if it can't, dates are skipped */
+export function deepen(git: Git = runGit, sources = ['', PUBLIC_REPO]) {
+  const shallow = () => {
+    try {
+      return git(['rev-parse', '--is-shallow-repository']).trim() === 'true'
+    } catch {
+      return false
+    }
+  }
+  // the build's own remote first, then the public url. a fetch with no remote at all
+  // "succeeds" without fetching, so the check runs again after each try
+  for (const source of sources) {
+    if (!shallow()) return
+    try {
+      git(['fetch', '--unshallow', '--quiet', ...(source ? [source] : [])])
+    } catch {
+      // if every try fails, the cut-off check keeps wrong dates out
+    }
   }
 }
 

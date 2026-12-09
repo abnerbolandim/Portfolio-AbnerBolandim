@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { lastChange, newest, pageDates, type Git } from '../lastmod'
+import { PUBLIC_REPO, deepen, lastChange, newest, pageDates, type Git } from '../lastmod'
 
 // a pretend git: answers log with the hash/date set for the first path it sees
 function fakeGit(log: Record<string, string>, shallow = false): Git {
@@ -42,5 +42,51 @@ describe('lastmod', () => {
     expect(dates['/']).toBe('2026-12-09')
     expect(dates['/projetos/kanban-js']).toBe('2025-03-01')
     expect(dates['/projetos/koda-landing']).toBe('2026-07-10')
+  })
+})
+
+// a shallow clone whose remote fails (or does nothing) until the public url is used
+function shallowClone(ownRemote: 'fails' | 'does nothing') {
+  let shallow = true
+  const fetches: string[][] = []
+  const git: Git = (args) => {
+    if (args[0] === 'rev-parse') return String(shallow)
+    fetches.push(args)
+    if (args.includes(PUBLIC_REPO)) shallow = false
+    else if (ownRemote === 'fails') throw new Error('no remote')
+    return ''
+  }
+  return { git, fetches }
+}
+
+describe('deepen', () => {
+  it.each(['fails', 'does nothing'] as const)(
+    'quando o remoto do build %s, busca no repositório público',
+    (ownRemote) => {
+      const { git, fetches } = shallowClone(ownRemote)
+      deepen(git)
+      expect(fetches).toEqual([
+        ['fetch', '--unshallow', '--quiet'],
+        ['fetch', '--unshallow', '--quiet', PUBLIC_REPO],
+      ])
+    },
+  )
+
+  it('se o remoto do build resolve, nem tenta o público', () => {
+    let shallow = true
+    const fetches: string[][] = []
+    deepen((args) => {
+      if (args[0] === 'rev-parse') return String(shallow)
+      fetches.push(args)
+      shallow = false
+      return ''
+    })
+    expect(fetches).toEqual([['fetch', '--unshallow', '--quiet']])
+  })
+
+  it('clone completo não busca nada', () => {
+    const calls: string[][] = []
+    deepen((args) => (calls.push(args), 'false'))
+    expect(calls).toHaveLength(1)
   })
 })
