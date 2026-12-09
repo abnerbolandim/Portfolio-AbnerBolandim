@@ -3,7 +3,7 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import MilesCard from '../layout/MilesCard.vue'
 import MilesToast from '../layout/MilesToast.vue'
-import { earn, resetMiles } from '@/utils/miles'
+import { FEATS, arrivals, earn, resetMiles, type Feat } from '@/utils/miles'
 import { milesPing } from '@/audio/flapSound'
 
 vi.mock('@/audio/flapSound', async (importOriginal) => ({
@@ -48,17 +48,7 @@ describe('MilesCard', () => {
 
   it('abre a Sala VIP no nível Ouro', async () => {
     const wrapper = mount(MilesCard, { global: { plugins: [router] } })
-    for (const feat of [
-      'secret',
-      'contact',
-      'cv',
-      'xray',
-      'departures',
-      'projects',
-      'project',
-      'journey',
-    ] as const)
-      earn(feat)
+    for (const feat of Object.keys(FEATS) as Feat[]) earn(feat)
     await openCard(wrapper)
     expect(wrapper.find('.vip').text()).toContain('Sala VIP liberada')
   })
@@ -82,6 +72,9 @@ describe('MilesToast', () => {
   it('toca um sinal para cada conquista, com uma nota a mais ao subir de categoria', async () => {
     vi.useFakeTimers()
     vi.mocked(milesPing).mockClear()
+    // 400 already on the card, then three more: the third one reaches Silver at 1000
+    for (const feat of ['departures', 'projects', 'project', 'journey'] as const) earn(feat)
+    arrivals.value = []
     const wrapper = mount(MilesToast)
     earn('secret')
     earn('contact')

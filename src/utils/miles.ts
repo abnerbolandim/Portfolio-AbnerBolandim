@@ -29,10 +29,11 @@ export const FEATS = {
 } as const
 export type Feat = keyof typeof FEATS
 
+// gold takes nearly every feat on the list, or a hidden one found along the way
 export const TIERS = [
   { name: 'bronze', from: 0 },
-  { name: 'silver', from: 600 },
-  { name: 'gold', from: 1200 },
+  { name: 'silver', from: 1000 },
+  { name: 'gold', from: 2200 },
 ] as const
 export type Tier = (typeof TIERS)[number]['name']
 
