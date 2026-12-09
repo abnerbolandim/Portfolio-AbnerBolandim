@@ -194,6 +194,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'kanban-js',
+    image: '/projetos/kanban-js.webp',
     title: 'Kanban',
     summary: 'Quadro Kanban em JavaScript puro.',
     description: 'Quadro Kanban feito com HTML, CSS e JavaScript puro.',
@@ -207,6 +208,7 @@ export const projects: Project[] = [
     status: 'concluido',
     startedAt: '2023-03',
     repositoryUrl: gh('KanbanJS'),
+    demoUrl: 'https://abnerbolandim.github.io/KanbanJS/',
   },
   {
     slug: 'orcamento-pessoal',
@@ -377,6 +379,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'mercado-preso',
+    image: '/projetos/mercado-preso.webp',
     title: 'Mercado Preso',
     summary: 'Site didático sobre golpes em compras, feito na ETEC.',
     description:
@@ -393,6 +396,7 @@ export const projects: Project[] = [
     startedAt: '2022-09',
     endedAt: '2022-11',
     repositoryUrl: gh('MercadoPreso'),
+    demoUrl: 'https://abnerbolandim.github.io/MercadoPreso/',
   },
   {
     slug: 'quiz-flutter',
