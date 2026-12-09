@@ -256,6 +256,7 @@ main.container {
   .lost__bag,
   .miles-toast,
   .miles-sign,
+  .frequent,
   .secret {
     display: none !important;
   }
