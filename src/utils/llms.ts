@@ -7,6 +7,7 @@ import { projects } from '../data/projects'
 import { certificates } from '../data/certificates'
 import { pt } from '../i18n/messages'
 import { SITE } from './head'
+import { MODES } from './checkin'
 
 const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
 const month = (ym: string) => `${MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`
@@ -24,6 +25,12 @@ export function llmsText() {
     '',
     ...profile.about.flatMap((p) => [p, '']),
     `Site em português, com versão em inglês no botão EN. Currículo em PDF: ${SITE}${profile.cv[0]!.href} (português) e ${SITE}${profile.cv[1]!.href} (inglês).`,
+    '',
+    // the same answers the recruiter check-in gives on the home page
+    '## Disponibilidade',
+    '',
+    `- ${label('checkin.level')}`,
+    ...MODES.map((m) => `- ${label(`checkin.modeYes.${m}`)}`),
     '',
     '## Contato',
     '',

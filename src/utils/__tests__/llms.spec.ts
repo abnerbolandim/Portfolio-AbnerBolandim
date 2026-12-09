@@ -7,8 +7,21 @@ describe('llms.txt', () => {
 
   it('segue o formato: nome, resumo e as seções', () => {
     expect(text.startsWith('# Abner Bolandim\n\n> ')).toBe(true)
-    for (const section of ['Contato', 'Páginas', 'Experiência', 'Formação', 'Competências', 'Projetos', 'Certificados'])
+    for (const section of ['Disponibilidade', 'Contato', 'Páginas', 'Experiência', 'Formação', 'Competências', 'Projetos', 'Certificados'])
       expect(text).toContain(`\n## ${section}\n`)
+  })
+
+  it('diz o nível e onde posso trabalhar, igual ao check-in', () => {
+    const block = text.split('## Disponibilidade\n\n')[1]!.split('\n\n')[0]
+    expect(block).toBe(
+      [
+        '- Nível: júnior.',
+        '- Remoto: disponível.',
+        "- Híbrido: disponível na região de Campinas, Americana e Piracicaba. Moro em Santa Bárbara d'Oeste.",
+        "- Presencial: disponível na região de Campinas, Americana e Piracicaba. Moro em Santa Bárbara d'Oeste.",
+      ].join('\n'),
+    )
+    expect(text).not.toMatch(/freela/i)
   })
 
   it('lista todo projeto com o link da sua página', () => {
