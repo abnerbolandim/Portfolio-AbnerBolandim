@@ -4,7 +4,7 @@ import { MOTIVES, TAKEN, mailLink, seatAt } from '../seats'
 describe('mapa de assentos', () => {
   it('cada fileira é um motivo', () => {
     expect(seatAt(0, 'A')).toEqual({ code: '1A', motive: 'job' })
-    expect(seatAt(3, 'D')).toEqual({ code: '4D', motive: 'chat' })
+    expect(seatAt(1, 'D')).toEqual({ code: '2D', motive: 'chat' })
   })
 
   it('toda fileira tem assento livre', () => {

@@ -20,13 +20,13 @@ describe('SeatMap', () => {
     vi.stubGlobal('localStorage', { getItem: () => null, setItem() {}, removeItem() {} })
     resetMiles()
     const wrapper = mount(Contact)
-    await wrapper.find('input[value="2C"]').setValue(true)
+    await wrapper.find('input[value="1C"]').setValue(true)
 
-    expect(wrapper.find('.pass__band').text()).toContain('AB 2026 · 2C')
-    expect(wrapper.find('.cabin__picked').text()).toContain('Assento 2C')
+    expect(wrapper.find('.pass__band').text()).toContain('AB 2026 · 1C')
+    expect(wrapper.find('.cabin__picked').text()).toContain('Assento 1C')
     const href = decodeURIComponent(wrapper.find('.pass__email').attributes('href')!)
-    expect(href).toContain('subject=Contato pelo portfólio · Estágio')
-    expect(href).toContain('body=Olá, Abner! Vi seu portfólio e temos uma vaga de estágio aberta.')
+    expect(href).toContain('subject=Contato pelo portfólio · Vaga efetiva')
+    expect(href).toContain('body=Olá, Abner! Vi seu portfólio e tenho uma vaga que pode combinar com você.')
     expect(earned.value).toContain('seat')
   })
 
