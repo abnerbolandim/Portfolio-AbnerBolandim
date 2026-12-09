@@ -25,6 +25,7 @@ export const FEATS = {
   lost: 250,
   tower: 150,
   frequent: 150,
+  checkin: 150,
 } as const
 export type Feat = keyof typeof FEATS
 

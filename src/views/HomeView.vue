@@ -16,6 +16,7 @@ import ProjectLookup from '@/components/projects/ProjectLookup.vue'
 import AnnounceButton from '@/components/board/AnnounceButton.vue'
 import AfterPaint from '@/components/layout/AfterPaint.vue'
 import RunwayActivity from '@/components/board/RunwayActivity.vue'
+import RecruiterCheckin from '@/components/board/RecruiterCheckin.vue'
 import { arrivalRows, careerRows } from '@/utils/board'
 import { t, tr } from '@/i18n'
 
@@ -130,6 +131,15 @@ function nextFrame() {
   </section>
 
   <!-- below the fold: built just after the top has painted on first load -->
+  <!-- like at the airport: check-in first, then the departures -->
+  <AfterPaint>
+    <section id="check-in" class="block" aria-labelledby="checkin-title">
+      <h2 id="checkin-title" class="block__title">{{ t('checkin.title') }}</h2>
+      <p class="block__intro">{{ t('checkin.intro') }}</p>
+      <RecruiterCheckin />
+    </section>
+  </AfterPaint>
+
   <AfterPaint>
     <section class="block" aria-labelledby="departures-title">
       <h2 id="departures-title" class="block__title">{{ t('home.departures') }}</h2>
