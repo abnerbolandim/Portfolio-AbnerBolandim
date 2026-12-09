@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { flapClick } from '@/audio/flapSound'
 import { t } from '@/i18n'
 import { earn } from '@/utils/miles'
+import { towerOpen } from '@/utils/tower'
 
 const STORAGE_KEY = 'shortcuts'
 const router = useRouter()
@@ -85,6 +86,10 @@ function onKey(event: KeyboardEvent) {
     event.preventDefault()
     close()
     search()
+  } else if (event.key.toLowerCase() === 't' && !event.shiftKey) {
+    event.preventDefault()
+    close()
+    towerOpen.value = true
   } else if (event.key === ']') {
     event.preventDefault()
     if (dialog.value?.open) close()
@@ -122,6 +127,10 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
         <div>
           <dt><kbd>/</kbd></dt>
           <dd>{{ t('keys.search') }}</dd>
+        </div>
+        <div>
+          <dt><kbd>T</kbd></dt>
+          <dd>{{ t('keys.tower') }}</dd>
         </div>
         <div>
           <dt><kbd>]</kbd></dt>

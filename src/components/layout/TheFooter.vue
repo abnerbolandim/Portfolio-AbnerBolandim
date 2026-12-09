@@ -2,6 +2,7 @@
 import StationClock from '@/components/board/StationClock.vue'
 import PassportStrip from '@/components/layout/PassportStrip.vue'
 import KeyboardShortcuts from '@/components/layout/KeyboardShortcuts.vue'
+import ControlTower from '@/components/layout/ControlTower.vue'
 import NightSwitch from '@/components/layout/NightSwitch.vue'
 import { profile } from '@/data/profile'
 import { t } from '@/i18n'
@@ -50,6 +51,7 @@ async function copyEmail(contact: { href: string; text: string }) {
         >
       </nav>
       <p class="sr-only" aria-live="polite">{{ copied ? t('contact.emailCopied') : '' }}</p>
+      <ControlTower />
       <KeyboardShortcuts />
       <NightSwitch class="footer__night" />
       <span class="footer__years">2020 — {{ year }}</span>
