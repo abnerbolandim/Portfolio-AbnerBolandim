@@ -4,8 +4,8 @@ import { RouterLink } from 'vue-router'
 import { t, tr } from '@/i18n'
 import { projects } from '@/data/projects'
 import saved from '@/data/githubActivity.json'
-import { earn } from '@/utils/miles'
-import { readVisit, saveVisit, today, welcome, type Welcome } from '@/utils/frequent'
+import { FEATS, earn, earned } from '@/utils/miles'
+import { readVisit, saveVisit, today, trip, welcome, type Welcome } from '@/utils/frequent'
 
 const news = ref<Welcome>()
 const shown = ref(false)
@@ -36,6 +36,8 @@ const sinceLabel = computed(() => {
 
 const close = () => (shown.value = false)
 
+const mine = computed(() => trip(earned.value))
+
 // the newest few by name; the rest wait on the projects page
 const LISTED = 3
 </script>
@@ -45,7 +47,12 @@ const LISTED = 3
     <aside v-if="shown && news" class="frequent" role="status" :aria-label="t('frequent.label')">
       <div class="frequent__head">
         <p class="frequent__title">{{ t('frequent.title') }}</p>
-        <button type="button" class="frequent__close" :aria-label="t('frequent.close')" @click="close">
+        <button
+          type="button"
+          class="frequent__close"
+          :aria-label="t('frequent.close')"
+          @click="close"
+        >
           ✕
         </button>
       </div>
@@ -78,6 +85,23 @@ const LISTED = 3
         }}
       </p>
       <p v-if="!news.fresh.length && !news.contributions">{{ t('frequent.quiet') }}</p>
+
+      <!-- and the visitor's own trip: what they found and what is still out there -->
+      <div class="frequent__trip">
+        <p>{{ t('frequent.found', { n: mine.found, total: mine.total }) }}</p>
+        <template v-if="mine.next.length">
+          <p class="frequent__dim">{{ t('frequent.tryNext') }}</p>
+          <ul class="frequent__list">
+            <li v-for="feat in mine.next" :key="feat" class="frequent__next">
+              <span>{{ t(`miles.feat.${feat}`) }}</span>
+              <span class="frequent__pts">+{{ FEATS[feat] }}</span>
+            </li>
+          </ul>
+        </template>
+        <p v-else class="frequent__dim">
+          {{ mine.found < mine.total ? t('frequent.allFound') : t('frequent.everything') }}
+        </p>
+      </div>
     </aside>
   </Transition>
 </template>
@@ -148,6 +172,31 @@ const LISTED = 3
   display: grid;
   padding: 0;
   list-style: none;
+}
+
+.frequent__trip {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 2px solid var(--hinge);
+}
+
+.frequent__dim {
+  color: var(--letter-dim);
+  font-size: 0.875rem;
+  letter-spacing: 0.14em;
+}
+
+.frequent__next {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: 2px;
+}
+
+.frequent__pts {
+  color: var(--amber);
+  font-variant-numeric: tabular-nums;
 }
 
 .frequent__list a {

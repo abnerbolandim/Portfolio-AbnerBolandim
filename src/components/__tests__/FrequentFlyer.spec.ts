@@ -3,6 +3,7 @@ import { mount, type VueWrapper } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import FrequentFlyer from '../layout/FrequentFlyer.vue'
 import { projects } from '@/data/projects'
+import { FEATS, earn, resetMiles, type Feat } from '@/utils/miles'
 
 const store = new Map<string, string>()
 let wrapper: VueWrapper
@@ -20,6 +21,7 @@ beforeEach(() => {
   })
   vi.useFakeTimers()
   vi.setSystemTime(new Date(2026, 11, 9, 10))
+  resetMiles()
 })
 afterEach(() => {
   wrapper?.unmount()
@@ -43,7 +45,20 @@ describe('FrequentFlyer', () => {
     await vi.advanceTimersByTimeAsync(1500)
     expect(wrapper.find('.frequent__since').text()).toBe('Última visita: 1 dez')
     expect(wrapper.find('.frequent__list').text()).toBe('Kanban')
+    // the visitor's own trip: the return itself already counts as one find
+    expect(wrapper.find('.frequent__trip').text()).toContain('Sua viagem: 1 de')
+    expect(wrapper.find('.frequent__trip').text()).toContain('Achar a mala extraviada+250')
     await wrapper.find('.frequent__close').trigger('click')
     expect(wrapper.find('.frequent').exists()).toBe(false)
+  })
+})
+
+describe('FrequentFlyer, viagem completa', () => {
+  it('quem achou tudo ganha um parabéns em vez de sugestões', async () => {
+    for (const feat of Object.keys(FEATS) as Feat[]) earn(feat)
+    store.set('frequent', JSON.stringify({ last: '2026-12-01', seen: projects.map((p) => p.slug) }))
+    setup()
+    await vi.advanceTimersByTimeAsync(1500)
+    expect(wrapper.find('.frequent__trip').text()).toContain('Viagem completa')
   })
 })

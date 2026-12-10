@@ -3,6 +3,7 @@
 import type { Project } from '@/types/project'
 import type { Activity } from './activity'
 import { activityDays } from './activity'
+import { FEATS, type Feat } from './miles'
 
 const KEY = 'frequent'
 
@@ -61,4 +62,20 @@ export function welcome(
     .filter((d) => d.date > previous.last)
     .reduce((sum, d) => sum + d.count, 0)
   return { since: previous.last, fresh, contributions }
+}
+
+export interface Trip {
+  found: number
+  total: number
+  /** the richest feats still open, so the visitor knows where to go next */
+  next: Feat[]
+}
+
+/** the visitor's own side of the welcome: how much of the board they found so far */
+export function trip(earned: Feat[], count = 2): Trip {
+  const feats = Object.keys(FEATS) as Feat[]
+  // the secret board stays a secret, even here
+  const open = feats.filter((f) => f !== 'secret' && !earned.includes(f))
+  const next = open.sort((a, b) => FEATS[b] - FEATS[a]).slice(0, count)
+  return { found: feats.filter((f) => earned.includes(f)).length, total: feats.length, next }
 }
