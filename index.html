@@ -12,10 +12,11 @@
         var saved = localStorage.getItem('night')
         if (saved === 'on' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches))
           document.documentElement.setAttribute('data-night', '')
-        // the green lamps bought in the miles shop
-        var shop = JSON.parse(localStorage.getItem('shop') || '{}')
-        if (shop.on && shop.on.indexOf('green') > -1)
-          document.documentElement.setAttribute('data-green', '')
+        // what was bought in the miles shop and changes the page
+        var on = (JSON.parse(localStorage.getItem('shop') || '{}').on || []).filter(function (i) {
+          return i === 'green' || i === 'blue' || i === 'gold'
+        })
+        if (on.length) document.documentElement.setAttribute('data-shop', on.join(' '))
       } catch (e) {}
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">

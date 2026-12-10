@@ -12,7 +12,8 @@ const dialog = ref<HTMLDialogElement>()
 const shown = ref(false)
 const feats = Object.keys(FEATS) as Feat[]
 
-const padded = computed(() => String(miles.value).padStart(4, '0'))
+// what's left to spend; the tier and the road to the next one count every mile ever earned
+const padded = computed(() => String(balance.value).padStart(4, '0'))
 const progress = computed(() => {
   const next = nextTier.value
   return next ? Math.min(100, (miles.value / next.from) * 100) : 100

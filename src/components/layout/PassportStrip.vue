@@ -159,8 +159,8 @@ watch(visited, land)
 }
 
 .is-stamped .passport__stamp {
-  border: 2px solid var(--signal-red);
-  color: var(--signal-red);
+  border: 2px solid var(--stamp-ink);
+  color: var(--stamp-ink);
   rotate: var(--tilt);
   animation: thunk 200ms var(--ease-out);
 }

@@ -25,6 +25,7 @@
   --amber: #f5a623;
   --amber-hover: #ffb940;
   --signal-red: #e0574a;
+  --stamp-ink: var(--signal-red);
   /* dark ink stays dark at night: text on amber and on the paper pass */
   --dark-ink: #16171a;
   --dark-ink-soft: #464a50;
@@ -63,10 +64,19 @@
   --ink-soft: #a4a7ad;
 }
 
-/* bought in the miles shop: green lamps, like an older board */
-:root[data-green] {
+/* bought in the miles shop: other lamp colours, and gold ink for the passport */
+:root[data-shop~='green'] {
   --amber: #5fd38a;
   --amber-hover: #84e2a7;
+}
+
+:root[data-shop~='blue'] {
+  --amber: #6cc4ff;
+  --amber-hover: #93d4ff;
+}
+
+:root[data-shop~='gold'] {
+  --stamp-ink: #f2c14e;
 }
 
 *,

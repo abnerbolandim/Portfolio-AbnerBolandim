@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import SplitFlap from '@/components/board/SplitFlap.vue'
 import { chime } from '@/audio/flapSound'
+import { wearing } from '@/utils/shop'
 import { lang, t } from '@/i18n'
 import { earn } from '@/utils/miles'
 import { litByChar, litByTime, spokenLine, wordTimings } from '@/utils/announce'
@@ -66,6 +67,8 @@ function speak() {
   const voice = voiceFor(code)
   if (voice) line.voice = voice
   line.rate = RATE
+  // the captain's voice from the miles shop: same words, lower
+  if (wearing('captain')) line.pitch = 0.6
   line.onstart = () => {
     startedAt = performance.now()
   }

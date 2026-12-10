@@ -6,10 +6,17 @@ export const ITEMS = {
   green: 400,
   clack: 300,
   sticker: 300,
+  blue: 500,
+  captain: 400,
+  gold: 500,
 } as const
 export type Item = keyof typeof ITEMS
 
 const KEY = 'shop'
+// one board, one lamp colour: putting one on takes the other off
+const LAMPS: Item[] = ['green', 'blue']
+// what the page itself shows; index.html sets these before the first paint
+const LOOKS: Item[] = ['green', 'blue', 'gold']
 const isItem = (value: unknown): value is Item => typeof value === 'string' && value in ITEMS
 
 function load(): { bought: Item[]; on: Item[] } {
@@ -41,26 +48,31 @@ function save() {
   } catch {
     // the purchase just won't survive a reload
   }
-  // the board colour is a page attribute, like night; index.html sets it before the first paint
-  root?.toggleAttribute('data-green', equipped.value.includes('green'))
+  const looks = equipped.value.filter((i) => LOOKS.includes(i))
+  if (looks.length) root?.setAttribute('data-shop', looks.join(' '))
+  else root?.removeAttribute('data-shop')
 }
 
 export const canBuy = (item: Item) => !bought.value.includes(item) && balance.value >= ITEMS[item]
+
+function putOn(item: Item) {
+  const others = LAMPS.includes(item) ? LAMPS : []
+  equipped.value = [...equipped.value.filter((i) => !others.includes(i)), item]
+}
 
 /** buying puts the item on straight away */
 export function buy(item: Item) {
   if (!canBuy(item)) return false
   bought.value = [...bought.value, item]
-  equipped.value = [...equipped.value, item]
+  putOn(item)
   save()
   return true
 }
 
 export function toggle(item: Item) {
   if (!bought.value.includes(item)) return
-  equipped.value = equipped.value.includes(item)
-    ? equipped.value.filter((i) => i !== item)
-    : [...equipped.value, item]
+  if (equipped.value.includes(item)) equipped.value = equipped.value.filter((i) => i !== item)
+  else putOn(item)
   save()
 }
 
@@ -75,5 +87,5 @@ export function resetShop() {
   } catch {
     // nothing saved
   }
-  root?.removeAttribute('data-green')
+  root?.removeAttribute('data-shop')
 }

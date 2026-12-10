@@ -112,8 +112,10 @@ describe('MilesCard free shop', () => {
     await lights.trigger('click')
     expect(lights.attributes('aria-checked')).toBe('false')
     expect(wrapper.text()).toContain('Comprado: Luzes verdes no painel')
-    // the miles on the card count everything earned, spent or not
-    expect(wrapper.find('.miles-sign').text()).toContain('0550')
+    // the price comes off the miles shown, but the tier doesn't drop
+    expect(wrapper.find('.miles-sign').text()).toContain('0150')
+    expect(wrapper.find('.miles-sign__tier').text()).toBe('Bronze')
+    expect(wrapper.text()).toContain('Ganhe mais 450 milhas para Prata')
     resetShop()
   })
 })

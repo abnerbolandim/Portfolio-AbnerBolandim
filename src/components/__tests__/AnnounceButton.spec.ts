@@ -3,10 +3,12 @@ import { mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import AnnounceButton from '../board/AnnounceButton.vue'
 import { earned, resetMiles } from '@/utils/miles'
+import { equipped } from '@/utils/shop'
 
 class Utterance {
   lang = ''
   rate = 1
+  pitch = 1
   volume = 1
   voice: unknown = null
   onstart?: () => void
@@ -55,6 +57,15 @@ async function setup() {
 }
 
 describe('AnnounceButton', () => {
+  it('fala com a voz de comandante, mais grave, quando ela foi comprada', async () => {
+    equipped.value = ['captain']
+    const { said, tick, wrapper } = await setup()
+    await tick(1200)
+    expect(said[1]!.pitch).toBe(0.6)
+    equipped.value = []
+    wrapper.unmount()
+  })
+
   it('destrava a voz no próprio toque, como os celulares exigem', async () => {
     const { said, wrapper } = await setup()
     expect(said).toHaveLength(1)
@@ -67,6 +78,7 @@ describe('AnnounceButton', () => {
     await tick(1200)
     const line = said[1]!
     expect(line.lang).toBe('pt-BR')
+    expect(line.pitch).toBe(1)
     expect(line.text).toContain('Abner Bolandim')
     const total = document.querySelectorAll('.caption__word').length
     expect(lit()).toBeLessThan(total)

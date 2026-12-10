@@ -1,6 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { earn, miles, resetMiles, tier, type Feat } from '../miles'
-import { balance, bought, buy, canBuy, equipped, resetShop, spent, toggle, wearing } from '../shop'
+import { FEATS, earn, miles, resetMiles, tier, type Feat } from '../miles'
+import {
+  ITEMS,
+  type Item,
+  balance,
+  bought,
+  buy,
+  canBuy,
+  equipped,
+  resetShop,
+  spent,
+  toggle,
+  wearing,
+} from '../shop'
 
 let store: Map<string, string>
 beforeEach(() => {
@@ -35,7 +47,7 @@ describe('free shop', () => {
     expect(balance.value).toBe(650)
     expect(miles.value).toBe(1050)
     expect(tier.value).toBe('silver')
-    expect(document.documentElement.hasAttribute('data-green')).toBe(true)
+    expect(document.documentElement.getAttribute('data-shop')).toBe('green')
   })
 
   it('não compra o mesmo item duas vezes', () => {
@@ -50,10 +62,59 @@ describe('free shop', () => {
     buy('green')
     toggle('green')
     expect(wearing('green')).toBe(false)
-    expect(document.documentElement.hasAttribute('data-green')).toBe(false)
+    expect(document.documentElement.hasAttribute('data-shop')).toBe(false)
     expect(JSON.parse(store.get('shop')!)).toEqual({ bought: ['green'], on: [] })
     toggle('green')
     expect(equipped.value).toEqual(['green'])
+  })
+
+  it('uma cor de luz por vez: ligar a azul apaga a verde', () => {
+    earnAll(
+      'contact',
+      'cv',
+      'xray',
+      'departures',
+      'projects',
+      'project',
+      'journey',
+      'night',
+      'sound',
+    )
+    buy('green')
+    buy('blue')
+    expect(equipped.value).toEqual(['blue'])
+    toggle('green')
+    expect(equipped.value).toEqual(['green'])
+    expect(document.documentElement.getAttribute('data-shop')).toBe('green')
+  })
+
+  it('só marca na página o que muda a página', () => {
+    earnAll(
+      'contact',
+      'cv',
+      'xray',
+      'departures',
+      'projects',
+      'project',
+      'journey',
+      'night',
+      'sound',
+    )
+    buy('captain')
+    buy('gold')
+    expect(document.documentElement.getAttribute('data-shop')).toBe('gold')
+  })
+
+  it('a loja inteira cabe nas milhas que dá para ganhar, e comprar tudo não tira o Ouro', () => {
+    const all = Object.values(FEATS).reduce((sum, n) => sum + n, 0)
+    const shop = Object.values(ITEMS).reduce((sum, n) => sum + n, 0)
+    expect(shop).toBeLessThanOrEqual(all)
+
+    earnAll(...(Object.keys(FEATS) as Feat[]))
+    expect(tier.value).toBe('gold')
+    for (const item of Object.keys(ITEMS) as Item[]) expect(buy(item)).toBe(true)
+    expect(balance.value).toBe(all - shop)
+    expect(tier.value).toBe('gold')
   })
 
   it('não liga o que não foi comprado', () => {
