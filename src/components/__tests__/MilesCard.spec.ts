@@ -5,6 +5,7 @@ import MilesCard from '../layout/MilesCard.vue'
 import MilesToast from '../layout/MilesToast.vue'
 import { FEATS, arrivals, earn, resetMiles, type Feat } from '@/utils/miles'
 import { milesPing } from '@/audio/flapSound'
+import { resetShop } from '@/utils/shop'
 
 vi.mock('@/audio/flapSound', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/audio/flapSound')>()),
@@ -85,5 +86,34 @@ describe('MilesToast', () => {
     vi.advanceTimersByTime((2600 + 220) * 2)
     await wrapper.vm.$nextTick()
     expect(vi.mocked(milesPing).mock.calls).toEqual([[false], [false], [true]])
+  })
+})
+
+describe('MilesCard free shop', () => {
+  it('mostra o saldo, bloqueia o que não dá para pagar e compra o que dá', async () => {
+    resetShop()
+    for (const feat of ['contact', 'cv', 'xray'] as Feat[]) earn(feat)
+    const wrapper = mount(MilesCard, { global: { plugins: [router] } })
+    await openCard(wrapper)
+    expect(wrapper.find('.shop__balance').text()).toContain('550')
+
+    const buttons = wrapper.findAll('.shop__btn--buy')
+    // 400 for the lights, 300 each for the rest: all of them fit in 550
+    expect(buttons.every((b) => b.attributes('disabled') === undefined)).toBe(true)
+    await buttons[0]!.trigger('click')
+    expect(milesPing).toHaveBeenCalled()
+    expect(wrapper.find('.shop__balance').text()).toContain('150')
+
+    const lights = wrapper.find('[role="switch"]')
+    expect(lights.attributes('aria-checked')).toBe('true')
+    expect(wrapper.findAll('.shop__btn--buy')[0]!.attributes('disabled')).toBeDefined()
+    expect(wrapper.text()).toContain('Faltam 150')
+
+    await lights.trigger('click')
+    expect(lights.attributes('aria-checked')).toBe('false')
+    expect(wrapper.text()).toContain('Comprado: Luzes verdes no painel')
+    // the miles on the card count everything earned, spent or not
+    expect(wrapper.find('.miles-sign').text()).toContain('0550')
+    resetShop()
   })
 })

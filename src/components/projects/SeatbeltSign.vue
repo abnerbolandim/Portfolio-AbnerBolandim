@@ -123,7 +123,7 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   color: var(--dark-ink);
   opacity: 1;
   cursor: pointer;
-  box-shadow: 0 0 18px rgb(245 166 35 / 0.55);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--amber) 55%, transparent);
   animation: lamp-on 600ms steps(1, end);
 }
 

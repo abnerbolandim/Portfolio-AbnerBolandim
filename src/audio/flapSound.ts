@@ -1,5 +1,6 @@
 import { ref } from 'vue'
 import { earn } from '@/utils/miles'
+import { wearing } from '@/utils/shop'
 
 const STORAGE_KEY = 'sound'
 
@@ -53,11 +54,13 @@ export function flapClick() {
   source.buffer = click
   const tone = ctx.createBiquadFilter()
   tone.type = 'bandpass'
-  tone.frequency.value = 1800 + Math.random() * 1200
-  tone.Q.value = 1.2
+  // the old board from the shop has heavier flaps: a lower, deeper clack
+  const old = wearing('clack')
+  tone.frequency.value = old ? 650 + Math.random() * 450 : 1800 + Math.random() * 1200
+  tone.Q.value = old ? 2.4 : 1.2
   const volume = ctx.createGain()
   // the clatter fades as it goes, so it ends softly
-  volume.gain.value = 0.08 * (1 - (age / BURST) * 0.7)
+  volume.gain.value = (old ? 0.13 : 0.08) * (1 - (age / BURST) * 0.7)
   source.connect(tone).connect(volume).connect(ctx.destination)
   source.start(now)
 }

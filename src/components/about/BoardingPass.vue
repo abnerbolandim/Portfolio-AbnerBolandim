@@ -5,6 +5,7 @@ import { flapClick } from '@/audio/flapSound'
 import { t } from '@/i18n'
 import { stamp } from '@/utils/passport'
 import { earn } from '@/utils/miles'
+import { wearing } from '@/utils/shop'
 import { mailLink, type Seat } from '@/utils/seats'
 
 const props = defineProps<{ seat?: Seat }>()
@@ -167,6 +168,13 @@ async function savePass() {
         </dl>
 
         <span class="pass__barcode" aria-hidden="true" />
+
+        <!-- a souvenir from the miles shop, stuck over the barcode where it hides no text -->
+        <span v-if="wearing('sticker')" class="pass__sticker" aria-hidden="true">
+          <span>{{ t('shop.stickerTop') }}</span>
+          <b>✈</b>
+          <span>{{ t('shop.stickerBottom') }}</span>
+        </span>
       </div>
 
       <div class="pass__stub">
@@ -238,6 +246,7 @@ async function savePass() {
 }
 
 .pass__main {
+  position: relative;
   display: grid;
   align-content: start;
   min-width: 0;
@@ -469,6 +478,37 @@ async function savePass() {
   translate: -50% -50%;
   rotate: -8deg;
   mix-blend-mode: multiply;
+}
+
+.pass__sticker {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-1);
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 4.75rem;
+  aspect-ratio: 1;
+  border: 2px dashed var(--dark-ink);
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow:
+    0 0 0 4px var(--amber),
+    0 6px 12px -6px rgb(0 0 0 / 0.5);
+  color: var(--dark-ink);
+  font-family: var(--font-board);
+  font-size: 0.625rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  pointer-events: none;
+  rotate: 12deg;
+}
+
+.pass__sticker b {
+  font-size: 1.5rem;
+  line-height: 1;
 }
 
 .stamp-enter-active {

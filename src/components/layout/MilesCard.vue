@@ -2,9 +2,10 @@
 import { computed, nextTick, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import SplitFlap from '@/components/board/SplitFlap.vue'
-import { flapClick } from '@/audio/flapSound'
+import { flapClick, milesPing } from '@/audio/flapSound'
 import { t } from '@/i18n'
 import { FEATS, earned, miles, nextTier, tier, type Feat } from '@/utils/miles'
+import { ITEMS, balance, bought, buy, canBuy, toggle, wearing, type Item } from '@/utils/shop'
 
 const dialog = ref<HTMLDialogElement>()
 // the contents only exist while it's open, so the page starts up without building them
@@ -26,6 +27,21 @@ async function open() {
   flapClick()
 }
 const close = () => dialog.value?.close()
+
+const items = Object.keys(ITEMS) as Item[]
+// read out by screen readers, since the button that was pressed changes under the finger
+const lastBought = ref<Item>()
+function shop(item: Item) {
+  if (!buy(item)) return
+  lastBought.value = item
+  milesPing()
+}
+const price = (item: Item) =>
+  canBuy(item) ? t('shop.buy') : t('shop.short', { n: ITEMS[item] - balance.value })
+function flip(item: Item) {
+  toggle(item)
+  flapClick()
+}
 </script>
 
 <template>
@@ -75,6 +91,45 @@ const close = () => dialog.value?.close()
         <RouterLink to="/sobre#contato" class="sign sign--amber" @click="close">{{
           t('secret.cta')
         }}</RouterLink>
+      </section>
+
+      <section class="shop" aria-labelledby="shop-title">
+        <div class="shop__head">
+          <h3 id="shop-title" class="miles__how">{{ t('shop.title') }}</h3>
+          <p class="shop__balance">{{ t('shop.balance', { n: balance }) }}</p>
+        </div>
+        <p class="shop__intro">{{ t('shop.intro') }}</p>
+        <ul class="shop__list">
+          <li v-for="item in items" :key="item">
+            <span :id="`shop-${item}`" class="miles__feat">{{ t(`shop.item.${item}`) }}</span>
+            <button
+              v-if="bought.includes(item)"
+              type="button"
+              class="shop__btn"
+              role="switch"
+              :class="{ 'is-on': wearing(item) }"
+              :aria-checked="wearing(item)"
+              :aria-labelledby="`shop-${item}`"
+              @click="flip(item)"
+            >
+              {{ wearing(item) ? t('shop.on') : t('shop.off') }}
+            </button>
+            <button
+              v-else
+              type="button"
+              class="shop__btn shop__btn--buy"
+              :disabled="!canBuy(item)"
+              :aria-label="`${price(item)}: ${t(`shop.item.${item}`)}, ${ITEMS[item]} ${t('miles.unit')}`"
+              @click="shop(item)"
+            >
+              {{ price(item) }}
+              <span class="miles__pts">{{ ITEMS[item] }}</span>
+            </button>
+          </li>
+        </ul>
+        <p class="sr-only" aria-live="polite">
+          {{ lastBought ? t('shop.bought', { item: t(`shop.item.${lastBought}`) }) : '' }}
+        </p>
       </section>
 
       <h3 class="miles__how">{{ t('miles.howTo') }}</h3>
@@ -195,6 +250,8 @@ const close = () => dialog.value?.close()
 .card {
   display: grid;
   gap: var(--space-2);
+  /* on the narrowest phones the card grows taller instead of wider than the dialog */
+  min-width: 0;
   aspect-ratio: 1.75;
   align-content: space-between;
   padding: var(--space-5);
@@ -271,6 +328,102 @@ const close = () => dialog.value?.close()
 
 .vip .sign {
   justify-self: start;
+}
+
+.shop {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.shop__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.shop__balance {
+  color: var(--amber);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+
+.shop__intro {
+  color: var(--letter-dim);
+  font-family: var(--font-text);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.shop__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shop__list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block: 6px;
+  border-bottom: 2px solid #000;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.shop__btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5em;
+  min-width: 6.5rem;
+  min-height: 44px;
+  justify-content: center;
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  background: var(--board);
+  box-shadow: inset 0 0 0 2px var(--steel);
+  color: var(--letter-dim);
+  font-family: var(--font-board);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+
+.shop__btn.is-on,
+.shop__btn--buy:enabled {
+  background: var(--amber);
+  box-shadow: none;
+  color: var(--dark-ink);
+}
+
+.shop__btn--buy:enabled:hover {
+  background: var(--amber-hover);
+}
+
+.shop__btn:not(.shop__btn--buy):hover {
+  color: var(--letter);
+}
+
+.shop__btn:disabled {
+  cursor: not-allowed;
+}
+
+.shop__btn:active:enabled {
+  transform: scale(0.97);
 }
 
 .miles__how {

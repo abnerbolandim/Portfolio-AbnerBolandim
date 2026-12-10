@@ -410,7 +410,7 @@ onBeforeUnmount(() => {
 
 .runway__lamp[data-level='4'] {
   background: var(--amber);
-  box-shadow: 0 0 6px rgb(245 166 35 / 0.45);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--amber) 45%, transparent);
 }
 
 .runway__lamp.is-picked {
