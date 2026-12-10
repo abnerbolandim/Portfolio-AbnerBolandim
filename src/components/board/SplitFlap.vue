@@ -47,6 +47,8 @@ interface Cell {
   red: boolean
   shown: string
   falling: string | null
+  /** until when the letter is turning; a stir leaves it alone till then */
+  busy: number
 }
 
 const ALPHABET = ' ABCDEFGHIJKLMNOPQRSTUVWXYZÁÂÃÉÊÍÓÔÕÚÇ0123456789#+·-.:'
@@ -83,8 +85,45 @@ function spin(cell: Cell, index: number, short = false, wait = props.delay) {
     later(() => (cell.falling = null), FLIP_MS)
     if (k < steps) later(tick, STEP_MS)
   }
-  later(tick, (short ? 0 : 200 + wait) + index * 40)
+  const start0 = (short ? 0 : 200 + wait) + index * 40
+  cell.busy = performance.now() + start0 + steps * STEP_MS
+  later(tick, start0)
 }
+
+// a pointer passing over the board stirs the letters near it: two random letters, then home
+const STIR_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
+const STIR_REST = 500
+const randomLetter = () => STIR_LETTERS[Math.floor(Math.random() * STIR_LETTERS.length)]!
+
+function scatter(cell: Cell, wait: number) {
+  const now = performance.now()
+  if (cell.char === ' ' || now < cell.busy) return
+  const flips = [randomLetter(), randomLetter(), cell.char]
+  cell.busy = now + wait + flips.length * STEP_MS + STIR_REST
+  flips.forEach((letter, k) =>
+    later(
+      () => {
+        cell.falling = cell.shown
+        flapClick()
+        cell.shown = letter
+        later(() => (cell.falling = null), FLIP_MS)
+      },
+      wait + k * STEP_MS,
+    ),
+  )
+}
+
+/** turns the letters within reach of a point on the screen; the nearest go first */
+// works even on a board that skipped its intro: the visitor asked for this one
+function stir(x: number, y: number, reach: number) {
+  root.value?.querySelectorAll<HTMLElement>('.flap').forEach((el) => {
+    const box = el.getBoundingClientRect()
+    const distance = Math.hypot(box.left + box.width / 2 - x, box.top + box.height / 2 - y)
+    const cell = cells.value[Number(el.dataset.i)]
+    if (cell && distance < reach) scatter(cell, Math.round((distance / reach) * 90))
+  })
+}
+defineExpose({ stir })
 
 function settled(): Cell[] {
   const next: Cell[] = []
@@ -97,9 +136,18 @@ function settled(): Cell[] {
         red: !!segment.red,
         shown: char,
         falling: null,
+        busy: 0,
       })
     }
-    next.push({ char: ' ', amber: false, dim: false, red: false, shown: ' ', falling: null })
+    next.push({
+      char: ' ',
+      amber: false,
+      dim: false,
+      red: false,
+      shown: ' ',
+      falling: null,
+      busy: 0,
+    })
   }
   return next
 }
@@ -190,6 +238,7 @@ onBeforeUnmount(() => {
               'is-dim': cells[i]!.dim,
               'is-red': cells[i]!.red,
             }"
+            :data-i="i"
             :data-top="cells[i]!.shown"
             :data-bottom="cells[i]!.falling ?? cells[i]!.shown"
             ><span v-if="cells[i]!.falling" class="flap__fall" :data-c="cells[i]!.falling"

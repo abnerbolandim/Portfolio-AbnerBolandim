@@ -81,6 +81,51 @@ const frames = computed(() => [
 ])
 const shown = computed(() => frames.value[frame.value]!)
 
+// the board answers the mouse: letters turn in its wake, the board leans toward it
+// and a light follows it across the flaps. touch keeps the plain tap
+const board = ref<HTMLElement>()
+const nameFlaps = ref<InstanceType<typeof SplitFlap>>()
+const roleFlaps = ref<InstanceType<typeof SplitFlap>>()
+const LEAN = 3
+let pointer: { x: number; y: number } | undefined
+let frameId = 0
+
+function follow() {
+  frameId = 0
+  const el = board.value
+  if (!el || !pointer) return
+  const box = el.getBoundingClientRect()
+  const px = (pointer.x - box.left) / box.width
+  const py = (pointer.y - box.top) / box.height
+  el.style.setProperty('--mx', `${pointer.x - box.left}px`)
+  el.style.setProperty('--my', `${pointer.y - box.top}px`)
+  el.style.setProperty('--lean-x', `${((px - 0.5) * LEAN * 2).toFixed(2)}deg`)
+  el.style.setProperty('--lean-y', `${((0.5 - py) * LEAN * 2).toFixed(2)}deg`)
+  // the reach grows with the letters, so a phone-sized board and a wide one feel the same
+  const cell = parseFloat(getComputedStyle(el).getPropertyValue('--name-cell')) || 60
+  nameFlaps.value?.stir(pointer.x, pointer.y, cell * 1.5)
+  roleFlaps.value?.stir(pointer.x, pointer.y, cell * 1.2)
+}
+
+function onPointerMove(event: PointerEvent) {
+  if (event.pointerType === 'touch') return
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+  pointer = { x: event.clientX, y: event.clientY }
+  board.value?.classList.add('is-near')
+  frameId ||= requestAnimationFrame(follow)
+}
+
+function onPointerLeave() {
+  pointer = undefined
+  cancelAnimationFrame(frameId)
+  frameId = 0
+  const el = board.value
+  el?.classList.remove('is-near')
+  el?.style.setProperty('--lean-x', '0deg')
+  el?.style.setProperty('--lean-y', '0deg')
+}
+onBeforeUnmount(() => cancelAnimationFrame(frameId))
+
 function nextFrame() {
   touched.value = true
   frame.value = (frame.value + 1) % frames.value.length
@@ -89,17 +134,23 @@ function nextFrame() {
 
 <template>
   <section class="hero" aria-labelledby="hero-title">
-    <div class="hero__board" @click="nextFrame">
+    <div
+      ref="board"
+      class="hero__board"
+      @click="nextFrame"
+      @pointermove="onPointerMove"
+      @pointerleave="onPointerLeave"
+    >
       <!-- the heading stays the name for search and screen readers, whatever the flaps show -->
       <h1 id="hero-title">
         <span class="sr-only">Abner Bolandim, Full Stack · C# + React</span>
         <span class="hero__flaps" aria-hidden="true">
           <span class="hero__layer">
             <span class="hero__name">
-              <SplitFlap :segments="shown.name" :animate="playIntro || touched" />
+              <SplitFlap ref="nameFlaps" :segments="shown.name" :animate="playIntro || touched" />
             </span>
             <span class="hero__role">
-              <SplitFlap :segments="shown.role" :animate="playIntro || touched" />
+              <SplitFlap ref="roleFlaps" :segments="shown.role" :animate="playIntro || touched" />
             </span>
           </span>
           <!-- an invisible copy of the name holds the board at its tallest, so flipping never moves the page -->
@@ -182,9 +233,13 @@ function nextFrame() {
     <section class="block" aria-labelledby="activity-title">
       <div class="block__head">
         <h2 id="activity-title" class="block__title">{{ t('activity.title') }}</h2>
-        <a href="https://github.com/abnerbolandim" target="_blank" rel="noopener" class="block__more">{{
-          t('activity.profile')
-        }}</a>
+        <a
+          href="https://github.com/abnerbolandim"
+          target="_blank"
+          rel="noopener"
+          class="block__more"
+          >{{ t('activity.profile') }}</a
+        >
       </div>
       <p class="block__intro">{{ t('activity.intro') }}</p>
       <RunwayActivity />
@@ -211,6 +266,27 @@ function nextFrame() {
 .hero__board {
   position: relative;
   cursor: pointer;
+  transform: perspective(1400px) rotateX(var(--lean-y, 0deg)) rotateY(var(--lean-x, 0deg));
+  transition: transform 300ms var(--ease-out);
+}
+
+/* the concourse light catching the flaps where the pointer is */
+.hero__board::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle calc(var(--name-cell) * 4) at var(--mx, 50%) var(--my, 50%),
+    rgb(255 255 255 / 0.09),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 300ms var(--ease-out);
+}
+
+.hero__board.is-near::after {
+  opacity: 1;
 }
 
 .hero__flaps {

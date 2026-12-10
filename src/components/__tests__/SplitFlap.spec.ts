@@ -2,6 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
 import SplitFlap from '../board/SplitFlap.vue'
+import { flapClick } from '@/audio/flapSound'
+
+vi.mock('@/audio/flapSound', () => ({ flapClick: vi.fn<() => void>() }))
 
 const letters = (wrapper: ReturnType<typeof mount>) =>
   wrapper
@@ -17,6 +20,7 @@ const letters = (wrapper: ReturnType<typeof mount>) =>
 afterEach(() => {
   vi.useRealTimers()
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
 // a board below the fold: it only spins when the test scrolls it into view
@@ -131,5 +135,57 @@ describe('SplitFlap', () => {
     vi.advanceTimersByTime(3000)
     await nextTick()
     expect(letters(wrapper)).toBe('CONCLUÍDO')
+  })
+})
+
+describe('SplitFlap mexido pelo mouse', () => {
+  // each letter sits 100px to the right of the last, all on one line
+  function laidOut(wrapper: ReturnType<typeof mount>) {
+    wrapper.findAll('.flap').forEach((f, n) => {
+      f.element.getBoundingClientRect = () =>
+        ({ left: n * 100, top: 0, width: 50, height: 70 }) as DOMRect
+    })
+  }
+
+  it('gira só as letras perto do ponteiro e devolve cada uma ao lugar', async () => {
+    vi.useFakeTimers()
+    // the rest a letter takes is timed on the same fake clock as its flips
+    vi.spyOn(performance, 'now').mockImplementation(() => Date.now())
+    const wrapper = mount(SplitFlap, { props: { segments: [{ text: 'ABCDE' }], animate: false } })
+    laidOut(wrapper)
+    const flaps = () => wrapper.findAll('.flap').map((f) => f.attributes('data-top'))
+
+    // over the first letter: only it and the next one are within reach
+    ;(wrapper.vm as unknown as { stir: (x: number, y: number, r: number) => void }).stir(
+      25,
+      35,
+      120,
+    )
+    await vi.advanceTimersByTimeAsync(80)
+    await nextTick()
+    expect(wrapper.findAll('.flap__fall').length).toBeGreaterThan(0)
+    expect(flaps().slice(2)).toEqual(['C', 'D', 'E'])
+
+    await vi.advanceTimersByTimeAsync(400)
+    await nextTick()
+    expect(letters(wrapper)).toBe('ABCDE')
+  })
+
+  it('não gira de novo a mesma letra enquanto ela ainda descansa', async () => {
+    vi.useFakeTimers()
+    // the rest a letter takes is timed on the same fake clock as its flips
+    vi.spyOn(performance, 'now').mockImplementation(() => Date.now())
+    const wrapper = mount(SplitFlap, { props: { segments: [{ text: 'A' }], animate: false } })
+    laidOut(wrapper)
+    const { stir } = wrapper.vm as unknown as { stir: (x: number, y: number, r: number) => void }
+    vi.mocked(flapClick).mockClear()
+    for (let i = 0; i < 10; i++) {
+      stir(25, 35, 120)
+      await vi.advanceTimersByTimeAsync(40)
+    }
+    await vi.advanceTimersByTimeAsync(300)
+    // two random letters, then home: three turns, never a second round
+    expect(flapClick).toHaveBeenCalledTimes(3)
+    expect(letters(wrapper)).toBe('A')
   })
 })
