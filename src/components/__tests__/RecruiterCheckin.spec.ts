@@ -75,7 +75,7 @@ describe('RecruiterCheckin', () => {
   })
 
   it('copia o link deste check-in', async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined)
+    const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue(undefined)
     vi.stubGlobal('navigator', { clipboard: { writeText } })
     const wrapper = setup()
     await pick(wrapper, 'area', 'fullstack')
