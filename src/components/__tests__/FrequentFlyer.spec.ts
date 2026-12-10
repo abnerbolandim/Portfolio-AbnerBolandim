@@ -47,7 +47,9 @@ describe('FrequentFlyer', () => {
     expect(wrapper.find('.frequent__list').text()).toBe('Kanban')
     // the visitor's own trip: the return itself already counts as one find
     expect(wrapper.find('.frequent__trip').text()).toContain('Sua viagem: 1 de')
-    expect(wrapper.find('.frequent__trip').text()).toContain('Achar a mala extraviada+250')
+    const tips = wrapper.findAll('.frequent__next a')
+    expect(tips.map((a) => a.text())).toEqual(['Contato', 'Abrir um currículo'])
+    expect(tips[0]!.attributes('href')).toBe('/sobre#contato')
     await wrapper.find('.frequent__close').trigger('click')
     expect(wrapper.find('.frequent').exists()).toBe(false)
   })

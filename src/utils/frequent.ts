@@ -4,6 +4,7 @@ import type { Project } from '@/types/project'
 import type { Activity } from './activity'
 import { activityDays } from './activity'
 import { FEATS, type Feat } from './miles'
+import { projects } from '@/data/projects'
 
 const KEY = 'frequent'
 
@@ -64,10 +65,31 @@ export function welcome(
   return { since: previous.last, fresh, contributions }
 }
 
+// where each feat is earned; the rest are switches in the header and footer, or hidden
+const featured = projects.find((p) => p.featured) ?? projects[0]
+export const FEAT_ROUTES: Partial<Record<Feat, string>> = {
+  departures: '/',
+  announce: '/',
+  checkin: '/#check-in',
+  projects: '/projetos',
+  project: '/projetos',
+  xray: `/projetos/${featured?.slug ?? ''}`,
+  journey: '/sobre',
+  bag: '/sobre#skills',
+  contact: '/sobre#contato',
+  cv: '/sobre#contato',
+  pass: '/sobre#contato',
+  seat: '/sobre#contato',
+  // the lost plane waits on the page for a flight that doesn't exist
+  game: '/voo-perdido',
+  rank: '/voo-perdido',
+  belt: '/voo-perdido',
+}
+
 export interface Trip {
   found: number
   total: number
-  /** the richest feats still open, so the visitor knows where to go next */
+  /** the richest feats still open, ones with a page to go to first */
   next: Feat[]
 }
 
@@ -76,6 +98,7 @@ export function trip(earned: Feat[], count = 2): Trip {
   const feats = Object.keys(FEATS) as Feat[]
   // the secret board stays a secret, even here
   const open = feats.filter((f) => f !== 'secret' && !earned.includes(f))
-  const next = open.sort((a, b) => FEATS[b] - FEATS[a]).slice(0, count)
+  const score = (f: Feat) => (FEAT_ROUTES[f] ? 1000 : 0) + FEATS[f]
+  const next = open.sort((a, b) => score(b) - score(a)).slice(0, count)
   return { found: feats.filter((f) => earned.includes(f)).length, total: feats.length, next }
 }

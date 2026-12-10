@@ -5,7 +5,15 @@ import { t, tr } from '@/i18n'
 import { projects } from '@/data/projects'
 import saved from '@/data/githubActivity.json'
 import { FEATS, earn, earned } from '@/utils/miles'
-import { readVisit, saveVisit, today, trip, welcome, type Welcome } from '@/utils/frequent'
+import {
+  FEAT_ROUTES,
+  readVisit,
+  saveVisit,
+  today,
+  trip,
+  welcome,
+  type Welcome,
+} from '@/utils/frequent'
 
 const news = ref<Welcome>()
 const shown = ref(false)
@@ -93,7 +101,10 @@ const LISTED = 3
           <p class="frequent__dim">{{ t('frequent.tryNext') }}</p>
           <ul class="frequent__list">
             <li v-for="feat in mine.next" :key="feat" class="frequent__next">
-              <span>{{ t(`miles.feat.${feat}`) }}</span>
+              <RouterLink v-if="FEAT_ROUTES[feat]" :to="FEAT_ROUTES[feat]" @click="close">{{
+                t(`miles.feat.${feat}`)
+              }}</RouterLink>
+              <span v-else>{{ t(`miles.feat.${feat}`) }}</span>
               <span class="frequent__pts">+{{ FEATS[feat] }}</span>
             </li>
           </ul>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { FEATS, type Feat } from '../miles'
-import { today, welcome, trip } from '../frequent'
+import { FEAT_ROUTES, today, welcome, trip } from '../frequent'
 import type { Activity } from '../activity'
 import { projects } from '@/data/projects'
 
@@ -42,12 +42,20 @@ describe('resumo da viagem', () => {
     const r = trip(['departures', 'projects'])
     expect(r.found).toBe(2)
     expect(r.total).toBe(Object.keys(FEATS).length)
-    expect(r.next).toEqual(['lost', 'contact'])
+    // a hidden find is worth more, but one with a page to go to comes first
+    expect(r.next).toEqual(['contact', 'cv'])
   })
 
   it('nunca entrega o segredo', () => {
     const all = (Object.keys(FEATS) as Feat[]).filter((f) => f !== 'secret')
     expect(trip(all).next).toEqual([])
     expect(trip(all.slice(1)).next).not.toContain('secret')
+  })
+})
+
+describe('resumo da viagem, sem lugar para ir', () => {
+  it('quando tudo que tem página foi achado, sugere o resto mesmo sem link', () => {
+    const withPage = Object.keys(FEAT_ROUTES) as Feat[]
+    expect(trip(withPage).next).toEqual(['lost', 'tower'])
   })
 })
