@@ -13,6 +13,10 @@ function saved() {
 
 export const planeOn = ref(saved())
 
+// a plane pointing right, drawn around its centre
+export const SHAPE =
+  'M11 0C11-.8 10-1.2 8-1.2L3-1.2-2-9-4-9-1.5-1.2-7-1.2-9-4.5-10.5-4.5-9.5 0-10.5 4.5-9 4.5-7 1.2-1.5 1.2-4 9-2 9 3 1.2 8 1.2C10 1.2 11 .8 11 0Z'
+
 export function setPlane(on: boolean) {
   planeOn.value = on
   try {

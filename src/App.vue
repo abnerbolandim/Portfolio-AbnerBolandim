@@ -8,6 +8,7 @@ import MilesToast from '@/components/layout/MilesToast.vue'
 import FrequentFlyer from '@/components/layout/FrequentFlyer.vue'
 import LostBag from '@/components/layout/LostBag.vue'
 import AfterPaint from '@/components/layout/AfterPaint.vue'
+import RunwayScroll from '@/components/layout/RunwayScroll.vue'
 import { t } from '@/i18n'
 import { rattle } from '@/audio/flapSound'
 import { endBoot } from '@/utils/later'
@@ -44,6 +45,7 @@ onMounted(endBoot)
   <SecretBoard />
   <MilesToast />
   <FrequentFlyer />
+  <RunwayScroll />
   <CursorPlane v-if="hasMouse && planeOn" />
 </template>
 
