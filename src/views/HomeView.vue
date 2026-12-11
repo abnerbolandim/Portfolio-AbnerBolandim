@@ -21,6 +21,7 @@ import { arrivalRows, careerRows } from '@/utils/board'
 import { brasiliaHour, nextRow, offDuty } from '@/utils/shift'
 import { t, tr } from '@/i18n'
 import { TAP, buzz } from '@/utils/haptics'
+import { doneHint, hintsDone } from '@/utils/hints'
 
 const store = useProjectsStore()
 const playIntro = !introPlayed
@@ -124,7 +125,10 @@ function onPointerMove(event: PointerEvent) {
   if (event.pointerType === 'touch') {
     // a finger only stirs the board while it is down and sliding
     if (!press) return
-    if (Math.abs(event.clientX - press.x) > SWIPE) swiped = true
+    if (Math.abs(event.clientX - press.x) > SWIPE) {
+      swiped = true
+      doneHint('swipe')
+    }
   }
   pointer = { x: event.clientX, y: event.clientY }
   board.value?.classList.add('is-near')
@@ -194,6 +198,10 @@ function nextFrame() {
       </button>
       <AnnounceButton class="hero__announce" />
     </div>
+
+    <p v-if="!hintsDone.includes('swipe')" class="touch-hint">
+      <span aria-hidden="true">↔</span> {{ t('hint.swipe') }}
+    </p>
 
     <div class="hero__lede">
       <p>{{ tr(profile, 'headline') }} {{ t('home.lede') }}</p>

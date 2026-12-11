@@ -8,6 +8,7 @@ import { earn } from '@/utils/miles'
 import { wearing } from '@/utils/shop'
 import { mailLink, type Seat } from '@/utils/seats'
 import { askTilt, tilt, tiltAsk } from '@/utils/tilt'
+import { doneHint, hintsDone } from '@/utils/hints'
 
 const props = defineProps<{ seat?: Seat }>()
 
@@ -96,7 +97,12 @@ watch(tilt, (now) => {
   el.style.setProperty('--tilt-x', `${(now.x * TILT).toFixed(2)}deg`)
   el.style.setProperty('--tilt-y', `${(-now.y * TILT).toFixed(2)}deg`)
   el.style.setProperty('--holo', `${(50 - now.x * 50).toFixed(1)}%`)
+  // a real tip of the hand, not just a tremble, retires the tip
+  if (Math.abs(now.x) > 0.4 || Math.abs(now.y) > 0.4) doneHint('tilt')
 })
+
+// the tip waits until the phone is known to report motion
+const tiltTip = computed(() => !!tilt.value && !hintsDone.value.includes('tilt'))
 
 const stamped = ref(false)
 let timer: ReturnType<typeof setTimeout> | undefined
@@ -167,6 +173,13 @@ async function savePass() {
 
 <template>
   <div ref="wrap" class="pass-wrap" @pointermove="onPointerMove" @pointerleave="onPointerLeave">
+    <!-- above the pass: on a phone the pass is taller than the screen -->
+    <button v-if="tiltAsk" type="button" class="pass-tilt" @click="askTilt">
+      <span aria-hidden="true">↻</span> {{ t('pass.tilt') }}
+    </button>
+    <p v-else-if="tiltTip" class="touch-hint pass-hint">
+      <span aria-hidden="true">↻</span> {{ t('hint.tilt') }}
+    </p>
     <div class="pass" :data-print="printed">
       <div class="pass__main">
         <p class="pass__band">
@@ -266,9 +279,6 @@ async function savePass() {
       </Transition>
     </div>
     <p class="sr-only" aria-live="polite">{{ stamped ? t('contact.emailCopied') : '' }}</p>
-    <button v-if="tiltAsk" type="button" class="pass-tilt" @click="askTilt">
-      <span aria-hidden="true">↻</span> {{ t('pass.tilt') }}
-    </button>
   </div>
 </template>
 
@@ -287,7 +297,7 @@ async function savePass() {
   align-items: center;
   gap: 0.5em;
   min-height: 44px;
-  margin-top: var(--space-3);
+  margin-bottom: var(--space-3);
   padding: 0 var(--space-4);
   border: 0;
   background: var(--board);
@@ -300,8 +310,13 @@ async function savePass() {
   cursor: pointer;
 }
 
+.pass-hint {
+  margin: 0 0 var(--space-3);
+}
+
 @media print {
-  .pass-tilt {
+  .pass-tilt,
+  .pass-hint {
     display: none;
   }
 }

@@ -189,6 +189,24 @@ input {
   background: var(--amber-hover);
 }
 
+/* a quiet tip for touch screens only, like a note taped beside the thing it explains */
+.touch-hint {
+  display: none;
+  max-width: none;
+  margin-top: var(--space-3);
+  color: var(--ink-soft);
+  font-family: var(--font-text);
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-style: italic;
+}
+
+@media (hover: none) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  .touch-hint {
+    display: block;
+  }
+}
+
 /* the black board plate used for page headlines: steel frame and a soft lift */
 .board-plate {
   display: inline-block;

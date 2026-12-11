@@ -4,6 +4,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import HomeView from '../HomeView.vue'
 import { projects } from '@/data/projects'
+import { hintsDone } from '@/utils/hints'
 
 const stub = { template: '<div />' }
 
@@ -53,9 +54,14 @@ describe('HomeView', () => {
     const touch = (type: string, x: number) =>
       hero.trigger(type, { pointerType: 'touch', clientX: x, clientY: 50 })
 
+    hintsDone.value = []
+    expect(wrapper.find('.touch-hint').exists()).toBe(true)
+
     await touch('pointerdown', 20)
     await touch('pointermove', 120)
     expect(hero.classes()).toContain('is-near')
+    // the swipe tip has done its job
+    expect(wrapper.find('.touch-hint').exists()).toBe(false)
     await touch('pointerleave', 120)
     await hero.trigger('click')
     expect(board(wrapper)[0]).toBe('Abner Bolandim')

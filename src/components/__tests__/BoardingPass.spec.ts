@@ -3,6 +3,7 @@ import { mount } from '@vue/test-utils'
 import BoardingPass from '../about/BoardingPass.vue'
 import { earned, resetMiles } from '@/utils/miles'
 import { stopTilt, tilt, tiltAsk } from '@/utils/tilt'
+import { hintsDone } from '@/utils/hints'
 
 describe('BoardingPass', () => {
   it('traz todos os canais e os dois currículos', () => {
@@ -64,12 +65,20 @@ describe('BoardingPass', () => {
   })
 
   it('no celular, inclina junto com a mão', async () => {
+    hintsDone.value = []
     const wrapper = mount(BoardingPass)
+    expect(wrapper.find('.touch-hint').exists()).toBe(false)
+    tilt.value = { x: 0.1, y: 0 }
+    await wrapper.vm.$nextTick()
+    // the phone reports motion, so the tip to tilt it shows
+    expect(wrapper.find('.touch-hint').exists()).toBe(true)
     tilt.value = { x: 1, y: 0 }
     await wrapper.vm.$nextTick()
     const wrap = wrapper.find('.pass-wrap')
     expect(wrap.classes()).toContain('is-held')
     expect((wrap.element as HTMLElement).style.getPropertyValue('--tilt-x')).toBe('7.00deg')
+    // a real tip of the hand retires it
+    expect(wrapper.find('.touch-hint').exists()).toBe(false)
     stopTilt()
   })
 
