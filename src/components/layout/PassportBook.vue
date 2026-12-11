@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { flapClick } from '@/audio/flapSound'
+import { flapClick, stampThud } from '@/audio/flapSound'
 import { t } from '@/i18n'
 import type { Messages } from '@/i18n/messages'
 import { earn } from '@/utils/miles'
 import { STOPS, STOP_ROUTES, stampedAt, visited, type Stop } from '@/utils/passport'
 import VisaStamp from './VisaStamp.vue'
+import { buzz } from '@/utils/haptics'
+import { doneHint, hintsDone } from '@/utils/hints'
 
 const LABELS: Record<Stop, keyof Messages> = {
   departures: 'nav.departures',
@@ -69,6 +71,52 @@ async function open() {
 }
 const close = () => dialog.value?.close()
 
+// press and hold a stamp to ink it, let go to slam it down again: the longer the hold,
+// the harder it lands, and a second, slightly smudged print is left beside the first
+const HOLD_MS = 600
+const loading = ref<Stop>()
+let pressedAt = 0
+interface Smudge {
+  x: number
+  y: number
+  turn: number
+  ink: number
+}
+const smudges = ref<Partial<Record<Stop, Smudge>>>({})
+
+function press(stop: Stop, event: PointerEvent) {
+  loading.value = stop
+  pressedAt = performance.now()
+  ;(event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId)
+}
+
+function release(stop: Stop, event: PointerEvent) {
+  if (loading.value !== stop) return
+  loading.value = undefined
+  const force = 0.3 + 0.7 * Math.min(1, (performance.now() - pressedAt) / HOLD_MS)
+  const wobble = () => (Math.random() - 0.5) * 2
+  smudges.value = {
+    ...smudges.value,
+    [stop]: {
+      x: wobble() * 5 * force,
+      y: wobble() * 5 * force,
+      turn: wobble() * 4,
+      ink: 0.2 + force * 0.3,
+    },
+  }
+  stampThud()
+  buzz(Math.round(15 + force * 35))
+  doneHint('stamp')
+  const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  const visa = (event.currentTarget as HTMLElement).querySelector('.visa')
+  if (!still && visa?.animate) {
+    visa.animate({ scale: [String(1 + force * 0.08), String(1 - force * 0.08), '1'] }, {
+      duration: 220,
+      easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+    })
+  }
+}
+
 defineExpose({ open })
 </script>
 
@@ -85,6 +133,9 @@ defineExpose({ open })
         {{ t('passport.title') }}
         <span class="book__count">{{ visited.length }}/{{ STOPS.length }}</span>
       </h2>
+      <p v-if="visited.length && !hintsDone.includes('stamp')" class="touch-hint book__hint">
+        {{ t('hint.stamp') }}
+      </p>
 
       <!-- a new key each time it opens, so the stamps land again -->
       <div :key="opened" class="book__spread">
@@ -103,10 +154,32 @@ defineExpose({ open })
               v-for="(visa, i) in page"
               :key="visa.stop"
               class="slot"
-              :class="{ 'is-inked': visa.stamped }"
+              :class="{ 'is-inked': visa.stamped, 'is-loading': loading === visa.stop }"
               :style="{ '--tilt': `${visa.tilt}deg`, '--i': p * 3 + i }"
+              @pointerdown="visa.stamped && press(visa.stop, $event)"
+              @pointerup="release(visa.stop, $event)"
+              @pointercancel="loading = undefined"
+              @contextmenu="visa.stamped && $event.preventDefault()"
             >
               <template v-if="visa.stamped">
+                <!-- the second print, a little off and blurred, under the hand-held stamp -->
+                <VisaStamp
+                  v-if="smudges[visa.stop]"
+                  :id="`${visa.stop}-smudge`"
+                  class="smudge"
+                  :style="{
+                    translate: `${smudges[visa.stop]!.x}px ${smudges[visa.stop]!.y}px`,
+                    rotate: `calc(var(--tilt) + ${smudges[visa.stop]!.turn}deg)`,
+                    opacity: smudges[visa.stop]!.ink,
+                  }"
+                  :kind="visa.kind"
+                  :ink="visa.ink"
+                  :label="visa.label"
+                  :city="visa.city"
+                  :date="visa.date"
+                  :time="visa.time"
+                  :tag="visa.tag"
+                />
                 <VisaStamp
                   :id="visa.stop"
                   :kind="visa.kind"
@@ -192,6 +265,13 @@ defineExpose({ open })
   font-weight: 800;
   letter-spacing: 0.16em;
   text-transform: uppercase;
+}
+
+.book__hint {
+  margin: calc(-1 * var(--space-2)) 0 var(--space-3);
+  color: rgb(231 198 107 / 0.8);
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .book__count {
@@ -293,6 +373,28 @@ defineExpose({ open })
   rotate: var(--tilt);
   animation: slam 260ms var(--ease-out) both;
   animation-delay: calc(120ms + var(--i) * 110ms);
+}
+
+/* a stamped space is a stamp in the hand: hold to ink it, let go to press it again */
+.slot.is-inked {
+  cursor: pointer;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+
+.slot.is-inked > :deep(.visa) {
+  grid-area: 1 / 1;
+  transition: scale 200ms var(--ease-out);
+}
+
+.slot.is-loading > :deep(.visa:not(.smudge)) {
+  scale: 1.07;
+}
+
+.slot.is-inked > :deep(.visa.smudge) {
+  filter: blur(0.6px);
+  animation: none;
 }
 
 @keyframes slam {

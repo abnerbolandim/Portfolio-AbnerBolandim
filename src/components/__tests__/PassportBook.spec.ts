@@ -4,6 +4,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import PassportStrip from '../layout/PassportStrip.vue'
 import { earned, resetMiles } from '@/utils/miles'
 import { resetPassport, stamp, stampedAt } from '@/utils/passport'
+import { hintsDone } from '@/utils/hints'
 
 const router = createRouter({
   history: createMemoryHistory(),
@@ -69,5 +70,33 @@ describe('PassportBook', () => {
     expect(wrapper.find('.seal.is-sealed').text()).toContain('Rota completa')
     const inked = wrapper.findAll('.slot.is-inked')
     expect(inked[inked.length - 1]!.text()).toContain('Sua equipe')
+  })
+
+  it('segurar um carimbo e soltar bate de novo e deixa uma marca borrada', async () => {
+    stamp('departures')
+    hintsDone.value = []
+    const wrapper = mount(PassportStrip, { global: { plugins: [router] } })
+    await openBook(wrapper)
+    const slot = wrapper.find('.slot.is-inked')
+    expect(slot.find('.smudge').exists()).toBe(false)
+    expect(wrapper.find('.book__hint').exists()).toBe(true)
+
+    await slot.trigger('pointerdown', { pointerId: 1 })
+    expect(slot.classes()).toContain('is-loading')
+    await slot.trigger('pointerup', { pointerId: 1 })
+    expect(slot.classes()).not.toContain('is-loading')
+    expect(slot.find('.smudge').exists()).toBe(true)
+    // the tip has done its job
+    expect(wrapper.find('.book__hint').exists()).toBe(false)
+  })
+
+  it('um espaço ainda vazio não vira carimbo', async () => {
+    const wrapper = mount(PassportStrip, { global: { plugins: [router] } })
+    await openBook(wrapper)
+    const empty = wrapper.find('.slot:not(.is-inked)')
+    await empty.trigger('pointerdown', { pointerId: 1 })
+    await empty.trigger('pointerup', { pointerId: 1 })
+    expect(empty.classes()).not.toContain('is-loading')
+    expect(wrapper.find('.smudge').exists()).toBe(false)
   })
 })
