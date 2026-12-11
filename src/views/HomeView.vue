@@ -16,6 +16,7 @@ import AnnounceButton from '@/components/board/AnnounceButton.vue'
 import AfterPaint from '@/components/layout/AfterPaint.vue'
 import RunwayActivity from '@/components/board/RunwayActivity.vue'
 import RecruiterCheckin from '@/components/board/RecruiterCheckin.vue'
+import HeroTakeoff from '@/components/board/HeroTakeoff.vue'
 import { arrivalRows, careerRows, cloudRow } from '@/utils/board'
 import { brasiliaHour, nextRow, offDuty } from '@/utils/shift'
 import { t, tr } from '@/i18n'
@@ -83,6 +84,11 @@ const shown = computed(() => frames.value[frame.value]!)
 const board = ref<HTMLElement>()
 const nameFlaps = ref<InstanceType<typeof SplitFlap>>()
 const roleFlaps = ref<InstanceType<typeof SplitFlap>>()
+
+function rollFlaps() {
+  nameFlaps.value?.shuffle()
+  roleFlaps.value?.shuffle()
+}
 const LEAN = 3
 let pointer: { x: number; y: number } | undefined
 let frameId = 0
@@ -202,6 +208,8 @@ function nextFrame() {
         {{ t('quick.homeLink') }} <span aria-hidden="true">→</span>
       </button>
     </div>
+
+    <HeroTakeoff @roll="rollFlaps" />
   </section>
 
   <AfterPaint>
