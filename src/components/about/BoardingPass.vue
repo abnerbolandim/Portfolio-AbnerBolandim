@@ -49,6 +49,44 @@ onMounted(() => {
 })
 onBeforeUnmount(() => observer?.disconnect())
 
+// held in the hand: the pass leans toward the mouse and a hologram slides across it.
+// touch and reduced motion keep it flat
+const TILT = 7
+let pointer: { x: number; y: number } | undefined
+let frameId = 0
+
+function lean() {
+  frameId = 0
+  const el = wrap.value
+  if (!el || !pointer) return
+  const box = el.getBoundingClientRect()
+  const px = Math.min(1, Math.max(0, (pointer.x - box.left) / box.width))
+  const py = Math.min(1, Math.max(0, (pointer.y - box.top) / box.height))
+  el.style.setProperty('--tilt-x', `${((px - 0.5) * TILT * 2).toFixed(2)}deg`)
+  el.style.setProperty('--tilt-y', `${((0.5 - py) * TILT * 2).toFixed(2)}deg`)
+  // the rainbow band runs against the pointer, as on a real foil
+  el.style.setProperty('--holo', `${(100 - px * 100).toFixed(1)}%`)
+}
+
+function onPointerMove(event: PointerEvent) {
+  if (event.pointerType === 'touch') return
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+  pointer = { x: event.clientX, y: event.clientY }
+  wrap.value?.classList.add('is-held')
+  frameId ||= requestAnimationFrame(lean)
+}
+
+function onPointerLeave() {
+  pointer = undefined
+  cancelAnimationFrame(frameId)
+  frameId = 0
+  const el = wrap.value
+  el?.classList.remove('is-held')
+  el?.style.setProperty('--tilt-x', '0deg')
+  el?.style.setProperty('--tilt-y', '0deg')
+}
+onBeforeUnmount(() => cancelAnimationFrame(frameId))
+
 const stamped = ref(false)
 let timer: ReturnType<typeof setTimeout> | undefined
 
@@ -117,7 +155,7 @@ async function savePass() {
 </script>
 
 <template>
-  <div ref="wrap" class="pass-wrap">
+  <div ref="wrap" class="pass-wrap" @pointermove="onPointerMove" @pointerleave="onPointerLeave">
     <div class="pass" :data-print="printed">
       <div class="pass__main">
         <p class="pass__band">
@@ -210,6 +248,8 @@ async function savePass() {
         </ul>
       </div>
 
+      <span class="pass__holo" aria-hidden="true" />
+
       <Transition name="stamp">
         <span v-if="stamped" class="pass__stamp" aria-hidden="true">{{ t('pass.stamp') }}</span>
       </Transition>
@@ -223,6 +263,33 @@ async function savePass() {
 .pass-wrap {
   max-width: 52rem;
   filter: drop-shadow(0 14px 22px rgb(0 0 0 / 0.22));
+  transform: perspective(1100px) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg));
+  transition: transform 400ms var(--ease-out);
+}
+
+/* a foil band in pastel rainbow, tinting the paper but never the ink, while the pass is held */
+.pass__holo {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+      115deg,
+      transparent 30%,
+      #ffc4d6 38%,
+      #c4e8ff 46%,
+      #d2ffc4 54%,
+      #fff3b0 62%,
+      transparent 70%
+    )
+    var(--holo, 50%) 0 / 300% 100%;
+  mix-blend-mode: multiply;
+  opacity: 0;
+  transition: opacity 300ms var(--ease-out);
+}
+
+.is-held .pass__holo {
+  opacity: 0.7;
 }
 
 /* a paper boarding pass: the body on the left, the stub you keep on the right */

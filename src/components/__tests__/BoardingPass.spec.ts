@@ -33,4 +33,32 @@ describe('BoardingPass', () => {
     await cv.trigger('click')
     expect(earned.value).toContain('cv')
   })
+
+  it('inclina para o mouse com o holograma, e volta reto quando ele sai', async () => {
+    vi.stubGlobal('requestAnimationFrame', (run: FrameRequestCallback) => (run(0), 1))
+    const wrapper = mount(BoardingPass)
+    const wrap = wrapper.find('.pass-wrap')
+    wrap.element.getBoundingClientRect = () =>
+      ({ left: 0, top: 0, width: 800, height: 400 }) as DOMRect
+
+    // the top right corner leans toward the viewer
+    await wrap.trigger('pointermove', { pointerType: 'mouse', clientX: 800, clientY: 0 })
+    const style = (wrap.element as HTMLElement).style
+    expect(wrap.classes()).toContain('is-held')
+    expect(style.getPropertyValue('--tilt-x')).toBe('7.00deg')
+    expect(style.getPropertyValue('--tilt-y')).toBe('7.00deg')
+    expect(style.getPropertyValue('--holo')).toBe('0.0%')
+
+    await wrap.trigger('pointerleave')
+    expect(wrap.classes()).not.toContain('is-held')
+    expect(style.getPropertyValue('--tilt-x')).toBe('0deg')
+    vi.unstubAllGlobals()
+  })
+
+  it('no toque, o cartão fica parado', async () => {
+    const wrapper = mount(BoardingPass)
+    const wrap = wrapper.find('.pass-wrap')
+    await wrap.trigger('pointermove', { pointerType: 'touch', clientX: 10, clientY: 10 })
+    expect(wrap.classes()).not.toContain('is-held')
+  })
 })
