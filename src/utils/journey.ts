@@ -55,7 +55,8 @@ export function trail(points: Waypoint[], step = 12) {
   const first = points[0]!.y
   const last = points[points.length - 1]!.y
   const parts = [`M${points[0]!.x.toFixed(1)} ${first.toFixed(1)}`]
-  for (let y = first + step; y < last; y += step) parts.push(`L${xAt(points, y).toFixed(1)} ${y.toFixed(1)}`)
+  for (let y = first + step; y < last; y += step)
+    parts.push(`L${xAt(points, y).toFixed(1)} ${y.toFixed(1)}`)
   parts.push(`L${points[points.length - 1]!.x.toFixed(1)} ${last.toFixed(1)}`)
   return parts.join('')
 }
@@ -64,4 +65,48 @@ export function altitude(y: number, start: number, end: number, reach = 260) {
   const climb = Math.min(Math.max((y - start) / reach, 0), 1)
   const descent = Math.min(Math.max((end - y) / reach, 0), 1)
   return Math.min(climb, descent)
+}
+
+export const approach = (from: number, to: number, dt: number, tau: number) =>
+  to + (from - to) * Math.exp(-dt / tau)
+
+export const turnToward = (from: number, to: number, dt: number, tau: number) => {
+  const gap = ((((to - from) % 360) + 540) % 360) - 180
+  return from + gap * (1 - Math.exp(-dt / tau))
+}
+
+export interface Orbit {
+  cx: number
+  cy: number
+  r: number
+  dir: 1 | -1
+  angle: number
+}
+
+export function holding(x: number, y: number, heading: number, view: number): Orbit {
+  const room = Math.min(x, view - x)
+  const r = Math.max(12, Math.min(34, (room - 12) / 2))
+  const outward = x < view / 2 ? -1 : 1
+  const wanted = room >= 2 * r + 6 ? outward : -outward
+  const rad = (heading * Math.PI) / 180
+  const right = -Math.sin(rad)
+  const dir: 1 | -1 = Math.sign(right || 1) === wanted ? 1 : -1
+  const px = dir * -Math.sin(rad)
+  const py = dir * Math.cos(rad)
+  const cx = x + px * r
+  const cy = y + py * r
+  return { cx, cy, r, dir, angle: Math.atan2(y - cy, x - cx) }
+}
+
+export function onOrbit(orbit: Orbit) {
+  return {
+    x: orbit.cx + orbit.r * Math.cos(orbit.angle),
+    y: orbit.cy + orbit.r * Math.sin(orbit.angle),
+    heading: (orbit.angle * 180) / Math.PI + orbit.dir * 90,
+  }
+}
+
+export const smooth = (t: number) => {
+  const c = Math.max(0, Math.min(1, t))
+  return c * c * (3 - 2 * c)
 }

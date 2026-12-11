@@ -5,14 +5,23 @@ import { SHAPE } from '@/utils/plane'
 import {
   ANCHOR,
   altitude,
+  approach,
   headingAt,
+  holding,
+  onOrbit,
   route as plot,
+  smooth,
   trail,
+  turnToward,
   xAt,
+  type Orbit,
   type Waypoint,
 } from '@/utils/journey'
 
 const LEAD = 140
+const GLIDE = 0.16
+const WAIT = 0.9
+const LAP = 6
 
 const height = ref(0)
 const width = ref(0)
@@ -22,6 +31,7 @@ const flying = ref(false)
 const plane = ref<SVGSVGElement>()
 const landing = ref<{ x: number; half: number; top: number; bottom: number; lamps: number[] }>()
 const shadow = ref<SVGSVGElement>()
+const ring = ref<HTMLElement>()
 
 let points: Waypoint[] = []
 let signs: { el: HTMLElement; y: number }[] = []
@@ -30,6 +40,13 @@ let end = 0
 let heading = 90
 let lastScroll = -1
 let climbing = false
+let flown = -1
+let lastFrame = 0
+let still = 0
+let hold = 0
+let bank = 1
+let orbit: Orbit | undefined
+let waggle = 0
 let observer: ResizeObserver | undefined
 let rebuildTimer: ReturnType<typeof setTimeout> | undefined
 let stop: (() => void) | undefined
@@ -112,30 +129,89 @@ function light(y: number, instant = false) {
 }
 
 function tick() {
+  const now = performance.now()
+  const dt = lastFrame ? Math.min(0.05, (now - lastFrame) / 1000) : 0.016
+  lastFrame = now
   const scroll = window.scrollY
-  if (scroll === lastScroll) return
-  climbing = scroll < lastScroll
-  lastScroll = scroll
-  const y = scroll + window.innerHeight * ANCHOR
-  light(y)
-  const airborne = points.length > 0 && y >= start
+  const view = window.innerHeight
+  const target = scroll + view * ANCHOR
+  if (scroll !== lastScroll) {
+    climbing = scroll < lastScroll
+    lastScroll = scroll
+    still = 0
+    light(target)
+  } else {
+    still += dt
+  }
+  if (flown < 0 || Math.abs(target - flown) > view) flown = target
+  flown = approach(flown, target, dt, GLIDE)
+
+  const airborne = points.length > 0 && flown >= start
   flying.value = airborne
-  reached.value = airborne ? y : 0
-  if (!plane.value || !shadow.value) return
+  const mark = airborne ? Math.round(flown) : 0
+  if (reached.value !== mark) reached.value = mark
+  if (!plane.value || !shadow.value || !ring.value) return
   if (!airborne) {
     shadow.value.style.opacity = '0'
+    ring.value.style.opacity = '0'
+    hold = 0
+    orbit = undefined
     return
   }
 
-  const x = xAt(points, y)
-  const target = headingAt(points, y, climbing)
-  heading += ((((target - heading) % 360) + 540) % 360) - 180
-  const lift = altitude(y, start, end)
+  const waiting = still > WAIT && Math.abs(target - flown) < 2 && flown < end - 200
+  hold = Math.max(0, Math.min(1, hold + (waiting ? dt / 1.4 : -dt / 0.5)))
+  const routeX = xAt(points, flown)
+  const routeHeading = headingAt(points, flown, climbing)
+  const page = document.documentElement.clientWidth
+  const cramped = Math.min(routeX, page - routeX) < 40
+  if (hold === 0) {
+    orbit = undefined
+    waggle = 0
+  } else if (!cramped) {
+    orbit ??= holding(routeX, flown, heading, page)
+  }
+
+  const ease = smooth(hold)
+  let x = routeX
+  let y = flown
+  let wanted = routeHeading
+  let rock = 1
+  if (!orbit && hold > 0) {
+    waggle += dt
+    wanted += Math.sin(waggle * 2) * 10 * ease
+    rock = 1 - 0.45 * Math.abs(Math.sin(waggle * 3)) * ease
+  }
+  if (orbit) {
+    orbit.angle += orbit.dir * ((2 * Math.PI) / LAP) * ease * dt
+    const spot = onOrbit(orbit)
+    x += (spot.x - x) * ease
+    y += (spot.y - y) * ease
+    const gap = ((((spot.heading - routeHeading) % 360) + 540) % 360) - 180
+    wanted = routeHeading + gap * ease
+  }
+
+  const before = heading
+  heading = turnToward(heading, wanted, dt, orbit ? 0.05 : 0.12)
+  const rate = Math.abs(heading - before) / Math.max(dt, 0.001)
+  bank = approach(bank, 1 - Math.min(0.4, rate / 300), dt, 0.12)
+
+  const lift = altitude(flown, start, end)
   const scale = 0.8 + lift * 0.35
-  const screenY = window.innerHeight * ANCHOR
-  plane.value.style.transform = `translate(${x}px, ${screenY}px) rotate(${heading}deg) scale(${scale})`
-  shadow.value.style.transform = `translate(${x + 4 + lift * 14}px, ${screenY + 6 + lift * 20}px) rotate(${heading}deg) scale(${scale * 0.9})`
+  const screenY = y - scroll
+  plane.value.style.transform = `translate(${x}px, ${screenY}px) rotate(${heading}deg) scale(${scale}, ${scale * bank * rock})`
+  shadow.value.style.transform = `translate(${x + 4 + lift * 14}px, ${screenY + 6 + lift * 20}px) rotate(${heading}deg) scale(${scale * 0.9}, ${scale * 0.9 * bank * rock})`
   shadow.value.style.opacity = String(0.2 + (1 - lift) * 0.25)
+  if (orbit) {
+    ring.value.style.transform = `translate(${orbit.cx}px, ${orbit.cy - scroll}px)`
+    ring.value.style.setProperty('--r', `${orbit.r}px`)
+    ring.value.style.opacity = String(ease * 0.7)
+  } else {
+    const ping = (waggle * 0.7) % 1
+    ring.value.style.transform = `translate(${x}px, ${screenY}px)`
+    ring.value.style.setProperty('--r', `${8 + ping * 20}px`)
+    ring.value.style.opacity = String(ease * 0.8 * (1 - ping))
+  }
 }
 
 function keys(strip: { x: number; half: number; top: number }) {
@@ -233,6 +309,7 @@ watch(
         </template>
       </g>
     </svg>
+    <span ref="ring" class="journey__ring" />
     <svg ref="shadow" class="journey__plane journey__plane--shadow" viewBox="-12 -10 24 20">
       <path :d="SHAPE" />
     </svg>
@@ -295,6 +372,20 @@ watch(
 
 .journey__lamp.is-lit {
   fill: var(--amber);
+}
+
+.journey__ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  width: calc(var(--r, 20px) * 2);
+  height: calc(var(--r, 20px) * 2);
+  margin: calc(var(--r, 20px) * -1) 0 0 calc(var(--r, 20px) * -1);
+  border: 2px dashed var(--amber);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .journey__plane {
