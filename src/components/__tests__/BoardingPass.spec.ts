@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import BoardingPass from '../about/BoardingPass.vue'
 import { earned, resetMiles } from '@/utils/miles'
+import { stopTilt, tilt, tiltAsk } from '@/utils/tilt'
 
 describe('BoardingPass', () => {
   it('traz todos os canais e os dois currículos', () => {
@@ -60,5 +61,24 @@ describe('BoardingPass', () => {
     const wrap = wrapper.find('.pass-wrap')
     await wrap.trigger('pointermove', { pointerType: 'touch', clientX: 10, clientY: 10 })
     expect(wrap.classes()).not.toContain('is-held')
+  })
+
+  it('no celular, inclina junto com a mão', async () => {
+    const wrapper = mount(BoardingPass)
+    tilt.value = { x: 1, y: 0 }
+    await wrapper.vm.$nextTick()
+    const wrap = wrapper.find('.pass-wrap')
+    expect(wrap.classes()).toContain('is-held')
+    expect((wrap.element as HTMLElement).style.getPropertyValue('--tilt-x')).toBe('7.00deg')
+    stopTilt()
+  })
+
+  it('no iPhone mostra o botão para permitir a inclinação', async () => {
+    tiltAsk.value = true
+    const wrapper = mount(BoardingPass)
+    expect(wrapper.find('.pass-tilt').exists()).toBe(true)
+    tiltAsk.value = false
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('.pass-tilt').exists()).toBe(false)
   })
 })

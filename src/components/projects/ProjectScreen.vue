@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { monitorStatic } from '@/audio/flapSound'
 import { t } from '@/i18n'
 import { screenSrcset } from '@/utils/screens'
+import { tilt } from '@/utils/tilt'
 
 defineProps<{ image: string; title: string; alt: string }>()
 
@@ -65,6 +66,17 @@ function onPointerLeave() {
   el?.style.setProperty('--tilt-y', '0deg')
 }
 onBeforeUnmount(() => cancelAnimationFrame(frameId))
+
+// on a phone the TV follows the hand: tip it and the light slides over the glass
+watch(tilt, (now) => {
+  const el = tv.value
+  if (!el || !now || pointer) return
+  el.classList.add('is-held')
+  el.style.setProperty('--tilt-x', `${(now.x * TILT).toFixed(2)}deg`)
+  el.style.setProperty('--tilt-y', `${(-now.y * TILT).toFixed(2)}deg`)
+  el.style.setProperty('--glare-x', `${(50 + now.x * 50).toFixed(1)}%`)
+  el.style.setProperty('--glare-y', `${(50 + now.y * 50).toFixed(1)}%`)
+})
 </script>
 
 <template>

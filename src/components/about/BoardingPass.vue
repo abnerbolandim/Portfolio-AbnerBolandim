@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { profile } from '@/data/profile'
 import { flapClick } from '@/audio/flapSound'
 import { t } from '@/i18n'
@@ -7,6 +7,7 @@ import { stamp } from '@/utils/passport'
 import { earn } from '@/utils/miles'
 import { wearing } from '@/utils/shop'
 import { mailLink, type Seat } from '@/utils/seats'
+import { askTilt, tilt, tiltAsk } from '@/utils/tilt'
 
 const props = defineProps<{ seat?: Seat }>()
 
@@ -86,6 +87,16 @@ function onPointerLeave() {
   el?.style.setProperty('--tilt-y', '0deg')
 }
 onBeforeUnmount(() => cancelAnimationFrame(frameId))
+
+// on a phone the pass follows the hand instead: tip the phone and the foil slides
+watch(tilt, (now) => {
+  const el = wrap.value
+  if (!el || !now || pointer) return
+  el.classList.add('is-held')
+  el.style.setProperty('--tilt-x', `${(now.x * TILT).toFixed(2)}deg`)
+  el.style.setProperty('--tilt-y', `${(-now.y * TILT).toFixed(2)}deg`)
+  el.style.setProperty('--holo', `${(50 - now.x * 50).toFixed(1)}%`)
+})
 
 const stamped = ref(false)
 let timer: ReturnType<typeof setTimeout> | undefined
@@ -255,6 +266,9 @@ async function savePass() {
       </Transition>
     </div>
     <p class="sr-only" aria-live="polite">{{ stamped ? t('contact.emailCopied') : '' }}</p>
+    <button v-if="tiltAsk" type="button" class="pass-tilt" @click="askTilt">
+      <span aria-hidden="true">↻</span> {{ t('pass.tilt') }}
+    </button>
   </div>
 </template>
 
@@ -265,6 +279,31 @@ async function savePass() {
   filter: drop-shadow(0 14px 22px rgb(0 0 0 / 0.22));
   transform: perspective(1100px) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg));
   transition: transform 400ms var(--ease-out);
+}
+
+/* iPhones ask before sharing motion, so the visitor turns it on here */
+.pass-tilt {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
+  margin-top: var(--space-3);
+  padding: 0 var(--space-4);
+  border: 0;
+  background: var(--board);
+  color: var(--letter);
+  font-family: var(--font-board);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+@media print {
+  .pass-tilt {
+    display: none;
+  }
 }
 
 /* a foil band in pastel rainbow, tinting the paper but never the ink, while the pass is held */
