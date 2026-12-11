@@ -11,7 +11,7 @@ afterEach(() => vi.unstubAllGlobals())
 describe('AboutView', () => {
   it('lista a experiência do mais novo ao mais antigo, sem a escola', () => {
     const titles = mount(AboutView)
-      .findAll('.block:first-of-type .entry__title')
+      .findAll('section[aria-labelledby="exp"] .entry__title')
       .map((h) => h.text())
     expect(titles[0]).toBe('Desenvolvedor Full Stack Júnior')
     expect(titles[titles.length - 1]).toBe('Estágio em Desenvolvimento Full Stack')

@@ -6,6 +6,7 @@ import GateSign from '@/components/about/GateSign.vue'
 import CvLinks from '@/components/about/CvLinks.vue'
 import BaggageBelt from '@/components/about/BaggageBelt.vue'
 import RouteStrip from '@/components/about/RouteStrip.vue'
+import RouteMap from '@/components/about/RouteMap.vue'
 import AfterPaint from '@/components/layout/AfterPaint.vue'
 import SplitFlap from '@/components/board/SplitFlap.vue'
 import { career, education } from '@/data/career'
@@ -47,6 +48,13 @@ const printed = [
   <CvLinks class="about__cv" />
   <!-- docks at the top and flies the plane along as the page is read -->
   <RouteStrip class="about__trip" />
+
+  <AfterPaint>
+    <section class="block" aria-labelledby="routes">
+      <h2 id="routes" class="block__title">{{ t('map.title') }}</h2>
+      <RouteMap />
+    </section>
+  </AfterPaint>
 
   <AfterPaint>
     <section class="block" aria-labelledby="exp">
