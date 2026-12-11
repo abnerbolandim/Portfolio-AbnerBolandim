@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { defineAsyncComponent, onMounted, ref } from 'vue'
+import { defineAsyncComponent, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterView } from 'vue-router'
 import TheHeader from '@/components/layout/TheHeader.vue'
 import TheFooter from '@/components/layout/TheFooter.vue'
@@ -13,13 +13,18 @@ import { t } from '@/i18n'
 import { rattle } from '@/audio/flapSound'
 import { endBoot } from '@/utils/later'
 import { planeOn } from '@/utils/plane'
+import { startMagnets } from '@/utils/magnet'
 
 // the mouse plane is only fetched where there is a mouse to follow; phones never download it
 const CursorPlane = defineAsyncComponent(() => import('@/components/layout/CursorPlane.vue'))
 const hasMouse = ref(false)
+let stopMagnets: (() => void) | undefined
 onMounted(() => {
   hasMouse.value = window.matchMedia?.('(hover: hover) and (pointer: fine)').matches ?? false
+  const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  if (hasMouse.value && !still) stopMagnets = startMagnets()
 })
+onBeforeUnmount(() => stopMagnets?.())
 
 // from here on, pages render whole: only the first load holds parts back
 onMounted(endBoot)
