@@ -218,6 +218,30 @@ input {
   white-space: nowrap;
 }
 
+@property --lit {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 110%;
+}
+
+h2.sign-title.sign-title {
+  width: fit-content;
+  color: transparent;
+  background-image: linear-gradient(
+    90deg,
+    var(--ink) calc(var(--lit) - 10%),
+    var(--amber) var(--lit),
+    transparent calc(var(--lit) + 0.5%)
+  );
+  background-clip: text;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--ink) 40%, transparent);
+  transition: --lit 900ms steps(14, end);
+}
+
+h2.sign-title.sign-title.is-off {
+  --lit: -12%;
+}
+
 .container {
   width: 100%;
   max-width: var(--max-width);

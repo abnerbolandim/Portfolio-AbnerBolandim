@@ -17,6 +17,7 @@ const landing = ref<{ x: number; half: number; top: number; bottom: number; lamp
 const shadow = ref<SVGSVGElement>()
 
 let points: Waypoint[] = []
+let signs: { el: HTMLElement; y: number }[] = []
 let start = 0
 let end = 0
 let heading = 90
@@ -68,8 +69,27 @@ function build() {
   const lamps: number[] = []
   for (let y = strip.top + 24; y < strip.bottom - 8; y += 32) lamps.push(y)
   landing.value = { ...strip, lamps }
+  signs = [...main.querySelectorAll<HTMLElement>('h2.block__title')].map((el) => {
+    const rect = el.getBoundingClientRect()
+    el.classList.add('sign-title')
+    return { el, y: rect.top + window.scrollY + rect.height / 2 }
+  })
+  light(window.scrollY + window.innerHeight * ANCHOR, true)
   lastScroll = -1
   tick()
+}
+
+function light(y: number, instant = false) {
+  for (const sign of signs) {
+    const off = y < sign.y
+    if (sign.el.classList.contains('is-off') === off) continue
+    if (instant) sign.el.style.transition = 'none'
+    sign.el.classList.toggle('is-off', off)
+    if (instant) {
+      void sign.el.offsetWidth
+      sign.el.style.transition = ''
+    }
+  }
 }
 
 function tick() {
@@ -78,6 +98,7 @@ function tick() {
   climbing = scroll < lastScroll
   lastScroll = scroll
   const y = scroll + window.innerHeight * ANCHOR
+  light(y)
   const airborne = points.length > 0 && y >= start
   flying.value = airborne
   reached.value = airborne ? y : 0
