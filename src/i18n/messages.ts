@@ -226,6 +226,10 @@ export const pt = {
   'lookup.found': '{n} projetos com {q}',
   'lookup.none': 'Sem partidas',
   'lookup.hint': 'Nenhum projeto com “{q}”. Tente C#, React ou Vue.',
+  'claim.sign': 'Esteira 1',
+  'claim.label': 'Projetos na esteira',
+  'claim.scroll': 'Role e a esteira anda',
+  'claim.drag': 'Arraste para o lado',
 
   'detail.back': 'Todas as partidas',
   'detail.type': 'Tipo',
@@ -733,6 +737,10 @@ export const en: Messages = {
   'lookup.found': '{n} projects with {q}',
   'lookup.none': 'No departures',
   'lookup.hint': 'No project with “{q}”. Try C#, React or Vue.',
+  'claim.sign': 'Belt 1',
+  'claim.label': 'Projects on the belt',
+  'claim.scroll': 'Scroll and the belt moves',
+  'claim.drag': 'Swipe sideways',
 
   'detail.back': 'All departures',
   'detail.type': 'Type',

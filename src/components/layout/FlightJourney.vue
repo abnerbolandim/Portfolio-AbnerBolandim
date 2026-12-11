@@ -39,6 +39,19 @@ function topLevelSections() {
   )
 }
 
+function onPage(el: HTMLElement) {
+  const rect = el.getBoundingClientRect()
+  const spacer = el.closest<HTMLElement>('.pin-spacer')
+  const pinned = spacer?.firstElementChild as HTMLElement | null
+  if (!spacer || !pinned) {
+    return { top: rect.top + window.scrollY, bottom: rect.bottom + window.scrollY }
+  }
+  const shift = spacer.getBoundingClientRect().top - pinned.getBoundingClientRect().top
+  const top = rect.top + shift + window.scrollY
+  if (el !== pinned) return { top, bottom: top + rect.height }
+  return { top, bottom: spacer.getBoundingClientRect().bottom + window.scrollY }
+}
+
 function build() {
   const main = document.querySelector<HTMLElement>('main')
   const sections = topLevelSections()
@@ -51,10 +64,7 @@ function build() {
   const pad = parseFloat(getComputedStyle(main).paddingLeft) || 0
   const edge = box.left + pad
   const view = document.documentElement.clientWidth
-  const spans = sections.map((section) => {
-    const rect = section.getBoundingClientRect()
-    return { top: rect.top + window.scrollY, bottom: rect.bottom + window.scrollY }
-  })
+  const spans = sections.map(onPage)
   const footer = document.querySelector('footer')
   const docHeight = Math.round((footer ?? main).getBoundingClientRect().bottom + window.scrollY)
   start = Math.max(spans[0]!.top - LEAD, window.innerHeight * ANCHOR)
@@ -70,9 +80,9 @@ function build() {
   for (let y = strip.top + 24; y < strip.bottom - 8; y += 32) lamps.push(y)
   landing.value = { ...strip, lamps }
   signs = [...main.querySelectorAll<HTMLElement>('h2.block__title')].map((el) => {
-    const rect = el.getBoundingClientRect()
+    const spot = onPage(el)
     el.classList.add('sign-title')
-    return { el, y: rect.top + window.scrollY + rect.height / 2 }
+    return { el, y: (spot.top + spot.bottom) / 2 }
   })
   light(window.scrollY + window.innerHeight * ANCHOR, true)
   lastScroll = -1

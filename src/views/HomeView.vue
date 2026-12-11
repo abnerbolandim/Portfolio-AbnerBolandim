@@ -12,6 +12,7 @@ import { certificates } from '@/data/certificates'
 import { profile } from '@/data/profile'
 import { useProjectsStore } from '@/stores/projects'
 import ProjectLookup from '@/components/projects/ProjectLookup.vue'
+import ProjectBelt from '@/components/projects/ProjectBelt.vue'
 import AnnounceButton from '@/components/board/AnnounceButton.vue'
 import AfterPaint from '@/components/layout/AfterPaint.vue'
 import RunwayActivity from '@/components/board/RunwayActivity.vue'
@@ -255,6 +256,7 @@ function nextFrame() {
           t('home.all', { n: store.projects.length })
         }}</RouterLink>
       </div>
+      <ProjectBelt />
       <ProjectLookup labelledby="featured-title" />
     </section>
   </AfterPaint>
