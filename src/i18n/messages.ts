@@ -189,6 +189,14 @@ export const pt = {
   'hero.now': '· imediato',
   'hero.back': 'De volta',
   'hero.since': 'Desde 2020',
+  'cloud.time': 'Próximo',
+  'cloud.destination': 'Salesforce · admin e dev',
+  'cloud.detail': 'Trailhead',
+  'cloud.place': 'Nuvem',
+  'cloud.status': 'Planejado',
+  'cloud.period': 'Próxima escala',
+  'cloud.note':
+    'Quero levar o C# e o React para a nuvem da Salesforce. O plano é estudar pelo Trailhead, começando pela administração e seguindo para o desenvolvimento com Apex e Lightning Web Components.',
   'next.time': 'Agora',
   'next.destination': 'Próximo destino: a sua equipe',
   'next.detail': 'Vaga de dev júnior',
@@ -416,7 +424,7 @@ export const pt = {
   'about.certificates': 'Certificados',
   'about.contact': 'Contato',
   'about.contactText':
-    'Aberto a vagas de dev júnior: remoto, híbrido ou presencial na região de Campinas. Escolha o canal que preferir.',
+    'Aberto a vagas de dev júnior, inclusive Salesforce (admin ou dev): remoto, híbrido ou presencial na região de Campinas. Escolha o canal que preferir.',
 
   'certs.all': 'Ver todos com as credenciais no LinkedIn',
   'gate.label': 'Portão',
@@ -451,10 +459,11 @@ export const pt = {
   'quick.role': 'Desenvolvedor Full Stack Júnior',
   'quick.available': 'Disponível',
   'quick.availableText':
-    "Vagas de dev júnior: remoto, híbrido ou presencial na região de Campinas. Moro em Santa Bárbara d'Oeste.",
+    "Vagas de dev júnior, inclusive Salesforce (admin ou dev): remoto, híbrido ou presencial na região de Campinas. Moro em Santa Bárbara d'Oeste.",
   'quick.stack': 'Stack',
   'quick.work': 'Experiência',
   'quick.study': 'Estudando',
+  'quick.next': 'Próximo: Salesforce (admin e dev), pelo Trailhead',
   'quick.projects': 'Projetos',
   'quick.email': 'Mandar e-mail',
   'quick.close': 'Fechar',
@@ -687,6 +696,14 @@ export const en: Messages = {
   'hero.now': '· now',
   'hero.back': 'Back home',
   'hero.since': 'Since 2020',
+  'cloud.time': 'Next',
+  'cloud.destination': 'Salesforce · admin and dev',
+  'cloud.detail': 'Trailhead',
+  'cloud.place': 'Cloud',
+  'cloud.status': 'Planned',
+  'cloud.period': 'Next leg',
+  'cloud.note':
+    'I want to take my C# and React to the Salesforce cloud. The plan is to learn on Trailhead, starting with administration and moving on to development with Apex and Lightning Web Components.',
   'next.time': 'Now',
   'next.destination': 'Next stop: your team',
   'next.detail': 'A junior dev role',
@@ -915,7 +932,7 @@ export const en: Messages = {
   'about.certificates': 'Certificates',
   'about.contact': 'Contact',
   'about.contactText':
-    'Open to junior developer roles: remote, or hybrid or on-site around Campinas, Brazil. Pick whichever channel suits you.',
+    'Open to junior developer roles, Salesforce included (admin or dev): remote, or hybrid or on-site around Campinas, Brazil. Pick whichever channel suits you.',
 
   'certs.all': 'See them all with credentials on LinkedIn',
   'gate.label': 'Gate',
@@ -950,10 +967,11 @@ export const en: Messages = {
   'quick.role': 'Junior Full Stack Developer',
   'quick.available': 'Available',
   'quick.availableText':
-    "Junior developer roles: remote, hybrid or on-site around Campinas, Brazil. I live in Santa Bárbara d'Oeste.",
+    "Junior developer roles, Salesforce included (admin or dev): remote, hybrid or on-site around Campinas, Brazil. I live in Santa Bárbara d'Oeste.",
   'quick.stack': 'Stack',
   'quick.work': 'Experience',
   'quick.study': 'Studying',
+  'quick.next': 'Next: Salesforce (admin and dev), on Trailhead',
   'quick.projects': 'Projects',
   'quick.email': 'Send an email',
   'quick.close': 'Close',

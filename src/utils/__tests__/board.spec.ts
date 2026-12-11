@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { arrivalRows, careerRows, projectRows } from '../board'
+import { arrivalRows, careerRows, cloudRow, projectRows } from '../board'
 import { career } from '@/data/career'
 import { certificates } from '@/data/certificates'
 import { projects } from '@/data/projects'
@@ -91,5 +91,14 @@ describe('arrivalRows', () => {
     } finally {
       setLang('pt')
     }
+  })
+})
+
+describe('cloudRow', () => {
+  it('mostra o Salesforce como próximo destino planejado, sem link e com a explicação', () => {
+    const row = cloudRow()
+    expect(row).toMatchObject({ destination: 'Salesforce · admin e dev', status: 'Planejado', tone: 'planned' })
+    expect(row.to).toBeUndefined()
+    expect(row.info?.text).toContain('Trailhead')
   })
 })

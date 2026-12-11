@@ -69,6 +69,7 @@ onMounted(() => dialog.value?.showModal())
           <dd>
             <strong>{{ tr(studying, 'title') }}</strong> · {{ studying.place }}
             <span class="quick__when">{{ formatRange(studying.from, studying.to) }}</span>
+            <span class="quick__next">{{ t('quick.next') }}</span>
           </dd>
         </div>
         <div>
@@ -220,6 +221,12 @@ onMounted(() => dialog.value?.showModal())
   display: block;
   color: var(--letter-dim);
   font-size: 0.875rem;
+}
+
+.quick__next {
+  display: block;
+  margin-top: var(--space-2);
+  color: var(--amber);
 }
 
 .quick__link {

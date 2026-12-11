@@ -13,6 +13,19 @@ function stageStatus(stage: Stage): [string, StatusTone] {
 
 const keepWhole = (place: string) => place.replace(/-/g, '-⁠')
 
+export function cloudRow(): DepartureRow {
+  return {
+    id: 'salesforce',
+    time: t('cloud.time'),
+    destination: t('cloud.destination'),
+    detail: t('cloud.detail'),
+    place: t('cloud.place'),
+    status: t('cloud.status'),
+    tone: 'planned',
+    info: { period: t('cloud.period'), text: t('cloud.note') },
+  }
+}
+
 export function careerRows(stages: Stage[]): DepartureRow[] {
   return [...stages].reverse().map((stage) => {
     const [status, tone] = stageStatus(stage)
