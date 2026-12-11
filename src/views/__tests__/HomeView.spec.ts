@@ -47,6 +47,33 @@ describe('HomeView', () => {
     expect(board(wrapper)[0]).toBe('Abner Bolandim')
   })
 
+  it('no celular, arrastar o dedo de lado mexe o painel sem virar a tela', async () => {
+    const wrapper = await mountView()
+    const hero = wrapper.find('.hero__board')
+    const touch = (type: string, x: number) =>
+      hero.trigger(type, { pointerType: 'touch', clientX: x, clientY: 50 })
+
+    await touch('pointerdown', 20)
+    await touch('pointermove', 120)
+    expect(hero.classes()).toContain('is-near')
+    await touch('pointerleave', 120)
+    await hero.trigger('click')
+    expect(board(wrapper)[0]).toBe('Abner Bolandim')
+
+    // a plain tap still flips the board
+    await touch('pointerdown', 40)
+    await touch('pointerleave', 40)
+    await hero.trigger('click')
+    expect(board(wrapper)[0]).toBe('Pronto')
+  })
+
+  it('sem o dedo encostado, o toque não mexe o painel', async () => {
+    const wrapper = await mountView()
+    const hero = wrapper.find('.hero__board')
+    await hero.trigger('pointermove', { pointerType: 'touch', clientX: 80, clientY: 50 })
+    expect(hero.classes()).not.toContain('is-near')
+  })
+
   it('mantém o título com o nome, seja qual for a tela do painel', async () => {
     const wrapper = await mountView()
     await wrapper.find('.hero__flip').trigger('click')

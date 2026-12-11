@@ -82,13 +82,18 @@ const frames = computed(() => [
 const shown = computed(() => frames.value[frame.value]!)
 
 // the board answers the mouse: letters turn in its wake, the board leans toward it
-// and a light follows it across the flaps. touch keeps the plain tap
+// and a light follows it across the flaps. on a phone a sideways swipe does the same,
+// while up and down still scroll the page
 const board = ref<HTMLElement>()
 const nameFlaps = ref<InstanceType<typeof SplitFlap>>()
 const roleFlaps = ref<InstanceType<typeof SplitFlap>>()
 const LEAN = 3
 let pointer: { x: number; y: number } | undefined
 let frameId = 0
+// where a finger first came down; a swipe is not a tap, so it doesn't flip the board
+let press: { x: number; y: number } | undefined
+let swiped = false
+const SWIPE = 10
 
 function follow() {
   frameId = 0
@@ -107,15 +112,26 @@ function follow() {
   roleFlaps.value?.stir(pointer.x, pointer.y, cell * 1.2)
 }
 
+function onPointerDown(event: PointerEvent) {
+  if (event.pointerType !== 'touch') return
+  press = { x: event.clientX, y: event.clientY }
+  swiped = false
+}
+
 function onPointerMove(event: PointerEvent) {
-  if (event.pointerType === 'touch') return
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+  if (event.pointerType === 'touch') {
+    // a finger only stirs the board while it is down and sliding
+    if (!press) return
+    if (Math.abs(event.clientX - press.x) > SWIPE) swiped = true
+  }
   pointer = { x: event.clientX, y: event.clientY }
   board.value?.classList.add('is-near')
   frameId ||= requestAnimationFrame(follow)
 }
 
 function onPointerLeave() {
+  press = undefined
   pointer = undefined
   cancelAnimationFrame(frameId)
   frameId = 0
@@ -127,6 +143,10 @@ function onPointerLeave() {
 onBeforeUnmount(() => cancelAnimationFrame(frameId))
 
 function nextFrame() {
+  if (swiped) {
+    swiped = false
+    return
+  }
   touched.value = true
   frame.value = (frame.value + 1) % frames.value.length
 }
@@ -138,8 +158,10 @@ function nextFrame() {
       ref="board"
       class="hero__board"
       @click="nextFrame"
+      @pointerdown="onPointerDown"
       @pointermove="onPointerMove"
       @pointerleave="onPointerLeave"
+      @pointercancel="onPointerLeave"
     >
       <!-- the heading stays the name for search and screen readers, whatever the flaps show -->
       <h1 id="hero-title">
@@ -266,6 +288,8 @@ function nextFrame() {
 .hero__board {
   position: relative;
   cursor: pointer;
+  /* sideways swipes stay with the board, up and down still scroll */
+  touch-action: pan-y pinch-zoom;
   transform: perspective(1400px) rotateX(var(--lean-y, 0deg)) rotateY(var(--lean-x, 0deg));
   transition: transform 300ms var(--ease-out);
 }
