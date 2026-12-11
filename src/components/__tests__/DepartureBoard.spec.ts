@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import DepartureBoard, { type DepartureRow } from '../board/DepartureBoard.vue'
 
@@ -19,6 +19,15 @@ const rows: DepartureRow[] = [
     place: 'Web',
     status: 'Concluído',
     tone: 'done',
+  },
+  {
+    id: 'c',
+    time: 'JAN 2020',
+    destination: 'Uma etapa',
+    place: 'Americana',
+    status: 'Concluído',
+    tone: 'done',
+    info: { period: 'jan 2020 — dez 2022', text: 'Onde comecei.' },
   },
 ]
 
@@ -49,5 +58,32 @@ describe('DepartureBoard', () => {
     const wrapper = mountBoard()
     await wrapper.findAll('tbody tr')[0]!.trigger('pointerenter', { pointerType: 'touch' })
     expect(wrapper.find('.monitor').exists()).toBe(false)
+  })
+
+  it('numa etapa sem print, o monitor vira um letreiro com o período e o que foi feito', async () => {
+    const wrapper = mountBoard()
+    await wrapper.findAll('tbody tr')[2]!.trigger('pointerenter', { pointerType: 'mouse' })
+    expect(wrapper.find('.monitor img').exists()).toBe(false)
+    expect(wrapper.find('.monitor__text').text()).toContain('jan 2020 — dez 2022')
+    expect(wrapper.find('.monitor__text').text()).toContain('Onde comecei.')
+  })
+
+  it('a linha que o mouse alcança gira as plaquinhas do status', async () => {
+    vi.useFakeTimers()
+    const wrapper = mountBoard()
+    // the board finishes turning in first; a letter mid-turn is never interrupted
+    await vi.advanceTimersByTimeAsync(3000)
+    await wrapper.findAll('tbody tr')[1]!.trigger('pointerenter', { pointerType: 'mouse' })
+    await vi.advanceTimersByTimeAsync(10)
+    const row = wrapper.findAll('tbody tr')[1]!
+    expect(row.findAll('.flap__fall').length).toBeGreaterThan(0)
+    await vi.advanceTimersByTimeAsync(1500)
+    expect(
+      row
+        .findAll('.flap')
+        .map((f) => f.attributes('data-top'))
+        .join(''),
+    ).toBe('CONCLUÍDO')
+    vi.useRealTimers()
   })
 })

@@ -118,6 +118,7 @@ export const pt = {
   'board.project': 'Projeto',
   'board.platform': 'Plataforma',
   'board.onAir': 'No ar',
+  'board.since': 'Desde {date}',
 
   'stage.current': 'Atual',
   'stage.studying': 'Cursando',
@@ -584,6 +585,7 @@ export const en: Messages = {
   'board.project': 'Project',
   'board.platform': 'Platform',
   'board.onAir': 'On air',
+  'board.since': 'Since {date}',
 
   'stage.current': 'Current',
   'stage.studying': 'Studying',

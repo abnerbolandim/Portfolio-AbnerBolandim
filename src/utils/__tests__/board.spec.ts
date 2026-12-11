@@ -18,6 +18,14 @@ describe('careerRows', () => {
     expect(rows[rows.length - 1]).toMatchObject({ place: 'Americana', status: 'Concluído' })
   })
 
+  it('leva para o monitor o período e o que foi feito em cada etapa', () => {
+    expect(rows[0]!.info?.period).toMatch(/^Desde /)
+    expect(rows[rows.length - 1]!.info).toEqual({
+      period: 'jan 2020 — dez 2022',
+      text: 'Onde comecei, com React, JavaScript e Python.',
+    })
+  })
+
   it('não mostra a AlfaTrailer como atual', () => {
     const dev = rows.find((r) => r.destination === 'Desenvolvedor Full Stack Júnior')
     expect(dev).toMatchObject({ detail: 'AlfaTrailer', status: 'Concluído', tone: 'done' })

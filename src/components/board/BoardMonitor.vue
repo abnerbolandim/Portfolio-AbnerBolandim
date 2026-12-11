@@ -3,7 +3,9 @@ import { t } from '@/i18n'
 import { screenSrcset } from '@/utils/screens'
 
 defineProps<{
-  image: string
+  image?: string
+  /** with no screenshot, the screen shows these lines instead */
+  info?: { period: string; text?: string }
   title: string
   x: number
   y: number
@@ -16,6 +18,7 @@ defineProps<{
     <div class="monitor__set">
       <div class="monitor__screen">
         <img
+          v-if="image"
           :src="image"
           :srcset="screenSrcset(image)"
           sizes="360px"
@@ -24,7 +27,12 @@ defineProps<{
           height="800"
           class="monitor__image"
         />
-        <span :key="image" class="monitor__static" />
+        <div v-else-if="info" class="monitor__text">
+          <p class="monitor__period">{{ info.period }}</p>
+          <p class="monitor__title">{{ title }}</p>
+          <p v-if="info.text" class="monitor__note">{{ info.text }}</p>
+        </div>
+        <span :key="title" class="monitor__static" />
       </div>
       <p class="monitor__label">
         <span class="monitor__lamp" />{{ t('board.onAir') }} · {{ title }}
@@ -61,6 +69,43 @@ defineProps<{
   box-shadow: 0 18px 40px rgb(0 0 0 / 0.45);
   transform-origin: center;
   animation: power-on 220ms var(--ease-out);
+}
+
+/* a text screen, like the info channel at a gate */
+.monitor__text {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  height: 100%;
+  padding: 18px 22px;
+  color: var(--amber);
+  font-family: var(--font-board);
+  text-transform: uppercase;
+  text-shadow: 0 0 8px color-mix(in srgb, var(--amber) 55%, transparent);
+}
+
+.monitor__period {
+  color: var(--letter-dim);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-shadow: none;
+}
+
+.monitor__title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+}
+
+.monitor__note {
+  color: var(--letter);
+  font-family: var(--font-text);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  text-transform: none;
+  text-shadow: none;
 }
 
 .monitor__image {

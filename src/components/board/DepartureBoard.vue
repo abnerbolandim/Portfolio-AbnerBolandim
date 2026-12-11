@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, type ComponentPublicInstance } from 'vue'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
 import SplitFlap from './SplitFlap.vue'
 import BoardMonitor from './BoardMonitor.vue'
@@ -19,6 +19,8 @@ export interface DepartureRow {
   to?: RouteLocationRaw
   /** screenshot shown on the monitor while the row is pointed at */
   image?: string
+  /** or, with no screenshot, a few lines of text on the monitor */
+  info?: { period: string; text?: string }
 }
 
 defineProps<{
@@ -30,13 +32,30 @@ defineProps<{
 
 const MONITOR_WIDTH = 360
 const wrap = ref<HTMLElement>()
-const preview = ref<{ image: string; title: string; x: number; y: number }>()
+const preview = ref<{
+  image?: string
+  info?: DepartureRow['info']
+  title: string
+  x: number
+  y: number
+}>()
+
+// the row the pointer comes into turns its status flaps, like a sign lighting up
+const flaps = new Map<string, { shuffle: () => void }>()
+const keep = (id: string) => (el: Element | ComponentPublicInstance | null) => {
+  if (el) flaps.set(id, el as unknown as { shuffle: () => void })
+  else flaps.delete(id)
+}
+function enter(row: DepartureRow, event: PointerEvent) {
+  if (event.pointerType === 'mouse') flaps.get(row.id)?.shuffle()
+  point(row, event)
+}
 
 // only a mouse on a wide screen gets the monitor; touch and phones keep the plain list
 function point(row: DepartureRow, event: PointerEvent) {
   const box = wrap.value?.getBoundingClientRect()
   const wide = window.matchMedia?.('(min-width: 721px)').matches ?? true
-  if (!row.image || !box || event.pointerType !== 'mouse' || !wide) {
+  if ((!row.image && !row.info) || !box || event.pointerType !== 'mouse' || !wide) {
     preview.value = undefined
     return
   }
@@ -45,8 +64,14 @@ function point(row: DepartureRow, event: PointerEvent) {
     Math.max(event.clientX - box.left - MONITOR_WIDTH / 2, 0),
     box.width - MONITOR_WIDTH,
   )
-  if (preview.value?.image !== row.image) monitorStatic()
-  preview.value = { image: row.image, title: row.destination, x, y: rowTop - box.top }
+  if (preview.value?.title !== row.destination) monitorStatic()
+  preview.value = {
+    image: row.image,
+    info: row.image ? undefined : row.info,
+    title: row.destination,
+    x,
+    y: rowTop - box.top,
+  }
 }
 </script>
 
@@ -67,7 +92,7 @@ function point(row: DepartureRow, event: PointerEvent) {
           v-for="(row, i) in rows"
           :key="row.id"
           :class="`is-${row.tone}`"
-          @pointerenter="point(row, $event)"
+          @pointerenter="enter(row, $event)"
           @pointermove="point(row, $event)"
         >
           <td class="board__time">{{ row.time }}</td>
@@ -81,6 +106,7 @@ function point(row: DepartureRow, event: PointerEvent) {
           <td class="board__place">{{ row.place }}</td>
           <td class="board__status">
             <SplitFlap
+              :ref="keep(row.id)"
               :segments="[
                 {
                   text: row.status,
@@ -145,6 +171,20 @@ td {
 tbody tr:hover td,
 tbody tr:focus-within td {
   background: var(--board-hover);
+}
+
+/* with a mouse on the board, the other rows dim so the one pointed at stands out */
+@media (hover: hover) and (pointer: fine) {
+  tbody td {
+    transition:
+      background-color var(--dur-fast) var(--ease-out),
+      filter 200ms var(--ease-out);
+  }
+
+  /* darker, not see-through: the board stays black behind the letters */
+  tbody:hover tr:not(:hover) td {
+    filter: brightness(0.45);
+  }
 }
 
 .board__time {

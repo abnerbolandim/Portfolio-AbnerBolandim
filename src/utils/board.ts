@@ -3,7 +3,7 @@ import type { Stage } from '@/data/career'
 import type { Certificate } from '@/data/certificates'
 import { t, tr } from '@/i18n'
 import { CATEGORY_LABELS, type Project } from '@/types/project'
-import { formatMonth } from './date'
+import { formatMonth, formatRange } from './date'
 
 function stageStatus(stage: Stage): [string, StatusTone] {
   if (stage.current) return [t(stage.school ? 'stage.studying' : 'stage.current'), 'now']
@@ -27,6 +27,13 @@ export function careerRows(stages: Stage[]): DepartureRow[] {
       place: keepWhole(stage.city),
       status,
       tone,
+      // what the monitor shows while the row is pointed at
+      info: {
+        period: stage.current
+          ? t('board.since', { date: formatMonth(stage.from) })
+          : formatRange(stage.from, stage.to),
+        text: tr(stage, 'note'),
+      },
     }
   })
 }

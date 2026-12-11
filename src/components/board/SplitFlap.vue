@@ -128,7 +128,11 @@ function stir(x: number, y: number, reach: number) {
     if (cell && distance < reach) scatter(cell, Math.round((distance / reach) * 90))
   })
 }
-defineExpose({ stir })
+/** every letter turns once, left to right */
+function shuffle() {
+  cells.value.forEach((cell, i) => scatter(cell, i * 30))
+}
+defineExpose({ stir, shuffle })
 
 function settled(): Cell[] {
   const next: Cell[] = []
