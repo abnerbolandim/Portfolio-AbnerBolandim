@@ -22,6 +22,7 @@ import { brasiliaHour, nextRow, offDuty } from '@/utils/shift'
 import { t, tr } from '@/i18n'
 import { TAP, buzz } from '@/utils/haptics'
 import { doneHint, hintsDone } from '@/utils/hints'
+import { openQuick } from '@/utils/quick'
 
 const store = useProjectsStore()
 const playIntro = !introPlayed
@@ -209,6 +210,9 @@ function nextFrame() {
         <RouterLink to="/projetos" class="sign sign--amber">{{ t('home.seeProjects') }}</RouterLink>
         <RouterLink to="/sobre#contato" class="sign">{{ t('home.contact') }}</RouterLink>
       </div>
+      <button type="button" class="hero__quick" @click="openQuick">
+        {{ t('quick.homeLink') }} <span aria-hidden="true">→</span>
+      </button>
     </div>
   </section>
 
@@ -391,6 +395,25 @@ function nextFrame() {
   --cell: calc(var(--name-cell) * 0.6);
   display: block;
   margin-top: calc(var(--name-cell) * 0.28);
+}
+
+/* for the recruiter in a hurry: a plain line, not another sign */
+.hero__quick {
+  flex-basis: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--amber);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+  cursor: pointer;
 }
 
 .hero__lede {

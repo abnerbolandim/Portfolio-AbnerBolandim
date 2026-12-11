@@ -8,6 +8,7 @@ import { profile } from '@/data/profile'
 import { t } from '@/i18n'
 import { ref } from 'vue'
 import { flapClick } from '@/audio/flapSound'
+import { openQuick } from '@/utils/quick'
 
 const year = new Date().getFullYear()
 
@@ -49,6 +50,9 @@ async function copyEmail(contact: { href: string; text: string }) {
               : contact.label
           }}</a
         >
+        <button type="button" class="footer__quick" @click="openQuick">
+          {{ t('quick.footer') }}
+        </button>
       </nav>
       <p class="sr-only" aria-live="polite">{{ copied ? t('contact.emailCopied') : '' }}</p>
       <ControlTower />
@@ -103,6 +107,23 @@ async function copyEmail(contact: { href: string; text: string }) {
 
 .footer__links a:hover {
   color: var(--amber);
+}
+
+/* the recruiter summary, the one lit sign in the row */
+.footer__quick {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--amber);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.footer__quick:hover {
+  color: var(--amber-hover);
 }
 
 /* the phone copy of the night switch (the header has it on wider screens) */

@@ -15,9 +15,12 @@ import { endBoot } from '@/utils/later'
 import { planeOn } from '@/utils/plane'
 import { startMagnets } from '@/utils/magnet'
 import { startTilt, stopTilt } from '@/utils/tilt'
+import { openQuick, quickOpen, wantsQuick } from '@/utils/quick'
 
 // the mouse plane is only fetched where there is a mouse to follow; phones never download it
 const CursorPlane = defineAsyncComponent(() => import('@/components/layout/CursorPlane.vue'))
+// the recruiter summary is only fetched when someone asks for it
+const QuickView = defineAsyncComponent(() => import('@/components/layout/QuickView.vue'))
 const hasMouse = ref(false)
 let stopMagnets: (() => void) | undefined
 onMounted(() => {
@@ -26,6 +29,8 @@ onMounted(() => {
   if (hasMouse.value && !still) stopMagnets = startMagnets()
   // phones lean the pass and the TV with the hand instead of the mouse
   if (!hasMouse.value) startTilt()
+  // a shared link ending in ?rapido opens straight on the summary
+  if (wantsQuick()) openQuick()
 })
 onBeforeUnmount(() => {
   stopMagnets?.()
@@ -58,6 +63,7 @@ onMounted(endBoot)
   <FrequentFlyer />
   <RunwayScroll />
   <CursorPlane v-if="hasMouse && planeOn" />
+  <QuickView v-if="quickOpen" />
 </template>
 
 <style>
