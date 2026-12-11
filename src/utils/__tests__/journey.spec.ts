@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { TURN, altitude, headingAt, route, trail, xAt } from '../journey'
+import { TURN, altitude, filled, headingAt, route, trail, xAt } from '../journey'
 
 const lanes = { left: 50, right: 950 }
 const sections = [
@@ -54,5 +54,13 @@ describe('trail', () => {
     const d = trail(points)
     expect(d.startsWith('M950.0 860.0')).toBe(true)
     expect(d.endsWith('L950.0 3200.0')).toBe(true)
+  })
+
+  it('fills the route line down to the plane and no further', () => {
+    expect(filled(600, 400, 500)).toBe(0)
+    expect(filled(600, 400, 800)).toBe(0.5)
+    expect(filled(600, 400, 2000)).toBe(1)
+    expect(filled(600, 0, 500)).toBe(0)
+    expect(filled(600, 0, 700)).toBe(1)
   })
 })

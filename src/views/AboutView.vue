@@ -6,6 +6,7 @@ import GateSign from '@/components/about/GateSign.vue'
 import CvLinks from '@/components/about/CvLinks.vue'
 import BaggageBelt from '@/components/about/BaggageBelt.vue'
 import RouteStrip from '@/components/about/RouteStrip.vue'
+import FlightLog from '@/components/about/FlightLog.vue'
 import AfterPaint from '@/components/layout/AfterPaint.vue'
 import SplitFlap from '@/components/board/SplitFlap.vue'
 import { career, education } from '@/data/career'
@@ -56,43 +57,47 @@ const printed = [
   <AfterPaint>
     <section class="block" aria-labelledby="exp">
       <h2 id="exp" class="block__title">{{ t('about.experience') }}</h2>
-      <ol class="entries">
-        <li
-          v-for="job in jobs"
-          :key="job.from"
-          class="entry"
-          :class="{ 'is-current': job.current, 'is-off': job.offTech }"
-        >
-          <span class="entry__when">{{ formatRange(job.from, job.to) }}</span>
-          <div>
-            <h3 class="entry__title">{{ tr(job, 'title') }}</h3>
-            <p class="entry__place">
-              {{ job.place }}<template v-if="job.offTech"> · {{ t('about.offTech') }}</template>
-            </p>
-            <p v-if="job.note" class="entry__note">{{ tr(job, 'note') }}</p>
-          </div>
-        </li>
-      </ol>
+      <FlightLog>
+        <ol class="entries">
+          <li
+            v-for="job in jobs"
+            :key="job.from"
+            class="entry"
+            :class="{ 'is-current': job.current, 'is-off': job.offTech }"
+          >
+            <span class="entry__when">{{ formatRange(job.from, job.to) }}</span>
+            <div>
+              <h3 class="entry__title">{{ tr(job, 'title') }}</h3>
+              <p class="entry__place">
+                {{ job.place }}<template v-if="job.offTech"> · {{ t('about.offTech') }}</template>
+              </p>
+              <p v-if="job.note" class="entry__note">{{ tr(job, 'note') }}</p>
+            </div>
+          </li>
+        </ol>
+      </FlightLog>
     </section>
   </AfterPaint>
 
   <AfterPaint>
     <section class="block" aria-labelledby="edu">
       <h2 id="edu" class="block__title">{{ t('about.education') }}</h2>
-      <ol class="entries">
-        <li
-          v-for="course in education"
-          :key="course.title"
-          class="entry"
-          :class="{ 'is-current': course.status === 'cursando' }"
-        >
-          <span class="entry__when">{{ tr(course, 'period') }}</span>
-          <div>
-            <h3 class="entry__title">{{ tr(course, 'title') }}</h3>
-            <p class="entry__place">{{ course.school }} · {{ t(`course.${course.status}`) }}</p>
-          </div>
-        </li>
-      </ol>
+      <FlightLog>
+        <ol class="entries">
+          <li
+            v-for="course in education"
+            :key="course.title"
+            class="entry"
+            :class="{ 'is-current': course.status === 'cursando' }"
+          >
+            <span class="entry__when">{{ tr(course, 'period') }}</span>
+            <div>
+              <h3 class="entry__title">{{ tr(course, 'title') }}</h3>
+              <p class="entry__place">{{ course.school }} · {{ t(`course.${course.status}`) }}</p>
+            </div>
+          </li>
+        </ol>
+      </FlightLog>
     </section>
   </AfterPaint>
 

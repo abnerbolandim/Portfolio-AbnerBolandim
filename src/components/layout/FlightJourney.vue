@@ -2,9 +2,16 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { SHAPE } from '@/utils/plane'
-import { altitude, headingAt, route as plot, trail, xAt, type Waypoint } from '@/utils/journey'
+import {
+  ANCHOR,
+  altitude,
+  headingAt,
+  route as plot,
+  trail,
+  xAt,
+  type Waypoint,
+} from '@/utils/journey'
 
-const ANCHOR = 0.62
 const LEAD = 140
 
 const height = ref(0)
@@ -81,8 +88,10 @@ function build() {
   landing.value = { ...strip, lamps }
   signs = [...main.querySelectorAll<HTMLElement>('h2.block__title')].map((el) => {
     const spot = onPage(el)
+    const style = getComputedStyle(el)
+    const line = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.1 || 0
     el.classList.add('sign-title')
-    return { el, y: (spot.top + spot.bottom) / 2 }
+    return { el, y: spot.top + Math.min(line, spot.bottom - spot.top) / 2 }
   })
   light(window.scrollY + window.innerHeight * ANCHOR, true)
   lastScroll = -1
@@ -201,11 +210,11 @@ watch(
           :height="landing.bottom - landing.top"
           rx="2"
         />
+        <path class="journey__keys" :d="keys(landing)" />
         <path
-          class="journey__keys"
-          :d="keys(landing)"
+          class="journey__centre"
+          :d="`M${landing.x} ${landing.top + 26}V${landing.bottom - 6}`"
         />
-        <path class="journey__centre" :d="`M${landing.x} ${landing.top + 26}V${landing.bottom - 6}`" />
         <template v-for="y in landing.lamps" :key="y">
           <circle
             class="journey__lamp"

@@ -1,3 +1,8 @@
+export const ANCHOR = 0.62
+
+export const filled = (top: number, height: number, line: number) =>
+  height <= 0 ? (line >= top ? 1 : 0) : Math.max(0, Math.min(1, (line - top) / height))
+
 export interface Span {
   top: number
   bottom: number
