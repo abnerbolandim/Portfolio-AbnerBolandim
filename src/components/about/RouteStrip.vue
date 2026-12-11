@@ -83,6 +83,13 @@ onBeforeUnmount(() => {
   text-transform: uppercase;
 }
 
+/* on narrow screens the scroll runway lies across the top, so the board docks just below it */
+@media (max-width: 1199.98px) {
+  .route {
+    top: 13px;
+  }
+}
+
 .route__track {
   position: relative;
   height: 46px;

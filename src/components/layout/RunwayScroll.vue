@@ -3,8 +3,9 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { SHAPE } from '@/utils/plane'
 import { scrollProgress } from '@/utils/runway'
 
-// a runway down the right edge: its lights come on as the page scrolls, a plane rolls
-// along it, and at the very bottom it takes off. decoration only, wide screens only
+// a runway that lights up as the page scrolls: a plane rolls
+// along it, and at the very bottom it takes off. decoration only: down the margin on wide
+// screens, across the top of the screen on phones
 const LAMPS = 18
 const strip = ref<HTMLElement>()
 const lit = ref(0)
@@ -152,6 +153,56 @@ onBeforeUnmount(() => {
   to {
     opacity: 0;
     transform: translateX(40px) scale(2.4);
+  }
+}
+
+/* phones and narrow windows: no margin to stand in, so the runway lies across the top
+   of the screen and the plane rolls left to right */
+@media (max-width: 1199.98px) {
+  .scroll-runway.is-on {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 5;
+    display: flex;
+    justify-content: space-between;
+    height: 12px;
+    padding: 0 6px;
+    container-type: size;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, rgb(242 240 234 / 0.25) 50%, transparent 50%) center / 14px 1px
+        repeat-x,
+      var(--board);
+    border-bottom: 1px solid var(--steel);
+  }
+
+  .scroll-runway__lamp {
+    width: 4px;
+    height: auto;
+    background:
+      radial-gradient(circle, var(--lamp-off) 1.5px, transparent 2px) center top 1px / 5px 5px
+        no-repeat,
+      radial-gradient(circle, var(--lamp-off) 1.5px, transparent 2px) center bottom 1px / 5px
+        5px no-repeat;
+  }
+
+  .scroll-runway__lamp.is-lit {
+    background:
+      radial-gradient(circle, var(--amber) 1.5px, transparent 2.5px) center top 1px / 5px 5px
+        no-repeat,
+      radial-gradient(circle, var(--amber) 1.5px, transparent 2.5px) center bottom 1px / 5px
+        5px no-repeat;
+  }
+
+  .scroll-runway__plane {
+    top: 50%;
+    left: 0;
+    width: 18px;
+    height: 15px;
+    translate: calc(var(--p, 0) * (100cqw - 18px)) -50%;
+    rotate: 0deg;
   }
 }
 
