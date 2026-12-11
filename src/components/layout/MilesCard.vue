@@ -8,11 +8,9 @@ import { FEATS, earned, miles, nextTier, tier, type Feat } from '@/utils/miles'
 import { ITEMS, balance, bought, buy, canBuy, toggle, wearing, type Item } from '@/utils/shop'
 
 const dialog = ref<HTMLDialogElement>()
-// the contents only exist while it's open, so the page starts up without building them
 const shown = ref(false)
 const feats = Object.keys(FEATS) as Feat[]
 
-// what's left to spend; the tier and the road to the next one count every mile ever earned
 const padded = computed(() => String(balance.value).padStart(4, '0'))
 const progress = computed(() => {
   const next = nextTier.value
@@ -23,14 +21,12 @@ async function open() {
   shown.value = true
   await nextTick()
   dialog.value?.showModal()
-  // the browser focuses the close button at the bottom; start at the card instead
   dialog.value?.scrollTo?.(0, 0)
   flapClick()
 }
 const close = () => dialog.value?.close()
 
 const items = Object.keys(ITEMS) as Item[]
-// read out by screen readers, since the button that was pressed changes under the finger
 const lastBought = ref<Item>()
 function shop(item: Item) {
   if (!buy(item)) return
@@ -62,7 +58,6 @@ function flip(item: Item) {
     <div v-if="shown" class="miles__board">
       <h2 id="miles-title" class="miles__title">{{ t('miles.title') }}</h2>
 
-      <!-- the loyalty card itself, in the colour of its tier -->
       <div class="card" :class="`is-${tier}`">
         <p class="card__member">{{ t('miles.member') }}</p>
         <p class="card__miles">
@@ -139,7 +134,6 @@ function flip(item: Item) {
           <span class="miles__check" aria-hidden="true">{{
             earned.includes(feat) ? '✓' : '·'
           }}</span>
-          <!-- the secret stays a secret until it is found -->
           <span class="miles__feat">{{
             feat === 'secret' && !earned.includes(feat)
               ? t('miles.hidden')
@@ -156,7 +150,6 @@ function flip(item: Item) {
 </template>
 
 <style scoped>
-/* the footer sign: miles on flap-like digits and a tier chip */
 .miles-sign {
   display: inline-flex;
   align-items: center;
@@ -247,11 +240,9 @@ function flip(item: Item) {
   line-height: 1;
 }
 
-/* a plastic card in the tier's metal, with a sheen across it */
 .card {
   display: grid;
   gap: var(--space-2);
-  /* on the narrowest phones the card grows taller instead of wider than the dialog */
   min-width: 0;
   aspect-ratio: 1.75;
   align-content: space-between;

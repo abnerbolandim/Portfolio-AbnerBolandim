@@ -6,7 +6,6 @@ import type { Seat } from '@/utils/seats'
 
 const props = defineProps<{ seat?: Seat }>()
 
-// boarding is open; once a seat is picked on the map, the gate calls it
 const status = computed(() =>
   props.seat ? t('gate.call', { seat: props.seat.code }) : t('gate.open'),
 )
@@ -22,7 +21,6 @@ const status = computed(() =>
 </template>
 
 <style scoped>
-/* the sign over the contact gate: number on the left, status lit amber */
 .gate {
   --cell: clamp(18px, 2.2vw, 28px);
   display: flex;
@@ -38,7 +36,6 @@ const status = computed(() =>
   border-radius: 50%;
   background: var(--amber);
   box-shadow: 0 0 10px var(--amber);
-  /* a slow blink, like the light over a gate that is boarding */
   animation: lamp 1.6s steps(1, end) infinite;
 }
 

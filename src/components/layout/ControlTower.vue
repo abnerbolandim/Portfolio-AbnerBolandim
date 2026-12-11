@@ -21,15 +21,12 @@ interface Line {
 let nextId = 0
 const line = (from: Line['from'], text: string): Line => ({ id: nextId++, from, text })
 
-// the talk stays while the visitor moves around, until they clear it
 const lines = ref<Line[]>([line('tower', t('tower.hello'))])
 const typed = ref('')
 
-// arrow up and down walk back through what was sent, like a terminal
 const history: string[] = []
 let back = 0
 
-// a page change waits a moment, so the clearance can be read first
 const LEAVE_AFTER = 700
 let leaveTimer: ReturnType<typeof setTimeout> | undefined
 onBeforeUnmount(() => clearTimeout(leaveTimer))
@@ -114,7 +111,6 @@ function recall(step: -1 | 1) {
         <button type="button" class="tower__close" @click="close">{{ t('tower.close') }}</button>
       </div>
 
-      <!-- role=log reads each new line aloud, without moving the focus away from the field -->
       <div ref="log" class="tower__log" role="log" tabindex="0" :aria-label="t('tower.title')">
         <p v-for="l in lines" :key="l.id" class="tower__line" :class="`is-${l.from}`">
           {{ l.text }}
@@ -163,7 +159,6 @@ kbd {
   line-height: 1;
 }
 
-/* the footer sign, next to the shortcuts one */
 .tower-sign {
   display: inline-flex;
   align-items: center;
@@ -184,7 +179,6 @@ kbd {
   color: var(--letter);
 }
 
-/* phones have no T key to press, but they can still type to the tower */
 @media (hover: none) and (pointer: coarse) {
   .tower-sign kbd {
     display: none;
@@ -243,7 +237,6 @@ kbd {
   text-transform: uppercase;
 }
 
-/* the radio is on air */
 .tower__lamp {
   width: 0.4em;
   height: 0.4em;
@@ -294,7 +287,6 @@ kbd {
   overflow-wrap: anywhere;
 }
 
-/* the tower speaks in amber; the visitor's own words stay dim, after a prompt */
 .tower__line.is-tower {
   color: var(--amber);
 }
@@ -316,7 +308,6 @@ kbd {
   padding-left: var(--space-3);
 }
 
-/* the whole field lights up, so the ring goes on the frame, not on the bare input */
 .tower__form:focus-within {
   border-color: var(--amber);
   outline: 3px solid var(--amber);
@@ -329,7 +320,6 @@ kbd {
   font-weight: 800;
 }
 
-/* 16px or more, so phones don't zoom into the field */
 .tower__input {
   flex: 1;
   min-width: 0;

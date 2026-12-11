@@ -7,7 +7,6 @@ import { tilt } from '@/utils/tilt'
 
 defineProps<{ image: string; title: string; alt: string }>()
 
-// the same station TV as on the board, at full size: dark until it scrolls into view
 const tv = ref<HTMLElement>()
 const power = ref<'off' | 'on' | 'done'>('done')
 let observer: IntersectionObserver | undefined
@@ -29,8 +28,6 @@ onMounted(() => {
 })
 onBeforeUnmount(() => observer?.disconnect())
 
-// the TV leans toward the mouse and the room light slides over its glass.
-// touch and reduced motion keep it still
 const TILT = 4
 let pointer: { x: number; y: number } | undefined
 let frameId = 0
@@ -67,7 +64,6 @@ function onPointerLeave() {
 }
 onBeforeUnmount(() => cancelAnimationFrame(frameId))
 
-// on a phone the TV follows the hand: tip it and the light slides over the glass
 watch(tilt, (now) => {
   const el = tv.value
   if (!el || !now || pointer) return
@@ -88,7 +84,6 @@ watch(tilt, (now) => {
     @pointerleave="onPointerLeave"
   >
     <div class="screen__set">
-      <!-- on phones the TV spans the page less its margins and frame -->
       <img
         :src="image"
         :srcset="screenSrcset(image)"
@@ -133,7 +128,6 @@ watch(tilt, (now) => {
   object-position: top;
 }
 
-/* fine scanlines and a darker rim; lighter than the small TV, so the page stays readable */
 .screen__set::after {
   content: '';
   position: absolute;
@@ -144,7 +138,6 @@ watch(tilt, (now) => {
     radial-gradient(ellipse at center, transparent 70%, rgb(0 0 0 / 0.35));
 }
 
-/* the room light on the glass: a soft spot that follows the mouse */
 .screen__glare {
   position: absolute;
   inset: 0;
@@ -203,7 +196,6 @@ watch(tilt, (now) => {
   background: var(--signal-red);
 }
 
-/* switched off: a black glass, the picture waits behind it */
 [data-power='off'] .screen__image {
   opacity: 0;
 }
@@ -223,7 +215,6 @@ watch(tilt, (now) => {
   }
 }
 
-/* on paper: the picture alone, shown even if the TV never scrolled into view */
 @media print {
   .screen {
     break-inside: avoid;

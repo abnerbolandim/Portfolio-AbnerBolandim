@@ -18,9 +18,7 @@ import { startMagnets } from '@/utils/magnet'
 import { startTilt, stopTilt } from '@/utils/tilt'
 import { openQuick, quickOpen, wantsQuick } from '@/utils/quick'
 
-// the mouse plane is only fetched where there is a mouse to follow; phones never download it
 const CursorPlane = defineAsyncComponent(() => import('@/components/layout/CursorPlane.vue'))
-// the recruiter summary is only fetched when someone asks for it
 const QuickView = defineAsyncComponent(() => import('@/components/layout/QuickView.vue'))
 const SecurityCam = defineAsyncComponent(() => import('@/components/layout/SecurityCam.vue'))
 const hasMouse = ref(false)
@@ -29,9 +27,7 @@ onMounted(() => {
   hasMouse.value = window.matchMedia?.('(hover: hover) and (pointer: fine)').matches ?? false
   const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   if (hasMouse.value && !still) stopMagnets = startMagnets()
-  // phones lean the pass and the TV with the hand instead of the mouse
   if (!hasMouse.value) startTilt()
-  // a shared link ending in ?rapido opens straight on the summary
   if (wantsQuick()) openQuick()
 })
 onBeforeUnmount(() => {
@@ -39,7 +35,6 @@ onBeforeUnmount(() => {
   stopTilt()
 })
 
-// from here on, pages render whole: only the first load holds parts back
 onMounted(endBoot)
 </script>
 
@@ -57,7 +52,6 @@ onMounted(endBoot)
     </RouterView>
   </main>
   <LostBag />
-  <!-- the footer is the last thing in line on the first load -->
   <AfterPaint>
     <TheFooter />
   </AfterPaint>
@@ -71,7 +65,6 @@ onMounted(endBoot)
 </template>
 
 <style>
-/* first Tab stop: hidden until a keyboard reaches it */
 .skip-link {
   position: absolute;
   top: var(--space-2);
@@ -97,8 +90,6 @@ main:focus {
   outline: none;
 }
 
-/* the old page leaves at once so navigation never waits; the new one opens in slats,
-   each 48px band filling from its top edge like a flap dropping into place */
 @property --slat {
   syntax: '<percentage>';
   inherits: false;

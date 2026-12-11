@@ -10,7 +10,6 @@ import { t } from '@/i18n'
 </template>
 
 <style scoped>
-/* a small sign with its own lamp, lit while the flaps make noise */
 .sound {
   display: inline-flex;
   align-items: center;

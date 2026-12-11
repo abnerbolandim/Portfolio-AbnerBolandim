@@ -30,7 +30,6 @@ function choose(order: Order) {
 </template>
 
 <style scoped>
-/* the same small signs as the platform filter, without counts */
 .sort {
   display: flex;
   flex-wrap: wrap;
@@ -38,7 +37,6 @@ function choose(order: Order) {
   gap: var(--space-2);
 }
 
-/* a column-head label, so the order never reads as more platforms */
 .sort__label {
   margin-right: var(--space-2);
   color: var(--ink-soft);
@@ -91,7 +89,6 @@ button[aria-pressed='true']::before {
   background: var(--amber);
 }
 
-/* phones: the three orders fit one row */
 @media (max-width: 600px) {
   .sort {
     flex-wrap: nowrap;

@@ -8,7 +8,6 @@ import SeatbeltSign from '@/components/projects/SeatbeltSign.vue'
 import { t } from '@/i18n'
 
 const route = useRoute()
-// the seatbelt sign shakes the board now and then
 const bumpy = ref(false)
 </script>
 
@@ -115,7 +114,6 @@ const bumpy = ref(false)
   margin-top: var(--space-6);
 }
 
-/* turbulence: a first rough patch, a bigger jolt, then the board settles */
 .missing__board.is-bumpy {
   animation: bump 2600ms ease-in-out;
 }

@@ -24,7 +24,6 @@ describe('hideout', () => {
   })
 })
 
-// a desktop page: content 192–1248 between the header (ends at 70) and the footer (starts at 1000)
 const page = { top: 70, bottom: 1000, left: 0, right: 1440 }
 const content = { top: 70, bottom: 1000, left: 192, right: 1248 }
 const blocks = [
@@ -40,7 +39,6 @@ const overlaps = (spot: { left: number; top: number }, b: typeof page) =>
 describe('emptyAreas', () => {
   it('acha as margens dos lados e os vãos entre os blocos', () => {
     const areas = emptyAreas(page, content, blocks)
-    // two margins, the gap between the blocks and the one below; above them it is too tight
     expect(areas).toHaveLength(4)
   })
 

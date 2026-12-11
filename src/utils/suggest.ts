@@ -1,6 +1,5 @@
 import type { Project } from '@/types/project'
 
-// "Calculadora-Topografia" → ["calculadora", "topografia"]; accents and case don't matter
 const words = (text: string) =>
   text
     .normalize('NFD')
@@ -9,7 +8,6 @@ const words = (text: string) =>
     .split(/[^a-z0-9#]+/)
     .filter((w) => w.length >= 3)
 
-// how many letters to add, remove or change to turn one word into the other
 function distance(a: string, b: string) {
   let row = Array.from({ length: b.length + 1 }, (_, i) => i)
   for (let i = 1; i <= a.length; i++) {
@@ -23,13 +21,11 @@ function distance(a: string, b: string) {
   return row[b.length]!
 }
 
-// 1 for the same word, a little less for a typo, more for "spot" inside "spotify"
 function likeness(typed: string, word: string) {
   if (word.startsWith(typed) || typed.startsWith(word)) return 0.9
   return 1 - distance(typed, word) / Math.max(typed.length, word.length)
 }
 
-/** the projects whose address, title or stack look most like what was typed */
 export function suggestProjects(typed: string, projects: Project[], limit = 3) {
   const asked = words(typed).filter((w) => w !== 'projetos')
   if (!asked.length) return []

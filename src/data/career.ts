@@ -1,24 +1,17 @@
 export interface Stage {
-  /** short text under the rail; stages in a row with the same label share it */
   label: string
   title: string
   place: string
-  /** city shown in the LOCAL column of the board */
   city: string
-  /** 'YYYY-MM' */
   from: string
   to: string
-  /** work outside of tech */
   offTech?: boolean
-  /** school, not a job */
   school?: boolean
   note?: string
   current?: boolean
-  /** English version, shown when the site is in EN */
   en?: { title?: string; note?: string }
 }
 
-// oldest first, same order as the rail
 export const career: Stage[] = [
   {
     label: 'ETEC',
@@ -122,13 +115,11 @@ export const career: Stage[] = [
 export interface Course {
   title: string
   school: string
-  /** years, as on the CV */
   period: string
   status: 'concluido' | 'parcial' | 'cursando'
   en?: { title?: string; period?: string }
 }
 
-// newest first
 export const education: Course[] = [
   {
     title: 'Análise e Desenvolvimento de Sistemas',

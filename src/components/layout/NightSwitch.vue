@@ -16,7 +16,6 @@ function toggle() {
 </template>
 
 <style scoped>
-/* same sign as the sound switch: a lamp that lights while the concourse is dark */
 .night {
   display: inline-flex;
   align-items: center;

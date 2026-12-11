@@ -3,7 +3,6 @@ import type { Collaborator, Project } from '@/types/project'
 const eduCsg: Collaborator = { name: 'EduCsg', url: 'https://github.com/EduCsg' }
 const gh = (repo: string) => `https://github.com/abnerbolandim/${repo}`
 
-// newest first
 export const projects: Project[] = [
   {
     slug: 'koda-landing',

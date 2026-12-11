@@ -1,7 +1,5 @@
 import { ref } from 'vue'
 
-// small touch-screen tips ("swipe the board", "tilt your phone"); each one is retired
-// for good once the visitor has done what it suggests
 const KEY = 'hints'
 
 function saved(): string[] {
@@ -20,7 +18,5 @@ export function doneHint(name: string) {
   hintsDone.value = [...hintsDone.value, name]
   try {
     localStorage.setItem(KEY, JSON.stringify(hintsDone.value))
-  } catch {
-    // the tip just shows again next visit
-  }
+  } catch {}
 }

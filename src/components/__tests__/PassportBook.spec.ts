@@ -15,7 +15,6 @@ beforeEach(() => {
   vi.stubGlobal('localStorage', { getItem: () => null, setItem() {}, removeItem() {} })
   resetMiles()
   resetPassport()
-  // jsdom has no modal dialogs
   HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
     this.open = true
   }
@@ -25,7 +24,6 @@ beforeEach(() => {
 })
 afterEach(() => vi.unstubAllGlobals())
 
-// the pages are only built once the book opens
 async function openBook(wrapper: VueWrapper) {
   await wrapper.find('.passport__title').trigger('click')
   await flushPromises()
@@ -86,7 +84,6 @@ describe('PassportBook', () => {
     await slot.trigger('pointerup', { pointerId: 1 })
     expect(slot.classes()).not.toContain('is-loading')
     expect(slot.find('.smudge').exists()).toBe(true)
-    // the tip has done its job
     expect(wrapper.find('.book__hint').exists()).toBe(false)
   })
 

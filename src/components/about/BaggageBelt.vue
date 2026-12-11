@@ -10,7 +10,6 @@ import { t, tr } from '@/i18n'
 import { earn } from '@/utils/miles'
 import { bagFor, bagSize } from '@/utils/skills'
 
-// one bag per skill; the Portuguese name is the key that finds it in the rest of the site
 const rows = computed(() =>
   tr(profile, 'skills').map((group, g) => ({
     area: group.area,
@@ -32,7 +31,6 @@ function toggle(key: string) {
   earn('bag')
 }
 
-// the bags ride in on the belt the first time it scrolls into view, then stay put
 const root = ref<HTMLElement>()
 const arrival = ref<'wait' | 'go' | 'done'>('done')
 let observer: IntersectionObserver | undefined
@@ -79,7 +77,6 @@ onBeforeUnmount(() => observer?.disconnect())
         </button>
       </div>
 
-      <!-- the open bag's contents, under its own row -->
       <div
         :id="`bag-${r}`"
         class="belt__open"
@@ -159,7 +156,6 @@ onBeforeUnmount(() => observer?.disconnect())
   text-transform: uppercase;
 }
 
-/* the conveyor: a dark rubber belt with rollers showing through */
 .belt__track {
   display: flex;
   flex-wrap: wrap;
@@ -175,7 +171,6 @@ onBeforeUnmount(() => observer?.disconnect())
   overflow: hidden;
 }
 
-/* a suitcase: hard shell, a handle on top, the skill on its tag */
 .bag {
   --shell: #f5a623;
   position: relative;
@@ -258,7 +253,6 @@ onBeforeUnmount(() => observer?.disconnect())
   outline-offset: 2px;
 }
 
-/* arrival: the belt runs and the bags slide in one after another, then everything stops */
 .belt[data-arrival='wait'] .bag {
   opacity: 0;
 }
@@ -287,7 +281,6 @@ onBeforeUnmount(() => observer?.disconnect())
   }
 }
 
-/* the contents slide open under the row */
 .belt__open {
   grid-column: 2;
   display: grid;
@@ -388,7 +381,6 @@ onBeforeUnmount(() => observer?.disconnect())
   }
 }
 
-/* on paper the bags become a plain list, even ones that never rode in on screen */
 @media print {
   .belt__hint,
   .belt__open,

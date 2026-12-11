@@ -18,7 +18,6 @@ import {
 import { formatMonth } from '@/utils/date'
 import { t } from '@/i18n'
 
-// the year of GitHub activity, saved when the site was last published
 const days = activityDays(saved)
 const weeks = toWeeks(days)
 const starts = monthStarts(weeks)
@@ -35,8 +34,6 @@ function dayLabel(date: string, { withWeekday = true, withYear = true } = {}) {
 const countLabel = (n: number) =>
   n === 0 ? t('activity.none') : t(n === 1 ? 'activity.one' : 'activity.many', { n })
 
-// the readout under the lamps: the day the mouse is over, else the day clicked,
-// tapped or walked to, else the busiest one
 const pinned = ref<Day>()
 const peek = ref<Day>()
 const picked = computed(() => peek.value ?? pinned.value)
@@ -52,7 +49,6 @@ const dayAt = (event: Event) => {
   return lamp ? days[Number(lamp.dataset.i)] : undefined
 }
 
-// a finger only taps; the pass over the lamps is for the mouse
 function point(event: PointerEvent) {
   if (event.pointerType !== 'touch') peek.value = dayAt(event) ?? peek.value
 }
@@ -62,7 +58,6 @@ function pin(event: PointerEvent) {
   if (day) pinned.value = day
 }
 
-// leaving lets go of the preview only; a clicked day stays to be read
 function leave() {
   peek.value = undefined
 }
@@ -72,7 +67,6 @@ function clear() {
   peek.value = undefined
 }
 
-// the keyboard walks the grid as it's drawn: a column is a week, a row is a weekday
 const lampsEl = ref<HTMLElement>()
 const STEPS: Record<string, number> = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 }
 
@@ -89,13 +83,11 @@ function walk(event: KeyboardEvent) {
   if (next === undefined) return
   peek.value = undefined
   pinned.value = days[Math.min(Math.max(next, 0), last)]
-  // on a phone the strip scrolls along, so the lit lamp is never off screen
   lampsEl.value
     ?.querySelector(`[data-i="${pinned.value!.index}"]`)
     ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
 }
 
-// four small signs under the total: how steady the year was, not just how busy
 const dayCount = (n: number) => (n === 1 ? t('activity.dayOne') : t('activity.dayMany', { n }))
 const week = busiestWeek(weeks)
 const facts = computed<{ label: string; value: string; note?: string }[]>(() => [
@@ -120,9 +112,7 @@ const totals = computed(() =>
   monthTotals(days).map((m) => `${formatMonth(m.month)}: ${countLabel(m.total)}`),
 )
 
-// the newest weeks are on the right; on a phone the strip opens there
 const strip = ref<HTMLElement>()
-// a faded edge wherever more weeks hide past the side, so a phone shows it can be dragged
 const hidden = ref({ left: false, right: false })
 let edgeFrame = 0
 
@@ -130,7 +120,6 @@ function measureEdges() {
   edgeFrame = 0
   const s = strip.value
   if (!s) return
-  // the strip keeps 8px of room for the focus frame; scrolling within it hides no lamps
   const room = 10
   hidden.value = {
     left: s.scrollLeft > room,
@@ -141,7 +130,6 @@ function measureEdges() {
 const onStripMove = () => {
   if (!edgeFrame) edgeFrame = requestAnimationFrame(measureEdges)
 }
-// the lamps come on in a sweep, left to right, the first time the board is seen
 const plate = ref<HTMLElement>()
 const lights = ref<'wait' | 'go' | 'done'>('done')
 let observer: IntersectionObserver | undefined
@@ -205,7 +193,6 @@ onBeforeUnmount(() => {
           aria-hidden="true"
           >{{ months[start.month] }}</span
         >
-        <!-- one lamp per day; pointing at one, or walking to it with the arrows, shows it below -->
         <div
           ref="lampsEl"
           class="runway__lamps"
@@ -256,7 +243,6 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-/* a black field in a steel frame, like the other boards */
 .runway {
   display: grid;
   gap: var(--space-4);
@@ -266,7 +252,6 @@ onBeforeUnmount(() => {
   box-shadow: inset 0 0 0 2px var(--hinge);
   color: var(--letter);
   font-family: var(--font-board);
-  /* a weight the page already loads, so the board brings no extra font file */
   font-weight: 700;
 }
 
@@ -275,7 +260,6 @@ onBeforeUnmount(() => {
   max-width: none;
 }
 
-/* the small signs, split by hairlines like the facts strip on a project page */
 .runway__facts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
@@ -302,7 +286,6 @@ onBeforeUnmount(() => {
   text-transform: uppercase;
 }
 
-/* the note moves down whole when it doesn't fit, never splitting "29 nov" */
 .runway__note {
   display: inline-block;
   white-space: nowrap;
@@ -311,17 +294,14 @@ onBeforeUnmount(() => {
   letter-spacing: 0.08em;
 }
 
-/* two by two on a phone, so the signs don't push the lamps a screen down */
 @media (max-width: 600px) {
   .runway__facts {
     grid-template-columns: 1fr 1fr;
   }
 }
 
-/* the faded edges sit over the strip and let touches through to it */
 .runway__window {
   position: relative;
-  /* a grid item grows to its content unless told it may shrink; the strip inside scrolls instead */
   min-width: 0;
 }
 
@@ -353,9 +333,7 @@ onBeforeUnmount(() => {
   opacity: 1;
 }
 
-/* the lamps scroll sideways on a phone instead of shrinking to dots */
 .runway__strip {
-  /* room for the focus frame, which the sideways scroll would otherwise clip */
   margin: -8px;
   padding: 8px;
   overflow-x: auto;
@@ -380,7 +358,6 @@ onBeforeUnmount(() => {
   white-space: nowrap;
 }
 
-/* the current month sits flush with the right edge instead of running past it */
 .runway__month.is-last {
   grid-column-end: -1 !important;
   justify-self: end;
@@ -398,13 +375,11 @@ onBeforeUnmount(() => {
   outline: none;
 }
 
-/* keyboard focus frames the whole field in amber, like a row of the departures board */
 .runway__lamps:focus-visible {
   outline: 3px solid var(--amber);
   outline-offset: 4px;
 }
 
-/* an unlit lamp is a dark flap; lit ones glow from faint to full amber */
 .runway__lamp {
   aspect-ratio: 1;
   border-radius: 2px;
@@ -469,7 +444,6 @@ onBeforeUnmount(() => {
   width: 12px;
 }
 
-/* lights on: a sweep from the oldest week to the newest, once */
 .runway[data-lights='wait'] .runway__lamps .runway__lamp:not([data-level='0'], [data-level='none']) {
   opacity: 0;
 }

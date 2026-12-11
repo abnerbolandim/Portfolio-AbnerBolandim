@@ -2,14 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import StationClock from '../board/StationClock.vue'
 
-// each test is a new visit
 beforeEach(() => sessionStorage.removeItem('arrived'))
 afterEach(() => vi.useRealTimers())
 
 describe('StationClock', () => {
   it('mostra a hora de Santa Bárbara e vira no minuto seguinte', async () => {
     vi.useFakeTimers()
-    // 13:59:30 in UTC is 10:59:30 in São Paulo
     vi.setSystemTime(new Date('2026-12-02T13:59:30Z'))
     const wrapper = mount(StationClock)
 

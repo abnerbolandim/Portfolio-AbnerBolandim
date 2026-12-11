@@ -58,7 +58,6 @@ describe('RouteMap', () => {
     const [br, pt] = wrapper.findAll('.routes__stop')
     await pt!.trigger('pointerenter', { pointerType: 'mouse' })
     await pt!.trigger('click')
-    // on the way to the card the mouse crosses the other city, then leaves the map
     await pt!.trigger('pointerleave', { pointerType: 'mouse' })
     await br!.trigger('pointerenter', { pointerType: 'mouse' })
     expect(wrapper.find('.routes__card').text()).toContain('Varixx')

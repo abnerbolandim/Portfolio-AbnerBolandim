@@ -5,7 +5,6 @@ import { scrollProgress } from '@/utils/runway'
 
 enableAutoUnmount(afterEach)
 
-// a page 3000px tall seen through a 1000px window: 2000px of scroll
 function page(top: number) {
   Object.defineProperty(document.documentElement, 'scrollHeight', {
     configurable: true,

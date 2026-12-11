@@ -14,21 +14,17 @@ const format = new Intl.DateTimeFormat('pt-BR', {
   timeZone: props.timeZone,
 })
 
-// the visit starts when the visitor arrives and survives moving between pages
 function arrival() {
   try {
     const saved = Number(sessionStorage.getItem('arrived'))
     if (saved) return saved
     sessionStorage.setItem('arrived', String(Date.now()))
-  } catch {
-    // no storage: count from this page
-  }
+  } catch {}
   return Date.now()
 }
 
 const arrived = arrival()
 const now = ref(Date.now())
-// a click flips the clock to how long the visitor has waited on the platform
 const waiting = ref(false)
 
 const time = computed(() => format.format(now.value))
@@ -38,7 +34,6 @@ const waited = computed(() => {
   return `${Math.floor(minutes / 60)} H ${String(minutes % 60).padStart(2, '0')}`
 })
 
-// checked every second; the flaps only turn when the minute changes
 let timer: ReturnType<typeof setInterval> | undefined
 onMounted(() => (timer = setInterval(() => (now.value = Date.now()), 1000)))
 onBeforeUnmount(() => clearInterval(timer))

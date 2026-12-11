@@ -4,9 +4,6 @@ import { SHAPE } from '@/utils/plane'
 import { scrollProgress } from '@/utils/runway'
 import { RUMBLE, buzz } from '@/utils/haptics'
 
-// a runway that lights up as the page scrolls: a plane rolls
-// along it, and at the very bottom it takes off. decoration only: down the margin on wide
-// screens, across the top of the screen on phones
 const LAMPS = 18
 const strip = ref<HTMLElement>()
 const lit = ref(0)
@@ -20,17 +17,14 @@ function measure() {
   const el = strip.value
   if (!el) return
   const height = document.documentElement.scrollHeight
-  // a page that barely scrolls has no runway to roll along
   room.value = height - innerHeight > innerHeight * 0.5
   const p = scrollProgress(scrollY, height, innerHeight)
   el.style.setProperty('--p', p.toFixed(4))
   lit.value = Math.round(p * LAMPS)
   if (p >= 0.995) {
-    // the wheels leave the ground: a short rumble in the hand
     if (flight.value === 'ground' && room.value) buzz(RUMBLE)
     flight.value = 'airborne'
   }
-  // back up the page, a fresh plane waits at the start of the runway
   else if (p < 0.9) flight.value = 'ground'
 }
 
@@ -41,7 +35,6 @@ function queue() {
 onMounted(() => {
   addEventListener('scroll', queue, { passive: true })
   addEventListener('resize', queue)
-  // pages grow after their first paint, and every route change swaps the page
   if (typeof ResizeObserver !== 'undefined') {
     resize = new ResizeObserver(queue)
     resize.observe(document.body)
@@ -82,7 +75,6 @@ onBeforeUnmount(() => {
   display: none;
 }
 
-/* only where the margin beside the page is wide enough to hold it */
 @media (min-width: 1200px) {
   .scroll-runway.is-on {
     position: fixed;
@@ -97,7 +89,6 @@ onBeforeUnmount(() => {
     padding: 6px 0;
     container-type: size;
     pointer-events: none;
-    /* a faint dashed centre line, so the lamps carry the light */
     background:
       linear-gradient(rgb(242 240 234 / 0.25) 50%, transparent 50%) center / 2px 14px repeat-y,
       var(--board);
@@ -106,7 +97,6 @@ onBeforeUnmount(() => {
   }
 }
 
-/* each row is a pair of edge lights, one on each side of the strip */
 .scroll-runway__lamp {
   position: relative;
   height: 4px;
@@ -126,7 +116,6 @@ onBeforeUnmount(() => {
   filter: drop-shadow(0 0 3px var(--amber));
 }
 
-/* nose down the strip; it rolls with the scroll, straight from the page position */
 .scroll-runway__plane {
   position: absolute;
   top: 0;
@@ -143,7 +132,6 @@ onBeforeUnmount(() => {
   animation: roll-in 300ms var(--ease-out);
 }
 
-/* at the end of the page it lifts off: it grows toward the viewer and fades into the sky */
 [data-flight='airborne'] .scroll-runway__plane {
   animation: lift-off 900ms ease-in forwards;
 }
@@ -161,8 +149,6 @@ onBeforeUnmount(() => {
   }
 }
 
-/* phones and narrow windows: no margin to stand in, so the runway lies across the top
-   of the screen and the plane rolls left to right */
 @media (max-width: 1199.98px) {
   .scroll-runway.is-on {
     position: fixed;

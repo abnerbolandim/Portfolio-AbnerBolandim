@@ -1,18 +1,12 @@
-/**
- * the landing game's top five, kept in the visitor's own browser.
- * each pilot signs with three letters, like an old arcade board
- */
 export interface Entry {
   initials: string
   points: number
-  /** when it was set, to tell two equal scores apart */
   at: number
 }
 
 export const RANK_KEY = 'landing-ranking'
 export const RANK_SIZE = 5
 
-/** letters and digits only, upper case, three at most */
 export const cleanInitials = (text: string) =>
   text
     .normalize('NFD')
@@ -20,10 +14,6 @@ export const cleanInitials = (text: string) =>
     .toUpperCase()
     .slice(0, 3)
 
-/**
- * initials the board refuses: swear words and slurs in English, Portuguese and Spanish.
- * kept in ROT13 so the list does not read as plain text in the source
- */
 const BLOCKED = new Set(
   (
     'NFF SHX SHP SPX SHD SHK XXX AVT ATE ATN AVD SNT SNC PHZ PAG WVM GVG QVX QVP QPX PBX PBP ' +
@@ -36,7 +26,6 @@ const BLOCKED = new Set(
     ),
 )
 
-// numbers standing in for letters: N1G, F4G, 455
 const LEET: Record<string, string> = {
   '0': 'O',
   '1': 'I',
@@ -47,7 +36,6 @@ const LEET: Record<string, string> = {
   '8': 'B',
 }
 
-/** whether the board should refuse these initials */
 export function isRude(initials: string) {
   const clean = cleanInitials(initials)
   if (clean === '88') return true
@@ -61,7 +49,6 @@ const isEntry = (e: unknown): e is Entry =>
   typeof (e as Entry).points === 'number' &&
   typeof (e as Entry).at === 'number'
 
-/** a broken or edited record is dropped, never trusted */
 export function loadRanking(): Entry[] {
   try {
     const list: unknown = JSON.parse(localStorage.getItem(RANK_KEY) ?? '[]')
@@ -80,15 +67,11 @@ export function loadRanking(): Entry[] {
 export function saveRanking(list: Entry[]) {
   try {
     localStorage.setItem(RANK_KEY, JSON.stringify(list))
-  } catch {
-    // the board just won't be kept
-  }
+  } catch {}
 }
 
-// higher first; on a tie the older score keeps its place
 const sortRanking = (list: Entry[]) => [...list].sort((a, b) => b.points - a.points || a.at - b.at)
 
-/** whether a score earns a line on the board */
 export const makesRanking = (list: Entry[], points: number) =>
   points > 0 && (list.length < RANK_SIZE || points > list[list.length - 1]!.points)
 

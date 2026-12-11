@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { drawPass } from '../passImage'
 
-// a stand-in canvas that only remembers the words written on it
 function fakeContext() {
   const written: string[] = []
   const noop = () => {}

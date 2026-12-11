@@ -18,7 +18,6 @@ function pick(row: number, letter: string) {
     <legend class="cabin__legend">{{ t('seat.legend') }}</legend>
     <p class="cabin__hint">{{ t('seat.hint') }}</p>
 
-    <!-- the nose of the plane points up; each row is one reason to write -->
     <div class="cabin__body">
       <div v-for="(motive, r) in MOTIVES" :key="motive" class="cabin__row">
         <span class="cabin__motive" :id="`seat-row-${r}`">
@@ -86,7 +85,6 @@ function pick(row: number, letter: string) {
   color: var(--ink-soft);
 }
 
-/* the fuselage from above: a rounded nose, steel walls, a dark floor */
 .cabin__body {
   justify-self: start;
   display: grid;
@@ -131,7 +129,6 @@ function pick(row: number, letter: string) {
   width: 18px;
 }
 
-/* a seat: a backrest on top, the code on the cushion */
 .seat {
   position: relative;
   display: grid;
@@ -182,7 +179,6 @@ function pick(row: number, letter: string) {
     inset 0 -3px 0 rgb(0 0 0 / 0.2);
 }
 
-/* someone is already sitting there */
 .seat.is-taken {
   cursor: not-allowed;
   opacity: 0.45;

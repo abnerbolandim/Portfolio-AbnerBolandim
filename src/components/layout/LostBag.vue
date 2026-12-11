@@ -13,7 +13,6 @@ const claimed = ref(false)
 const found = ref(foundThisVisit())
 const at = ref<{ left: number; top: number }>()
 
-// it waits on its page until someone picks it up; the miles only count the first time
 const waiting = computed(() => route.name === spot.page && !found.value)
 
 const box = (el: Element): Box => {
@@ -21,7 +20,6 @@ const box = (el: Element): Box => {
   return { top: r.top + scrollY, bottom: r.bottom + scrollY, left: r.left, right: r.right }
 }
 
-// it only lands on bare background: the page is measured as it is now, on this screen
 function measure() {
   const main = document.querySelector('main')
   const header = document.querySelector('header')
@@ -51,7 +49,6 @@ function measure() {
 
 let settle: ReturnType<typeof setTimeout> | undefined
 let resized: ResizeObserver | undefined
-// the page fades in after a route change, so wait for it before measuring
 function measureSoon(ms = 700) {
   clearTimeout(settle)
   settle = setTimeout(measure, ms)
@@ -66,7 +63,6 @@ watch(
 )
 onMounted(() => {
   measureSoon()
-  // a new language or a wider window moves the blocks, so it finds its spot again
   if ('ResizeObserver' in window) {
     resized = new ResizeObserver(() => measureSoon(150))
     const main = document.querySelector('main')
@@ -80,7 +76,6 @@ onBeforeUnmount(() => {
 
 const px = (n: number) => `${n}px`
 
-// the tag opens under the bag, kept inside the screen
 const tagAt = computed(() => {
   if (!at.value) return undefined
   const width = document.documentElement.clientWidth
@@ -114,7 +109,6 @@ async function claim() {
       <path d="M17 9 v-4 a2 2 0 0 1 2 -2 h10 a2 2 0 0 1 2 2 v4" fill="none" stroke-width="3" />
       <rect x="3" y="9" width="42" height="28" rx="4" class="lost__shell" />
       <path d="M14 9 v28 M34 9 v28" class="lost__strap" />
-      <!-- the luggage tag hanging off the handle -->
       <path d="M31 5 l8 -3 l3 7 l-8 3 z" class="lost__label" />
     </svg>
   </button>
@@ -145,7 +139,6 @@ async function claim() {
 </template>
 
 <style scoped>
-/* placed in page coordinates, on a patch of bare background */
 .lost__bag {
   position: absolute;
   z-index: 1;
@@ -159,7 +152,6 @@ async function claim() {
   cursor: pointer;
   rotate: -9deg;
   transform-origin: 50% 100%;
-  /* every so often it shuffles, as if someone bumped it */
   animation: nudge 7s var(--ease-out) 3s infinite;
 }
 
@@ -216,7 +208,6 @@ async function claim() {
   outline-offset: 2px;
 }
 
-/* the lost & found tag: paper, a punched hole, a big claim code */
 .tag {
   position: absolute;
   z-index: 5;

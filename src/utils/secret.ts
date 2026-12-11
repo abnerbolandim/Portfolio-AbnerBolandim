@@ -1,7 +1,6 @@
 import { ref } from 'vue'
 import { earn } from './miles'
 
-/** the secret board is open; typing the name or tapping it five times opens it */
 export const secretOpen = ref(false)
 
 export function openSecret() {
@@ -9,7 +8,6 @@ export function openSecret() {
   earn('secret')
 }
 
-// five taps on the name within two seconds: the phone way in, where there is no keyboard
 const TAPS = 5
 const WINDOW = 2000
 let taps: number[] = []

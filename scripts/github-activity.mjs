@@ -1,6 +1,3 @@
-// Fetches the last 12 months of public GitHub contributions and saves them for the home board.
-// It runs before every Vercel build; locally it only runs with --force, so a plain build
-// doesn't touch the saved copy. If the service is down, the saved copy stays and the build goes on.
 import { readFileSync, writeFileSync } from 'node:fs'
 
 const USER = 'abnerbolandim'
@@ -16,7 +13,6 @@ try {
   const { contributions } = await res.json()
   if (!Array.isArray(contributions) || contributions.length < 300) throw new Error('unexpected data')
 
-  // the repo count matches the number on the GitHub profile; if it fails, the saved one stays
   const saved = JSON.parse(readFileSync(FILE, 'utf8'))
   let repos = saved.repos
   try {
@@ -27,7 +23,6 @@ try {
     if (profile.ok) repos = (await profile.json()).public_repos ?? repos
   } catch {}
 
-  // only the counts, one per day from the first date on: small enough to ship with the page
   const data = {
     user: USER,
     updated: new Date().toISOString().slice(0, 10),

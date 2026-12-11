@@ -28,7 +28,6 @@ describe('avião do mouse', () => {
   it('vira o nariz para onde está indo, pelo lado mais curto', () => {
     let plane: Flight = { ...parked, heading: 0 }
     for (let i = 0; i < 60; i++) plane = fly(plane, { x: 0, y: 500 }, 16)
-    // heading down the screen is +90 degrees
     expect(plane.heading).toBeCloseTo(Math.PI / 2, 1)
   })
 

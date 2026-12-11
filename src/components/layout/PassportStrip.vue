@@ -17,10 +17,8 @@ const LABELS: Record<Stop, keyof Messages> = {
   journey: 'nav.journey',
   contact: 'nav.contact',
 }
-// each stamp lands a little crooked, like a real one
 const TILTS = ['-6deg', '4deg', '-3deg', '7deg', '-5deg']
 
-// a stamp earned off screen waits, and lands when the passport comes into view
 const shown = ref<Stop[]>([...visited.value])
 const complete = computed(() => shown.value.length === STOPS.length)
 const root = ref<HTMLElement>()
@@ -64,7 +62,6 @@ watch(visited, land)
 
 <template>
   <section ref="root" class="passport" :aria-label="t('passport.label')">
-    <!-- the title opens the passport book with every stamp drawn -->
     <button type="button" class="passport__title" aria-haspopup="dialog" @click="book?.open()">
       {{ t('passport.title') }}
       <span class="passport__count">{{ shown.length }}/{{ STOPS.length }}</span>
@@ -96,7 +93,6 @@ watch(visited, land)
 </template>
 
 <style scoped>
-/* a strip of passport stamps above the clock band: one per part of the site */
 .passport {
   display: flex;
   flex-wrap: wrap;
@@ -126,7 +122,6 @@ watch(visited, land)
   color: var(--letter);
 }
 
-/* a small tab that says the title can be opened */
 .passport__open {
   padding: 1px 6px;
   border: 2px solid currentColor;
@@ -146,12 +141,10 @@ watch(visited, land)
   list-style: none;
 }
 
-/* an empty slot is a dashed outline; a stamped one is red ink, set at an angle */
 .passport__stamp {
   display: inline-block;
   padding: 4px 10px;
   border: 2px dashed var(--lamp-off);
-  /* the outline stays faint; the word keeps enough contrast to be read */
   color: var(--letter-dim);
   font-size: 0.8125rem;
   letter-spacing: 0.14em;
@@ -181,7 +174,6 @@ watch(visited, land)
   margin-left: auto;
 }
 
-/* the miles sit at the far end of the strip */
 .passport__miles {
   margin-left: auto;
 }

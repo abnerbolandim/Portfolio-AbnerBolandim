@@ -1,6 +1,5 @@
 import { computed, ref } from 'vue'
 
-/** what earns miles, once per visitor; the passport stops come first */
 export const FEATS = {
   departures: 100,
   projects: 100,
@@ -29,7 +28,6 @@ export const FEATS = {
 } as const
 export type Feat = keyof typeof FEATS
 
-// gold takes nearly every feat on the list, or a hidden one found along the way
 export const TIERS = [
   { name: 'bronze', from: 0 },
   { name: 'silver', from: 1000 },
@@ -40,7 +38,6 @@ export type Tier = (typeof TIERS)[number]['name']
 const KEY = 'miles'
 const isFeat = (value: unknown): value is Feat => typeof value === 'string' && value in FEATS
 
-// unlike the passport, miles stay between visits
 function load(): Feat[] {
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]')
@@ -59,7 +56,6 @@ export const tier = computed<Tier>(() =>
 )
 export const nextTier = computed(() => TIERS.find((t) => t.from > miles.value))
 
-/** what just landed, waiting to be announced */
 export const arrivals = ref<{ feat: Feat; miles: number; upgrade?: Tier }[]>([])
 
 export function earn(feat: Feat) {
@@ -68,9 +64,7 @@ export function earn(feat: Feat) {
   earned.value = [...earned.value, feat]
   try {
     localStorage.setItem(KEY, JSON.stringify(earned.value))
-  } catch {
-    // the miles just won't survive a reload
-  }
+  } catch {}
   const after = tier.value
   arrivals.value = [
     ...arrivals.value,
@@ -78,13 +72,10 @@ export function earn(feat: Feat) {
   ]
 }
 
-/** test helper: a brand new member */
 export function resetMiles() {
   earned.value = []
   arrivals.value = []
   try {
     localStorage.removeItem(KEY)
-  } catch {
-    // nothing saved
-  }
+  } catch {}
 }

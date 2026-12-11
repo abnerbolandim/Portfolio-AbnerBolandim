@@ -2,7 +2,6 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { t } from '@/i18n'
 
-// the three stops of the journey, spaced by real time: 2020 → 2024 → nov 2026
 const START = 2020
 const END = 2026 + 10 / 12
 const at = (year: number) => (year - START) / (END - START)
@@ -13,7 +12,6 @@ const stops = computed(() => [
   { place: t('about.brazil'), year: '2026', pos: 1, home: true },
 ])
 
-// how far down the page the reader is: the plane flies with them
 const progress = ref(0)
 let frame = 0
 
@@ -59,7 +57,6 @@ onBeforeUnmount(() => {
         >
       </span>
       <svg class="route__plane" viewBox="0 0 24 24" width="22" height="22">
-        <!-- a plane seen from above, nose to the right -->
         <path
           d="M16 13H21.5a1.5 1.5 0 0 0 0-3H16L10.5 2H8.5l2.5 8H6L4.3 7.8H3l1 4.2-1 4.2h1.3L6 14h5l-2.5 8h2z"
           fill="currentColor"
@@ -70,7 +67,6 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-/* a slim board that docks at the top while the page is read */
 .route {
   position: sticky;
   top: 0;
@@ -83,7 +79,6 @@ onBeforeUnmount(() => {
   text-transform: uppercase;
 }
 
-/* on narrow screens the scroll runway lies across the top, so the board docks just below it */
 @media (max-width: 1199.98px) {
   .route {
     top: 13px;
@@ -96,7 +91,6 @@ onBeforeUnmount(() => {
   container-type: inline-size;
 }
 
-/* the route still to fly: a dashed line */
 .route__track::before {
   content: '';
   position: absolute;
@@ -106,7 +100,6 @@ onBeforeUnmount(() => {
   border-top: 2px dashed var(--lamp-off);
 }
 
-/* the route already flown fills in amber behind the plane */
 .route__done {
   position: absolute;
   top: 10px;
@@ -128,7 +121,6 @@ onBeforeUnmount(() => {
   translate: -50% 0;
 }
 
-/* the first and last stop keep their labels inside the board */
 .route__stop.is-first {
   justify-items: start;
   translate: -6px 0;
@@ -176,7 +168,6 @@ onBeforeUnmount(() => {
   color: var(--amber);
 }
 
-/* the plane rides the line; 100cqw is the width of the track */
 .route__plane {
   position: absolute;
   top: 0;

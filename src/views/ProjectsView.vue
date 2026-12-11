@@ -20,7 +20,6 @@ const counts = computed(() => {
   return result
 })
 
-// the list comes newest first; the other orders are made from it
 const sorted = computed(() => {
   const list = [...filteredProjects.value]
   if (sortOrder.value === 'oldest') return list.reverse()
@@ -31,7 +30,6 @@ const sorted = computed(() => {
 
 const rows = computed(() => projectRows(sorted.value))
 
-// the small board over the list flips to the chosen platform and its count
 const headline = computed(() => {
   const n = filteredProjects.value.length
   const platform =
@@ -96,7 +94,6 @@ const headline = computed(() => {
   margin-top: var(--space-6);
 }
 
-/* platforms on the left, the order on the right; they stack when there is no room */
 .projects__controls {
   display: flex;
   flex-wrap: wrap;

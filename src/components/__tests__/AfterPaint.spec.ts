@@ -7,7 +7,6 @@ afterEach(() => {
   vi.resetModules()
 })
 
-// fresh modules each time: the boot state lives at module level
 async function load() {
   const later = await import('@/utils/later')
   const { default: AfterPaint } = await import('../layout/AfterPaint.vue')

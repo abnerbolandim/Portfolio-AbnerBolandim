@@ -48,13 +48,11 @@ describe('RunwayActivity', () => {
     const clicked = readout()
     expect(clicked).not.toMatch(/^Dia mais movimentado/)
 
-    // passing over another lamp previews it, and leaving goes back to the clicked one
     await wrapper.find('.runway__lamps [data-i="3"]').trigger('pointerover', { pointerType: 'mouse' })
     expect(readout()).not.toBe(clicked)
     await lamps.trigger('pointerleave', { pointerType: 'mouse' })
     expect(readout()).toBe(clicked)
 
-    // a finger passing over does not change the day
     await wrapper.find('.runway__lamps [data-i="3"]').trigger('pointerover', { pointerType: 'touch' })
     expect(readout()).toBe(clicked)
   })
@@ -67,7 +65,7 @@ describe('RunwayActivity', () => {
 
     expect(lamps.attributes('tabindex')).toBe('0')
     await lamps.trigger('keydown', { key: 'ArrowLeft' })
-    expect(picked()).toBe(last) // the first arrow starts on the newest day
+    expect(picked()).toBe(last)
     await lamps.trigger('keydown', { key: 'ArrowLeft' })
     expect(picked()).toBe(last - 7)
     await lamps.trigger('keydown', { key: 'ArrowUp' })
@@ -75,7 +73,7 @@ describe('RunwayActivity', () => {
     await lamps.trigger('keydown', { key: 'Home' })
     expect(picked()).toBe(0)
     await lamps.trigger('keydown', { key: 'ArrowLeft' })
-    expect(picked()).toBe(0) // the walk stops at the edges
+    expect(picked()).toBe(0)
     await lamps.trigger('keydown', { key: 'End' })
     expect(picked()).toBe(last)
   })
@@ -97,7 +95,6 @@ describe('RunwayActivity', () => {
     const wrapper = mount(RunwayActivity)
     const strip = wrapper.find('.runway__strip')
     const box = wrapper.find('.runway__window')
-    // a phone-sized window over a strip three times wider
     Object.defineProperty(strip.element, 'clientWidth', { value: 300, configurable: true })
     Object.defineProperty(strip.element, 'scrollWidth', { value: 900, configurable: true })
     const scrollTo = async (x: number) => {
@@ -112,7 +109,6 @@ describe('RunwayActivity', () => {
     expect(box.classes()).toEqual(['runway__window', 'has-left', 'has-right'])
     await scrollTo(0)
     expect(box.classes()).toEqual(['runway__window', 'has-right'])
-    // the 8px kept for the focus frame hides no lamps, so it fades nothing
     await scrollTo(8)
     expect(box.classes()).toEqual(['runway__window', 'has-right'])
   })

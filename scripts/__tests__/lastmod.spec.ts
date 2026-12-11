@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { PUBLIC_REPO, deepen, lastChange, newest, pageDates, type Git } from '../lastmod'
 
-// a pretend git: answers log with the hash/date set for the first path it sees
 function fakeGit(log: Record<string, string>, shallow = false): Git {
   return (args) => {
     if (args[0] === 'rev-parse' && args[1] === '--is-shallow-repository') return String(shallow)
@@ -45,7 +44,6 @@ describe('lastmod', () => {
   })
 })
 
-// a shallow clone whose remote fails (or does nothing) until the public url is used
 function shallowClone(ownRemote: 'fails' | 'does nothing') {
   let shallow = true
   const fetches: string[][] = []

@@ -11,11 +11,8 @@ function stageStatus(stage: Stage): [string, StatusTone] {
   return [t('stage.done'), 'done']
 }
 
-// an invisible word joiner after each hyphen, so "Albergaria-a-Velha" never breaks
-// at "A-" on a narrow column (the board font has no non-breaking hyphen of its own)
 const keepWhole = (place: string) => place.replace(/-/g, '-⁠')
 
-/** career stages as departures, newest first */
 export function careerRows(stages: Stage[]): DepartureRow[] {
   return [...stages].reverse().map((stage) => {
     const [status, tone] = stageStatus(stage)
@@ -27,7 +24,6 @@ export function careerRows(stages: Stage[]): DepartureRow[] {
       place: keepWhole(stage.city),
       status,
       tone,
-      // what the monitor shows while the row is pointed at
       info: {
         period: stage.current
           ? t('board.since', { date: formatMonth(stage.from) })
@@ -38,10 +34,8 @@ export function careerRows(stages: Stage[]): DepartureRow[] {
   })
 }
 
-// the factory courses already show up as jobs on the departures board
 const OFF_BOARD: Certificate['area'][] = ['industria', 'outros']
 
-/** the latest certificates as arrivals: what landed, and where it came from */
 export function arrivalRows(certificates: Certificate[], limit = 5): DepartureRow[] {
   return certificates
     .filter((cert) => !OFF_BOARD.includes(cert.area))
@@ -63,7 +57,6 @@ const PROJECT_TONE: Record<Project['status'], StatusTone> = {
   planejado: 'planned',
 }
 
-/** kind of work, main stack and the partner, as the small line under a project */
 export function projectDetail(project: Project) {
   const parts = [t(`context.${project.context}`), ...project.technologies.slice(0, 3)]
   const partners = project.collaborators?.map((c) => c.name)
@@ -71,7 +64,6 @@ export function projectDetail(project: Project) {
   return parts.join(' · ')
 }
 
-/** projects as departures; the platform column carries the category */
 export function projectRows(projects: Project[]): DepartureRow[] {
   return projects.map((project) => ({
     id: project.slug,

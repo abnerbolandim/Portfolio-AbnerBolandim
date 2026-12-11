@@ -4,7 +4,6 @@ import { profile } from '@/data/profile'
 import { t } from '@/i18n'
 import { earn } from '@/utils/miles'
 
-// the block shows twice on /sobre, so the label id must be unique
 const labelId = useId()
 </script>
 

@@ -5,7 +5,6 @@ import { t } from '@/i18n'
 import { arrivals } from '@/utils/miles'
 import { PING, buzz } from '@/utils/haptics'
 
-// one note at a time; the rest wait their turn
 const SHOW_MS = 2600
 const GAP_MS = 220
 const current = ref<(typeof arrivals.value)[number]>()
@@ -14,7 +13,6 @@ let timer: ReturnType<typeof setTimeout> | undefined
 
 function pump() {
   if (busy || !arrivals.value.length) return
-  // a CV opens in a new tab: the note waits until the visitor comes back
   if (document.hidden) {
     document.addEventListener('visibilitychange', pump, { once: true })
     return
@@ -27,7 +25,6 @@ function pump() {
   buzz(PING)
   timer = setTimeout(() => {
     current.value = undefined
-    // a short gap lets the old note leave before the next comes in
     timer = setTimeout(() => {
       busy = false
       pump()
@@ -60,7 +57,6 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-/* a small board plate in the bottom corner, out of the way of the content */
 .miles-toast {
   position: fixed;
   bottom: var(--space-4);

@@ -12,7 +12,6 @@ type Point = [number, number]
 const BR = map.br as Point
 const PT = map.pt as Point
 
-// the board is a grid of lamps; the map data says which ones sit over land
 const ground: Point[] = []
 const sea: Point[] = []
 for (let row = 0; row < map.rows; row++) {
@@ -22,28 +21,24 @@ for (let row = 0; row < map.rows; row++) {
   }
 }
 
-// a lamp is a dot of zero length with a round cap; one path draws them all
 const lamps = (list: Point[]) => list.map(([x, y]) => `M${x.toFixed(1)} ${y.toFixed(1)}h0`).join('')
 const land = lamps(ground)
 const water = lamps(sea)
 const near = (list: Point[], centre: Point, reach: number) =>
   list.filter(([x, y]) => Math.hypot(x - centre[0], y - centre[1]) < reach)
 
-// the two flights bow apart, the way out higher over the ocean than the way back
 function arc(from: Point, to: Point, bow: number) {
   const [x1, y1] = from
   const [x2, y2] = to
   const length = Math.hypot(x2 - x1, y2 - y1)
   const cx = (x1 + x2) / 2 + ((y2 - y1) / length) * bow
   const cy = (y1 + y2) / 2 - ((x2 - x1) / length) * bow
-  // the middle of the curve, where its label goes
   const mid: Point = [(x1 + 2 * cx + x2) / 4, (y1 + 2 * cy + y2) / 4]
   return { d: `M${x1} ${y1}Q${cx} ${cy} ${x2} ${y2}`, mid }
 }
 const OUT = arc(BR, PT, 150)
 const BACK = arc(PT, BR, 40)
 
-// each stop keeps the stages lived there; the flights take their years from them
 const inPortugal = (place: string) => place.includes('Portugal')
 const stages = computed(() => ({
   br: career.filter((s) => !inPortugal(s.place)).reverse(),
@@ -54,8 +49,6 @@ const home = career.find((s) => s.from > firstAbroad.from && !inPortugal(s.place
 const outYear = firstAbroad.from.slice(0, 4)
 const backYear = home?.from.slice(0, 4) ?? ''
 
-// a click or tap pins a city to the card, so the mouse can leave to scroll it;
-// pointing at the other city only previews it until the mouse moves off
 const pinned = ref<Stop>()
 const peek = ref<Stop>()
 const active = computed(() => peek.value ?? pinned.value)
@@ -75,7 +68,6 @@ function preview(stop: Stop | undefined, event?: PointerEvent) {
   peek.value = stop
 }
 
-// the mouse is a torch: lamps around it come on as it moves over the ocean
 const torch = ref({ land: '', sea: '' })
 const box = ref<HTMLElement>()
 let pointer: Point | undefined
@@ -100,7 +92,6 @@ function onLeave() {
   peek.value = undefined
 }
 
-// the routes draw themselves once the map is on screen, a plane flying each in turn
 const drawn = ref(0)
 const plane = ref<{ x: number; y: number; angle: number }>()
 const outPath = ref<SVGPathElement>()
@@ -197,8 +188,6 @@ const pct = ([x, y]: Point) => ({
         </g>
       </svg>
 
-      <!-- the two stops are real buttons: a click, tap or focus pins what happened there,
-           pointing previews it -->
       <button
         v-for="stop in ['br', 'pt'] as const"
         :key="stop"
@@ -280,7 +269,6 @@ svg {
   stroke: var(--lamp-off);
 }
 
-/* the sea is lamps too, dimmer and smaller, so the torch lights the ocean as well */
 .routes__sea {
   stroke: var(--lamp-off);
   opacity: 0.35;
@@ -310,7 +298,6 @@ svg {
     opacity 200ms var(--ease-out);
 }
 
-/* the stop in focus lights the flights that touch it; the way out and back both do */
 .is-br .routes__arc,
 .is-pt .routes__arc {
   stroke: var(--amber);
@@ -341,7 +328,6 @@ svg {
   translate: calc(-1 * var(--space-2) - 7px) -50%;
 }
 
-/* the name sits on the side with room: inland for Brazil, out to sea for Portugal */
 .routes__stop--pt {
   flex-direction: row-reverse;
   translate: calc(-100% + var(--space-2) + 7px) -50%;
@@ -395,7 +381,6 @@ svg {
   pointer-events: none;
 }
 
-/* each label sits beside the middle of its curve, on the outside */
 .routes__flight--out {
   translate: calc(-100% - 10px) -50%;
 }
@@ -404,8 +389,6 @@ svg {
   translate: 10px -50%;
 }
 
-/* the map sets the height; the card fills it and scrolls if a stop has more to say,
-   so pointing at a city never pushes the page down */
 .routes__card {
   display: grid;
   align-content: start;
@@ -476,7 +459,6 @@ svg {
     grid-template-columns: 1fr;
   }
 
-  /* stacked, the card takes the room it needs */
   .routes__card {
     height: auto;
     min-height: 0;

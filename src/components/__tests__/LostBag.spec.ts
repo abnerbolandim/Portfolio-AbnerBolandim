@@ -4,7 +4,6 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import LostBag from '../layout/LostBag.vue'
 import { earned, resetMiles } from '@/utils/miles'
 
-// jsdom lays nothing out, so the page always has one empty patch at 300, 40
 vi.mock('@/utils/lostBag', async (original) => ({
   ...(await original<typeof import('@/utils/lostBag')>()),
   emptyAreas: () => [{ top: 300, bottom: 300, left: 40, right: 40 }],
@@ -22,7 +21,6 @@ const router = createRouter({
 beforeEach(() => {
   vi.useFakeTimers()
   vi.stubGlobal('localStorage', { getItem: () => null, setItem() {}, removeItem() {} })
-  // this visit hid the bag on the projects page
   vi.stubGlobal('sessionStorage', {
     getItem: (k: string) =>
       k === 'lost-bag' ? JSON.stringify({ page: 'projects', seed: [0, 0, 0] }) : null,

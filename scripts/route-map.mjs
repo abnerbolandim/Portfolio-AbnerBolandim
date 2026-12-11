@@ -1,5 +1,3 @@
-// Builds the dots of the route map once, from Natural Earth land (public domain) via world-atlas.
-// usage: node scripts/route-map.mjs   →   src/data/routeMap.json
 import { readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { geoContains, geoEquirectangular } from 'd3-geo'
@@ -11,7 +9,6 @@ const land = feature(
   'land',
 )
 
-// the Atlantic between the interior of São Paulo and the coast of Aveiro
 const WEST = -75
 const EAST = 15
 const SOUTH = -35
@@ -19,7 +16,6 @@ const NORTH = 50
 const STEP = 1.6
 const WIDTH = 720
 
-// a point at each corner: a polygon this big would be read as the rest of the globe
 const projection = geoEquirectangular().fitWidth(WIDTH, {
   type: 'MultiPoint',
   coordinates: [
@@ -31,7 +27,6 @@ const [, top] = projection([WEST, NORTH])
 const [, bottom] = projection([WEST, SOUTH])
 const round = (n) => Math.round(n * 10) / 10
 
-// one character per lamp, row by row: 1 over land, 0 over the sea
 let cells = ''
 let rows = 0
 let cols = 0
@@ -54,9 +49,7 @@ const map = {
   width: WIDTH,
   height: round(bottom - top),
   step: round(projection([WEST + STEP, NORTH])[0] - projection([WEST, NORTH])[0]),
-  // Americana, Piracicaba and Santa Bárbara d'Oeste sit within 30 km: one stop at this scale
   br: place(-47.4, -22.74),
-  // Vagos and Albergaria-a-Velha, near Aveiro
   pt: place(-8.6, 40.62),
   x0: round(x0),
   y0: round(y0 - top),

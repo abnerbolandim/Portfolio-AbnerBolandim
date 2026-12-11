@@ -20,13 +20,11 @@ const router = createRouter({
 beforeEach(() => {
   vi.stubGlobal('localStorage', { getItem: () => null, setItem() {}, removeItem() {} })
   resetMiles()
-  // jsdom has no modal dialogs
   HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
     this.open = true
   }
 })
 
-// the card is only built once the dialog opens
 async function openCard(wrapper: VueWrapper) {
   await wrapper.find('.miles-sign').trigger('click')
   await flushPromises()
@@ -73,7 +71,6 @@ describe('MilesToast', () => {
   it('toca um sinal para cada conquista, com uma nota a mais ao subir de categoria', async () => {
     vi.useFakeTimers()
     vi.mocked(milesPing).mockClear()
-    // 400 already on the card, then three more: the third one reaches Silver at 1000
     for (const feat of ['departures', 'projects', 'project', 'journey'] as const) earn(feat)
     arrivals.value = []
     const wrapper = mount(MilesToast)
@@ -98,7 +95,6 @@ describe('MilesCard free shop', () => {
     expect(wrapper.find('.shop__balance').text()).toContain('550')
 
     const buttons = wrapper.findAll('.shop__btn--buy')
-    // 400 for the lights, 300 each for the rest: all of them fit in 550
     expect(buttons.every((b) => b.attributes('disabled') === undefined)).toBe(true)
     await buttons[0]!.trigger('click')
     expect(milesPing).toHaveBeenCalled()
@@ -112,7 +108,6 @@ describe('MilesCard free shop', () => {
     await lights.trigger('click')
     expect(lights.attributes('aria-checked')).toBe('false')
     expect(wrapper.text()).toContain('Comprado: Luzes verdes no painel')
-    // the price comes off the miles shown, but the tier doesn't drop
     expect(wrapper.find('.miles-sign').text()).toContain('0150')
     expect(wrapper.find('.miles-sign__tier').text()).toBe('Bronze')
     expect(wrapper.text()).toContain('Ganhe mais 450 milhas para Prata')

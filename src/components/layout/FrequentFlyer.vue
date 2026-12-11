@@ -18,14 +18,12 @@ import {
 const news = ref<Welcome>()
 const shown = ref(false)
 
-// it waits for the page to settle, so it never competes with the first screen
 const DELAY = 1500
 let timer: ReturnType<typeof setTimeout> | undefined
 
 onMounted(() => {
   const day = today()
   news.value = welcome(readVisit(), day, projects, saved)
-  // this visit becomes the one the next is compared with
   saveVisit({ last: day, seen: projects.map((p) => p.slug) })
   if (!news.value) return
   timer = setTimeout(() => {
@@ -35,7 +33,6 @@ onMounted(() => {
 })
 onBeforeUnmount(() => clearTimeout(timer))
 
-// "2026-12-03" → "3 dez"
 const sinceLabel = computed(() => {
   if (!news.value) return ''
   const [, month = 1, day = 1] = news.value.since.split('-').map(Number)
@@ -46,7 +43,6 @@ const close = () => (shown.value = false)
 
 const mine = computed(() => trip(earned.value))
 
-// the newest few by name; the rest wait on the projects page
 const LISTED = 3
 </script>
 
@@ -94,7 +90,6 @@ const LISTED = 3
       </p>
       <p v-if="!news.fresh.length && !news.contributions">{{ t('frequent.quiet') }}</p>
 
-      <!-- and the visitor's own trip: what they found and what is still out there -->
       <div class="frequent__trip">
         <p>{{ t('frequent.found', { n: mine.found, total: mine.total }) }}</p>
         <template v-if="mine.next.length">
@@ -118,7 +113,6 @@ const LISTED = 3
 </template>
 
 <style scoped>
-/* a small board in the bottom-right corner; the miles toast keeps the left one */
 .frequent {
   position: fixed;
   right: var(--space-4);
@@ -219,7 +213,6 @@ const LISTED = 3
   text-underline-offset: 0.25em;
 }
 
-/* on a phone the bottom belongs to the miles toast, so this one hangs from the top */
 @media (max-width: 600px) {
   .frequent {
     top: var(--space-4);

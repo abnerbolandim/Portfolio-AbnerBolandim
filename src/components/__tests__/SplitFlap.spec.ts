@@ -17,7 +17,6 @@ const letters = (wrapper: ReturnType<typeof mount>) =>
     )
     .join(' ')
 
-// each board is taken down after its test, so its timers never click into the next one
 enableAutoUnmount(afterEach)
 
 afterEach(() => {
@@ -26,7 +25,6 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-// a board below the fold: it only spins when the test scrolls it into view
 function scrollable() {
   const seen: (() => void)[] = []
   vi.stubGlobal(
@@ -73,7 +71,6 @@ describe('SplitFlap', () => {
     })
     const words = wrapper.findAll('.flaps__word')
     expect(words).toHaveLength(2)
-    // "·" travels with "App", with a gap between them
     expect(words[1]!.findAll('.flap').map((f) => f.attributes('data-top'))).toEqual([
       '·',
       'A',
@@ -111,7 +108,6 @@ describe('SplitFlap', () => {
 
     await wrapper.setProps({ segments: [{ text: '10:58' }] })
     await wrapper.vm.$nextTick()
-    // first letters stay put, only the last one is turning
     expect(letters(wrapper).slice(0, 4)).toBe('10:5')
     expect(letters(wrapper)).not.toBe('10:58')
 
@@ -122,7 +118,6 @@ describe('SplitFlap', () => {
   it('uma linha que só aparece rolando a página gira logo, sem mostrar letras trocadas antes', async () => {
     vi.useFakeTimers()
     const scrollIn = scrollable()
-    // the twentieth row of a long board
     const wrapper = mount(SplitFlap, {
       props: { segments: [{ text: 'Concluído' }], when: 'visible', delay: 20 * 120 },
     })
@@ -131,7 +126,6 @@ describe('SplitFlap', () => {
     await nextTick()
     expect(letters(wrapper)).toBe('CONCLUÍDO')
 
-    // no waiting out the 2.4s meant for when the whole board was on screen
     vi.advanceTimersByTime(260)
     await nextTick()
     expect(letters(wrapper)).not.toBe('CONCLUÍDO')
@@ -142,7 +136,6 @@ describe('SplitFlap', () => {
 })
 
 describe('SplitFlap mexido pelo mouse', () => {
-  // each letter sits 100px to the right of the last, all on one line
   function laidOut(wrapper: ReturnType<typeof mount>) {
     wrapper.findAll('.flap').forEach((f, n) => {
       f.element.getBoundingClientRect = () =>
@@ -156,7 +149,6 @@ describe('SplitFlap mexido pelo mouse', () => {
     laidOut(wrapper)
     const flaps = () => wrapper.findAll('.flap').map((f) => f.attributes('data-top'))
 
-    // over the first letter: only it and the next one are within reach
     ;(wrapper.vm as unknown as { stir: (x: number, y: number, r: number) => void }).stir(
       25,
       35,
@@ -183,7 +175,6 @@ describe('SplitFlap mexido pelo mouse', () => {
       await vi.advanceTimersByTimeAsync(40)
     }
     await vi.advanceTimersByTimeAsync(300)
-    // two random letters, then home: three turns, never a second round
     expect(flapClick).toHaveBeenCalledTimes(3)
     expect(letters(wrapper)).toBe('A')
   })

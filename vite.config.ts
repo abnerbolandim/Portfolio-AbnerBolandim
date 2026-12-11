@@ -11,8 +11,6 @@ import { pt } from './src/i18n/messages'
 import { llmsText } from './src/utils/llms'
 import { pageDates } from './scripts/lastmod'
 
-// link previews (LinkedIn, WhatsApp) don't run the app, they only read the first html.
-// so each page gets its own copy of index.html with its own title, text and picture.
 function sharePages(): Plugin {
   let outDir = 'dist'
   const attr = (text: string) =>
@@ -27,8 +25,6 @@ function sharePages(): Plugin {
       path: `/projetos/${p.slug}`,
       title: p.title,
       text: p.summary,
-      // a screenshot or a departure card with the project's facts; the site's own picture
-      // stands in for a project that has neither yet
       image: existsSync(`public/og/${p.slug}.jpg`) ? `/og/${p.slug}.jpg` : undefined,
     })),
   ]
@@ -54,14 +50,11 @@ function sharePages(): Plugin {
         html = meta(html, /(<meta property="og:image:alt" content=")[^"]*/, title)
         if (page.image)
           html = meta(html, /(<meta property="og:image" content=")[^"]*/, SITE + page.image)
-        // /projetos/x is served from projetos/x.html (cleanUrls in vercel.json)
         const file = join(outDir, page.path + '.html')
         mkdirSync(dirname(file), { recursive: true })
         writeFileSync(file, html)
       }
 
-      // Vercel answers any unknown address with this page and a real 404 status;
-      // the app inside still shows the lost-flight board, and search engines skip it
       const lostTitle = attr(`${pt['head.missing']} | Abner Bolandim`)
       let lost = base.replace(/<title>.*?<\/title>/, `<title>${lostTitle}</title>`)
       lost = lost.replace(/\s*<link rel="canonical"[^>]*>/, '')
@@ -71,20 +64,17 @@ function sharePages(): Plugin {
   }
 }
 
-// sitemap.xml for search engines, built from the same project list as the site
 function sitemap(): Plugin {
   return {
     name: 'sitemap',
     apply: 'build',
     generateBundle() {
       const paths = ['/', '/projetos', '/sobre', ...projects.map((p) => `/projetos/${p.slug}`)]
-      // lastmod only where git knows the date, so search engines can trust it
       const dates = pageDates(projects.map((p) => p.slug))
       const urls = paths.map((path) => {
         const lastmod = dates[path] ? `<lastmod>${dates[path]}</lastmod>` : ''
         return `  <url><loc>${SITE}${path}</loc>${lastmod}</url>`
       })
-      // the same site in plain text, for AI assistants (llmstxt.org)
       this.emitFile({ type: 'asset', fileName: 'llms.txt', source: llmsText() })
       this.emitFile({
         type: 'asset',
@@ -101,7 +91,6 @@ function sitemap(): Plugin {
   }
 }
 
-// the board faces load first, so the flaps and rows don't jump when they arrive
 const PRELOAD = /^assets\/barlow-(condensed-latin-(700|800)|latin-(400|500))-normal-.*\.woff2$/
 
 function preloadFonts(): Plugin {
@@ -129,7 +118,6 @@ function preloadFonts(): Plugin {
   }
 }
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [vue(), vueDevTools(), sitemap(), preloadFonts(), sharePages()],
   resolve: {

@@ -11,21 +11,17 @@ export interface DepartureRow {
   id: string
   time: string
   destination: string
-  /** smaller line under the destination, e.g. the company */
   detail?: string
   place: string
   status: string
   tone: StatusTone
   to?: RouteLocationRaw
-  /** screenshot shown on the monitor while the row is pointed at */
   image?: string
-  /** or, with no screenshot, a few lines of text on the monitor */
   info?: { period: string; text?: string }
 }
 
 defineProps<{
   rows: DepartureRow[]
-  /** column heads: time, destination, place, status */
   columns: [string, string, string, string]
   labelledby?: string
 }>()
@@ -40,21 +36,17 @@ const preview = ref<{
   y: number
 }>()
 
-// the row the pointer comes into turns its status flaps, like a sign lighting up
 const flaps = new Map<string, { shuffle: () => void }>()
 const keep = (id: string) => (el: Element | ComponentPublicInstance | null) => {
   if (el) flaps.set(id, el as unknown as { shuffle: () => void })
   else flaps.delete(id)
 }
-// a row with only notes to show opens them under its name on a click or tap,
-// so they stay to be read on any screen, mouse or not
 const open = ref<string>()
 function toggle(row: DepartureRow) {
   open.value = open.value === row.id ? undefined : row.id
   if (open.value) preview.value = undefined
 }
 
-// the + stays with the last word, so it never wraps onto a line of its own
 const cut = (text: string) => text.lastIndexOf(' ') + 1
 const head = (text: string) => text.slice(0, cut(text))
 const tail = (text: string) => text.slice(cut(text))
@@ -64,11 +56,9 @@ function enter(row: DepartureRow, event: PointerEvent) {
   point(row, event)
 }
 
-// only a mouse on a wide screen gets the monitor; touch and phones keep the plain list
 function point(row: DepartureRow, event: PointerEvent) {
   const box = wrap.value?.getBoundingClientRect()
   const wide = window.matchMedia?.('(min-width: 721px)').matches ?? true
-  // an open row already shows its notes, so the monitor stays off over it
   const shown = open.value === row.id
   if ((!row.image && !row.info) || shown || !box || event.pointerType !== 'mouse' || !wide) {
     preview.value = undefined
@@ -101,7 +91,6 @@ function point(row: DepartureRow, event: PointerEvent) {
           <th scope="col">{{ columns[3] }}</th>
         </tr>
       </thead>
-      <!-- when the order changes, rows slide to their new place -->
       <TransitionGroup tag="tbody" name="board-row">
         <tr
           v-for="(row, i) in rows"
@@ -178,7 +167,6 @@ th {
   text-align: left;
 }
 
-/* the first column leaves room for the row lamp */
 th:first-child {
   padding-left: calc(var(--space-4) + 22px);
 }
@@ -204,7 +192,6 @@ tbody tr:focus-within td {
   background: var(--board-hover);
 }
 
-/* with a mouse on the board, the other rows dim so the one pointed at stands out */
 @media (hover: hover) and (pointer: fine) {
   tbody td {
     transition:
@@ -212,7 +199,6 @@ tbody tr:focus-within td {
       filter 200ms var(--ease-out);
   }
 
-  /* darker, not see-through: the board stays black behind the letters */
   tbody:hover tr:not(:hover) td {
     filter: brightness(0.45);
   }
@@ -225,7 +211,6 @@ tbody tr:focus-within td {
   font-variant-numeric: tabular-nums;
 }
 
-/* each row's lamp: dark at rest, lit on hover or focus, amber while current */
 .board__time::before {
   content: '';
   position: absolute;
@@ -245,7 +230,6 @@ tbody tr:focus-within .board__time::before {
 
 tr.is-now .board__time::before {
   background: var(--amber);
-  /* two pulses, then the lamp stays lit */
   animation: lamp 2.4s ease-in-out 2;
 }
 
@@ -260,20 +244,17 @@ tr.is-now .board__time::before {
   text-decoration: none;
 }
 
-/* the whole row is the link's hit area */
 .board__link::after {
   content: '';
   position: absolute;
   inset: 0;
 }
 
-/* the row shows the focus, not the link inside it */
 .board__link:focus-visible {
   outline: none;
   box-shadow: none;
 }
 
-/* keyboard focus frames the whole row in amber */
 tbody tr:has(.board__link:focus-visible) td {
   background: var(--board-hover);
   box-shadow:
@@ -295,7 +276,6 @@ tbody tr:has(.board__link:focus-visible) td:last-child {
     inset 0 -4px 0 var(--amber);
 }
 
-/* a row with notes: the name is a plain button, with a small + that turns to − when open */
 .board__more {
   padding: 0;
   border: 0;
@@ -339,7 +319,6 @@ tbody tr:hover .board__plus,
   color: var(--amber);
 }
 
-/* the notes open in plain type under the name, like the gate's info channel */
 .board__note {
   display: block;
   max-width: 52ch;
@@ -375,10 +354,8 @@ tbody tr:hover .board__plus,
   color: var(--letter);
 }
 
-/* the status column is real flaps; they rattle into place when the board comes into view */
 .board__status {
   --cell: 1.3rem;
-  /* room for the longest status, so a swap like EMBARQUE / FALE COMIGO never moves the columns */
   min-width: calc(var(--cell) * 13 + 2 * var(--space-4));
   padding-top: calc(var(--space-3) - 3px);
 }
@@ -387,7 +364,6 @@ tbody tr:hover .board__plus,
   flex-wrap: nowrap;
 }
 
-/* small flaps read better a step lighter */
 .board__status :deep(.flap) {
   font-weight: 700;
 }
@@ -451,7 +427,6 @@ tbody tr:hover .board__plus,
   }
 }
 
-/* a reordered board: each row slides from its old place to the new one */
 .board-row-move {
   transition: transform 450ms var(--ease-in-out);
 }

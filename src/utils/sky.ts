@@ -1,4 +1,3 @@
-// the sky through the terminal windows follows the visitor's own clock
 export type Sky = 'dawn' | 'day' | 'dusk' | 'night'
 
 export function skyAt(hour: number): Sky {

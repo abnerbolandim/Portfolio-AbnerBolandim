@@ -13,7 +13,6 @@ const router = createRouter({
 beforeEach(() => {
   setActivePinia(createPinia())
   quickOpen.value = false
-  // jsdom has no modal dialogs
   HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
     this.open = true
   }
@@ -32,7 +31,6 @@ describe('QuickView', () => {
     expect(text).toContain('Desenvolvedor Full Stack Júnior')
     expect(text).toContain('AlfaTrailer')
     expect(text).toContain('UNINTER')
-    // the work list is tech only: no welding or forklift
     expect(text).not.toContain('Soldador')
     expect(text).not.toContain('Empilhadeira')
     expect(wrapper.findAll('.quick__link')).toHaveLength(3)

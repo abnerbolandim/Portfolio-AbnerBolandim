@@ -3,13 +3,10 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { SHAPE } from '@/utils/plane'
 import { skyAt, type Sky } from '@/utils/sky'
 
-// a strip of terminal glass under the header: the visitor's own sky behind the steel
-// mullions, and now and then a plane crossing it. decoration only
 const sky = ref<Sky>(skyAt(new Date().getHours()))
 let timer: ReturnType<typeof setInterval> | undefined
 
 onMounted(() => {
-  // the light changes slowly; a look every few minutes is plenty
   timer = setInterval(() => (sky.value = skyAt(new Date().getHours())), 5 * 60_000)
 })
 onBeforeUnmount(() => clearInterval(timer))
@@ -32,7 +29,6 @@ onBeforeUnmount(() => clearInterval(timer))
   background: var(--sky);
 }
 
-/* the steel mullions of the terminal windows, drawn over the sky */
 .sky::after {
   content: '';
   position: absolute;
@@ -57,7 +53,6 @@ onBeforeUnmount(() => clearInterval(timer))
   --sky: linear-gradient(#3e3670, #c8677a 65%, #f0a668);
 }
 
-/* night: deep blue and a scatter of small stars */
 [data-sky='night'] {
   --sky:
     radial-gradient(1px 1px at 12% 30%, #fff 50%, transparent 51%),
@@ -69,7 +64,6 @@ onBeforeUnmount(() => clearInterval(timer))
     linear-gradient(#0b1430, #1d2b4f);
 }
 
-/* a small plane crosses now and then: on its way for a few seconds, then a long quiet */
 .sky__plane {
   position: absolute;
   top: 12px;

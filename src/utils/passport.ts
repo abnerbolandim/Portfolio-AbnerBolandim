@@ -1,13 +1,11 @@
 import { ref } from 'vue'
 import { earn } from './miles'
 
-/** the five stops of the site, stamped as the visitor reaches them */
 export const STOPS = ['departures', 'projects', 'project', 'journey', 'contact'] as const
 export type Stop = (typeof STOPS)[number]
 
 const KEY = 'passport'
 
-// kept for this visit only: a new visit starts a fresh passport
 function load(): Stop[] {
   try {
     const saved: unknown = JSON.parse(sessionStorage.getItem(KEY) ?? '[]')
@@ -21,7 +19,6 @@ export const visited = ref<Stop[]>(load())
 
 const KEY_AT = 'passport-at'
 
-// when each stamp landed, for the date printed on it in the passport book
 function loadTimes(): Partial<Record<Stop, number>> {
   try {
     const saved: unknown = JSON.parse(sessionStorage.getItem(KEY_AT) ?? '{}')
@@ -47,12 +44,9 @@ export function stamp(stop: Stop) {
   try {
     sessionStorage.setItem(KEY, JSON.stringify(visited.value))
     sessionStorage.setItem(KEY_AT, JSON.stringify(stampedAt.value))
-  } catch {
-    // the stamps just won't survive a reload
-  }
+  } catch {}
 }
 
-/** where each stop is in the site, for the empty pages of the book */
 export const STOP_ROUTES: Record<Stop, string> = {
   departures: '/',
   projects: '/projetos',
@@ -71,14 +65,11 @@ const BY_ROUTE: Record<string, Stop> = {
 export const stopFor = (routeName: unknown): Stop | undefined =>
   typeof routeName === 'string' ? BY_ROUTE[routeName] : undefined
 
-/** test helper: an empty passport */
 export function resetPassport() {
   visited.value = []
   stampedAt.value = {}
   try {
     sessionStorage.removeItem(KEY)
     sessionStorage.removeItem(KEY_AT)
-  } catch {
-    // nothing saved
-  }
+  } catch {}
 }

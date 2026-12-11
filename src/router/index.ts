@@ -52,15 +52,11 @@ const router = createRouter({
   scrollBehavior: (to, from, saved) => {
     if (to.hash) return waitFor(to.hash).then((el) => ({ el, top: marginAbove(el) }))
     if (saved) return saved
-    // the first page already opens at the top; scrolling there anyway would make the
-    // browser lay the whole page out in the middle of starting up
     if (from === START_LOCATION) return false
     return { top: 0 }
   },
 })
 
-// the page fades in after the route changes, so the anchor may not exist yet;
-// on the first load the lower sections are still being built, so wait for them too
 function waitFor(selector: string, timeout = 3000) {
   return new Promise<string>((resolve) => {
     const start = performance.now()
@@ -74,14 +70,11 @@ function waitFor(selector: string, timeout = 3000) {
   })
 }
 
-// the router scrolls by hand, so it must honour the CSS scroll-margin itself;
-// otherwise a docked bar at the top covers the heading it was sent to
 function marginAbove(selector: string) {
   const el = document.querySelector(selector)
   return el ? parseFloat(getComputedStyle(el).scrollMarginTop) || 0 : 0
 }
 
-// route meta holds dictionary keys, so the tab title follows the chosen language
 function applyHead(to: RouteLocationNormalized) {
   const project = projects.find((p) => p.slug === to.params.slug)
   const title = to.meta.title as keyof Messages | undefined
@@ -95,7 +88,6 @@ function applyHead(to: RouteLocationNormalized) {
 
 router.afterEach(applyHead)
 
-// every real page the visitor opens gets its stamp in the passport
 router.afterEach((to, _from, failure) => {
   const stop = stopFor(to.name)
   const missingProject = stop === 'project' && !projects.some((p) => p.slug === to.params.slug)

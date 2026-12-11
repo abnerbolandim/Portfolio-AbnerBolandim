@@ -1,8 +1,3 @@
-/**
- * airport scanners colour things by what they are made of:
- * orange for organic, blue for metal, green for everything else.
- * here: languages, frameworks, and data or infrastructure
- */
 export type Material = 'lang' | 'frame' | 'infra'
 
 const LANGS = [

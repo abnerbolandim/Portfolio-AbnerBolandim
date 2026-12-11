@@ -5,11 +5,7 @@ import { lang, t } from '@/i18n'
 import { monitorStatic } from '@/audio/flapSound'
 import { aim, camNumber, headingInView, sweep } from '@/utils/cam'
 
-// an old security camera on the left wall: it follows the mouse, pans the room when the
-// mouse rests, and its little monitor shows which part of the page the visitor is in.
-// decoration only, for wide screens with a mouse
 const IDLE_MS = 3000
-// where the arm holds the camera, in the drawing's own units (drawn at 1:1)
 const PIVOT = { x: 16, y: 14 }
 
 const unit = ref<SVGSVGElement>()
@@ -41,7 +37,6 @@ function measure() {
 function tick(now: number) {
   frame = 0
   const idle = !mouse || now - lastMove > IDLE_MS
-  // reduced motion: it turns to the mouse at once and stays put when the mouse rests
   if (idle && still) return
   const target = idle ? sweep(now) : aim(mouse!.x - pivot.x, mouse!.y - pivot.y)
   angle += (target - angle) * (still ? 1 : 0.15)
@@ -56,12 +51,10 @@ function onMove(event: PointerEvent) {
   mouse = { x: event.clientX, y: event.clientY }
   lastMove = performance.now()
   wake()
-  // once the mouse has rested a while, the camera starts panning on its own
   clearTimeout(rest)
   rest = setTimeout(wake, IDLE_MS + 50)
 }
 
-// the monitor names the section that has come up past the top of the screen
 function look() {
   scrollFrame = 0
   const headings = [...document.querySelectorAll<HTMLElement>('main h2')]
@@ -69,11 +62,9 @@ function look() {
     headings.map((h) => h.getBoundingClientRect().top),
     window.innerHeight,
   )
-  // above the first section: the lobby on the home page, the page's own title elsewhere
   const top = route.path === '/' ? '' : document.querySelector('main h1')?.textContent?.trim()
   const next = i < 0 ? top || t('cam.lobby') : (headings[i]!.textContent ?? '').trim()
   if (next === label.value) return
-  // a burst of static between cameras, but not on the very first picture
   if (label.value) {
     feed.value++
     monitorStatic()
@@ -113,7 +104,6 @@ function stop() {
   window.removeEventListener('resize', measure)
 }
 
-// hidden on narrower screens, and then it does nothing at all
 const toggle = () => ((wide?.matches ?? true) ? start() : stop())
 
 onMounted(() => {
@@ -125,7 +115,6 @@ onBeforeUnmount(() => {
   wide?.removeEventListener('change', toggle)
 })
 
-// a new page or language: look again once the new headings are in
 watch([() => route.path, lang], async () => {
   await nextTick()
   setTimeout(look, 400)
@@ -222,7 +211,6 @@ watch([() => route.path, lang], async () => {
   }
 }
 
-/* a small CRT under it: green letters, scan lines and a curved, darker edge */
 .crt {
   width: 88px;
   padding: 5px;
@@ -281,7 +269,6 @@ watch([() => route.path, lang], async () => {
   opacity: 0.8;
 }
 
-/* switching cameras: a quick flash of snow that fades out */
 .crt__static {
   position: absolute;
   inset: 0;

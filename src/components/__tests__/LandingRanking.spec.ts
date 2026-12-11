@@ -4,7 +4,6 @@ import LandingGame from '../projects/LandingGame.vue'
 import { earned, resetMiles } from '@/utils/miles'
 import { RANK_KEY } from '@/utils/ranking'
 
-// every flight lands at once, with 700 points
 vi.mock('@/utils/landing', async (original) => ({
   ...(await original<typeof import('@/utils/landing')>()),
   outcome: () => 'landed',

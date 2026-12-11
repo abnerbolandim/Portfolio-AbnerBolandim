@@ -10,7 +10,6 @@ import { planeOn, setPlane } from '@/utils/plane'
 const STORAGE_KEY = 'shortcuts'
 const router = useRouter()
 
-// the four parts of the site are platforms 1 to 4, in the same order as the menu
 const PLATFORMS = [
   { key: '1', to: '/', label: 'nav.departures' },
   { key: '2', to: '/projetos', label: 'nav.projects' },
@@ -18,7 +17,6 @@ const PLATFORMS = [
   { key: '4', to: '/sobre#contato', label: 'nav.contact' },
 ] as const
 
-// one-key shortcuts can be turned off (WCAG 2.1.4), and the choice is remembered
 function saved() {
   try {
     return localStorage.getItem(STORAGE_KEY) !== 'off'
@@ -32,13 +30,10 @@ function setEnabled(on: boolean) {
   enabled.value = on
   try {
     localStorage.setItem(STORAGE_KEY, on ? 'on' : 'off')
-  } catch {
-    // the choice just won't be remembered
-  }
+  } catch {}
 }
 
 const dialog = ref<HTMLDialogElement>()
-// the contents only exist while it's open, so the page starts up without building them
 const shown = ref(false)
 
 async function open() {
@@ -52,7 +47,6 @@ async function open() {
 
 const close = () => dialog.value?.close()
 
-// letters typed into a field are text, not shortcuts
 const TEXT_INPUTS = /^(text|search|email|url|tel|password|number)$/
 function typing(target: EventTarget | null) {
   if (!(target instanceof HTMLElement)) return false
@@ -62,7 +56,6 @@ function typing(target: EventTarget | null) {
 
 async function search() {
   if (router.currentRoute.value.path !== '/') await router.push('/')
-  // the home page opens after the page transition, so wait for the field to exist
   const start = performance.now()
   const find = () => {
     const input = document.getElementById('lookup-input')
@@ -110,7 +103,6 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
     {{ t('keys.open') }} <kbd aria-hidden="true">]</kbd>
   </button>
 
-  <!-- a click on the dim area around the board closes it -->
   <dialog
     ref="dialog"
     class="keys"
@@ -174,7 +166,6 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
 </template>
 
 <style scoped>
-/* keys look like single flap cells: two halves and a hinge */
 kbd {
   display: inline-grid;
   place-items: center;
@@ -193,7 +184,6 @@ kbd {
   line-height: 1;
 }
 
-/* the sign in the footer that opens the board */
 .keys-sign {
   display: inline-flex;
   align-items: center;
@@ -218,7 +208,6 @@ kbd {
   font-size: 0.875rem;
 }
 
-/* touch-only screens have no keys to press */
 @media (hover: none) and (pointer: coarse) {
   .keys-sign {
     display: none;
@@ -227,7 +216,6 @@ kbd {
 
 .keys {
   width: min(26rem, calc(100% - 32px));
-  /* the global reset removes the margin that centres a dialog */
   margin: auto;
   padding: 0;
   border: 6px solid var(--steel);

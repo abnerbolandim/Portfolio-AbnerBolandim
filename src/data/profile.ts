@@ -25,7 +25,6 @@ export const profile = {
     { name: 'Inglês', level: 'intermediário' },
     { name: 'Espanhol', level: 'intermediário' },
   ],
-  /** English versions, shown when the site is in EN */
   en: {
     headline: 'A year of C# and React in production at AlfaTrailer, until November 2026.',
     about: [

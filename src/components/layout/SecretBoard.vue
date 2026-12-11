@@ -21,14 +21,12 @@ function onKey(event: KeyboardEvent) {
   if (target?.closest('input, textarea, select, [contenteditable]')) return
   if (event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1) return
 
-  // keep only the last few letters, enough to spot the word
   typed = (typed + event.key.toLowerCase()).slice(-WORD.length)
   if (typed !== WORD) return
   typed = ''
   openSecret()
 }
 
-// however it was opened, it rattles in and closes itself after a while
 watch(open, (now) => {
   if (!now) return
   rattle(10)
@@ -38,7 +36,6 @@ watch(open, (now) => {
 
 onMounted(() => {
   document.addEventListener('keydown', onKey)
-  // the clue sits where developers look
   console.info(
     '%cpsst: type "abner" anywhere on the site.',
     'font: 700 14px sans-serif; color: #f5a623',
@@ -70,7 +67,6 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-/* a special announcement board that drops in at the foot of the screen */
 .secret {
   position: fixed;
   right: var(--space-4);

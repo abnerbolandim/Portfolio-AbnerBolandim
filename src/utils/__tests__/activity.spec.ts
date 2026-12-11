@@ -12,7 +12,6 @@ import {
   type Activity,
 } from '../activity'
 
-// 10 days from Wednesday 2026-04-29, crossing into May
 const sample: Activity = {
   user: 'abnerbolandim',
   updated: '2026-05-08',
@@ -38,7 +37,6 @@ describe('activity', () => {
 
   it('monta semanas de domingo a sábado, com a primeira completada no início', () => {
     const weeks = toWeeks(days)
-    // Wednesday is the 4th row, so three empty slots come first
     expect(weeks[0]!.slice(0, 3)).toEqual([null, null, null])
     expect(weeks[0]![3]!.date).toBe('2026-04-29')
     expect(weeks[1]![0]!.date).toBe('2026-05-03')
@@ -46,7 +44,6 @@ describe('activity', () => {
   })
 
   it('marca onde cada mês começa, sem espremer um mês que mal aparece', () => {
-    // April shows only one week before May, so its label would crowd May's
     expect(monthStarts(toWeeks(days))).toEqual([{ column: 1, month: 4 }])
   })
 
@@ -61,7 +58,6 @@ describe('activity', () => {
 
   it('conta os dias com atividade e a maior sequência seguida', () => {
     expect(activeDays(days)).toBe(7)
-    // 1, 2, 3, 4, 8 in a row, then a quiet day breaks it
     expect(longestStreak(days)).toBe(5)
   })
 

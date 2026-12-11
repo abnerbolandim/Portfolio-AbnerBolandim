@@ -1,4 +1,3 @@
-// every fixed interface text, in both languages; the content itself (projects, career) lives in src/data
 export const pt = {
   'head.home': 'Início',
   'head.projects': 'Projetos',

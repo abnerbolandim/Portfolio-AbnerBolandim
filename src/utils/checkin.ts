@@ -1,5 +1,3 @@
-// The recruiter check-in: three answers in, the matching projects and jobs out.
-// Everything comes from the same data as the rest of the site; nothing is made up here.
 import type { Project, ProjectCategory } from '@/types/project'
 import type { Stage } from '@/data/career'
 
@@ -11,7 +9,6 @@ export const AREAS: Area[] = ['fullstack', 'backend', 'frontend', 'mobile']
 export const TECHS: Tech[] = ['csharp', 'react', 'vue', 'node', 'php', 'python', 'flutter']
 export const MODES: Mode[] = ['remote', 'hybrid', 'onsite']
 
-/** the words that mean each technology in a project stack or a job note */
 const TECH_WORDS: Record<Tech, string[]> = {
   csharp: ['C#', '.NET'],
   react: ['React', 'React Native'],
@@ -33,7 +30,6 @@ const SHOWN = 3
 
 const usesTech = (stack: string[], tech: Tech) => TECH_WORDS[tech].some((w) => stack.includes(w))
 
-// paid work counts more than a product of my own, which counts more than a study
 const CONTEXT_WEIGHT: Record<Project['context'], number> = {
   trabalho: 2,
   produto: 1,
@@ -41,7 +37,6 @@ const CONTEXT_WEIGHT: Record<Project['context'], number> = {
   estudo: 0,
 }
 
-/** the projects that best fit the role: the stack weighs most, then the area, then real use */
 export function matchProjects(area: Area, tech: Tech, projects: Project[]) {
   return projects
     .map((project, order) => {
@@ -56,7 +51,6 @@ export function matchProjects(area: Area, tech: Tech, projects: Project[]) {
     .map((m) => m.project)
 }
 
-/** the tech jobs whose description names the technology */
 export function matchJobs(tech: Tech, career: Stage[]) {
   return career
     .filter((s) => !s.school && !s.offTech)
@@ -70,14 +64,12 @@ export interface Answers {
   mode?: Mode
 }
 
-// the work mode goes in the link in Portuguese; the English ids work too
 const MODE_WORDS: Record<Mode, string> = {
   remote: 'remoto',
   hybrid: 'hibrido',
   onsite: 'presencial',
 }
 
-/** a ready-made check-in from a link, e.g. ?checkin=fullstack-csharp-remoto; unknown words are skipped */
 export function parseCheckin(value: string | null | undefined): Answers {
   const answers: Answers = {}
   const words = (value ?? '')
@@ -96,6 +88,5 @@ export function parseCheckin(value: string | null | undefined): Answers {
   return answers
 }
 
-/** the link that opens the home page with these answers already in */
 export const checkinLink = (site: string, area: Area, tech: Tech, mode: Mode) =>
   `${site}/?checkin=${area}-${tech}-${MODE_WORDS[mode]}#checkin-pass`

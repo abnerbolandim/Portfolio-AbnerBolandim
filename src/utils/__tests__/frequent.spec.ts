@@ -4,7 +4,6 @@ import { FEAT_ROUTES, today, welcome, trip } from '../frequent'
 import type { Activity } from '../activity'
 import { projects } from '@/data/projects'
 
-// five days from 2026-12-01
 const activity: Activity = {
   user: 'x',
   updated: '2026-12-05',
@@ -42,7 +41,6 @@ describe('resumo da viagem', () => {
     const r = trip(['departures', 'projects'])
     expect(r.found).toBe(2)
     expect(r.total).toBe(Object.keys(FEATS).length)
-    // a hidden find is worth more, but one with a page to go to comes first
     expect(r.next).toEqual(['contact', 'cv'])
   })
 

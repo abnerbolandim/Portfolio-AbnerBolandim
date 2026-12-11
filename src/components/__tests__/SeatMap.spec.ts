@@ -8,7 +8,6 @@ import type { Seat } from '@/utils/seats'
 
 afterEach(() => vi.unstubAllGlobals())
 
-// the two side by side, as on the About page
 const Contact = defineComponent({
   components: { SeatMap, BoardingPass },
   setup: () => ({ seat: ref<Seat>() }),

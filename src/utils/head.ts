@@ -7,7 +7,6 @@ function tag<T extends HTMLElement>(selector: string, create: () => T): T {
   return document.head.querySelector<T>(selector) ?? document.head.appendChild(create())
 }
 
-// keeps title, description and canonical url in sync with the current page
 export function setHead({
   title,
   description = DEFAULT_DESCRIPTION,

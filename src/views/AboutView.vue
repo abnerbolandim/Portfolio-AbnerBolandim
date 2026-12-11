@@ -16,15 +16,11 @@ import { SITE } from '@/utils/head'
 import type { Seat } from '@/utils/seats'
 import { defineAsyncComponent, ref } from 'vue'
 
-// the map and its lamp grid only load on this page, once it is reached
 const RouteMap = defineAsyncComponent(() => import('@/components/about/RouteMap.vue'))
 
-// newest first, like a CV
-// the seat picked on the map goes onto the boarding pass
 const seat = ref<Seat>()
 const jobs = career.filter((s) => !s.school).reverse()
 
-// on paper a link can't be clicked, so the address itself is printed
 const bare = (href: string) => href.replace(/^(mailto:|https:\/\/(www\.)?)/, '')
 const printed = [
   ...profile.contacts.map((c) => ({ label: c.label, text: bare(c.href) })),
@@ -48,7 +44,6 @@ const printed = [
     <p v-for="(paragraph, i) in tr(profile, 'about')" :key="i">{{ paragraph }}</p>
   </div>
   <CvLinks class="about__cv" />
-  <!-- docks at the top and flies the plane along as the page is read -->
   <RouteStrip class="about__trip" />
 
   <AfterPaint>
@@ -157,7 +152,6 @@ const printed = [
   line-height: 0.88;
 }
 
-/* the route on flaps: out to Portugal and back, the last stop lit */
 .about__route {
   --cell: clamp(16px, 3vw, 36px);
   max-width: none;
@@ -182,7 +176,6 @@ const printed = [
   margin-top: var(--space-7);
 }
 
-/* each section: a steel rule, the name in the margin, the content beside it */
 .block {
   display: grid;
   grid-template-columns: 12.5rem minmax(0, 1fr);
@@ -190,7 +183,6 @@ const printed = [
   margin-top: var(--space-9);
   padding-top: var(--space-5);
   border-top: 4px solid var(--steel);
-  /* clear of the route board docked at the top */
   scroll-margin-top: var(--space-9);
 }
 
@@ -202,7 +194,6 @@ const printed = [
   line-height: 0.95;
 }
 
-/* a timetable row: black date plate, then what happened there */
 .entries {
   display: grid;
   gap: var(--space-5);
@@ -262,7 +253,6 @@ const printed = [
   color: var(--ink);
 }
 
-/* platform signs for each skill area */
 .skills-block {
   display: grid;
   gap: var(--space-5);
@@ -320,7 +310,6 @@ const printed = [
   display: none;
 }
 
-/* the printed CV: plain dates, no boards, and the contact as addresses */
 @media print {
   .about__title {
     font-size: 2.5rem;
@@ -381,7 +370,6 @@ const printed = [
 }
 
 @media (max-width: 760px) {
-  /* one stop per row so the flaps stay readable */
   .about__route {
     --cell: calc((100vw - 2 * var(--gutter) - 48px) / 10.5);
   }

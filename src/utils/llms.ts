@@ -1,6 +1,3 @@
-// llms.txt: the site in plain text, for AI assistants that read it instead of running the app.
-// Built from the same data as the pages, so it never drifts from them.
-// Relative imports only: vite.config loads this before the @ alias exists.
 import { profile } from '../data/profile'
 import { career, education } from '../data/career'
 import { projects } from '../data/projects'
@@ -11,7 +8,6 @@ import { MODES } from './checkin'
 
 const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
 const month = (ym: string) => `${MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`
-// a project with no end month was done within its start month
 const range = (from: string, to?: string) => (to ? `${month(from)} – ${month(to)}` : month(from))
 const label = (key: string) => (pt as Record<string, string>)[key] ?? key
 
@@ -26,7 +22,6 @@ export function llmsText() {
     ...profile.about.flatMap((p) => [p, '']),
     `Site em português, com versão em inglês no botão EN. Currículo em PDF: ${SITE}${profile.cv[0]!.href} (português) e ${SITE}${profile.cv[1]!.href} (inglês).`,
     '',
-    // the same answers the recruiter check-in gives on the home page
     '## Disponibilidade',
     '',
     `- ${label('checkin.level')}`,

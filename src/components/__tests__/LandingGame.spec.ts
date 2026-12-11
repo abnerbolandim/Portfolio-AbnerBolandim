@@ -14,7 +14,6 @@ describe('LandingGame', () => {
     await wrapper.find('.game__panel button').trigger('click')
     expect(wrapper.find('.game__panel').exists()).toBe(false)
 
-    // while flying, space is the throttle, not a page scroll
     const space = new KeyboardEvent('keydown', { key: ' ', cancelable: true })
     document.dispatchEvent(space)
     expect(space.defaultPrevented).toBe(true)

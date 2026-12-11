@@ -4,7 +4,6 @@ import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 import KeyboardShortcuts from '../layout/KeyboardShortcuts.vue'
 import { planeOn, setPlane } from '@/utils/plane'
 
-// jsdom may not have the modal methods of <dialog>
 beforeAll(() => {
   const proto = HTMLDialogElement.prototype
   proto.showModal ??= function (this: HTMLDialogElement) {
@@ -35,7 +34,6 @@ async function setup() {
 const press = (key: string, init: KeyboardEventInit = {}, target: EventTarget = document.body) =>
   target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, ...init }))
 
-// a small in-memory storage, so each test starts clean
 const store = new Map<string, string>()
 beforeEach(() => {
   store.clear()
@@ -88,7 +86,6 @@ describe('KeyboardShortcuts', () => {
 
   it('pode ser desligado, e lembra a escolha', async () => {
     await setup()
-    // the switch lives on the board, so open it first
     await wrapper.find('.keys-sign').trigger('click')
     await flushPromises()
     await wrapper.find('input[type="checkbox"]').setValue(false)

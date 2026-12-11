@@ -45,7 +45,6 @@ describe('FrequentFlyer', () => {
     await vi.advanceTimersByTimeAsync(1500)
     expect(wrapper.find('.frequent__since').text()).toBe('Última visita: 1 dez')
     expect(wrapper.find('.frequent__list').text()).toBe('Kanban')
-    // the visitor's own trip: the return itself already counts as one find
     expect(wrapper.find('.frequent__trip').text()).toContain('Sua viagem: 1 de')
     const tips = wrapper.findAll('.frequent__next a')
     expect(tips.map((a) => a.text())).toEqual(['Contato', 'Abrir um currículo'])

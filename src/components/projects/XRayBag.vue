@@ -7,7 +7,6 @@ import { earn } from '@/utils/miles'
 
 const props = defineProps<{ technologies: string[] }>()
 
-// the bag rides in, the beam sweeps across, and each item shows up as it is passed
 const SWEEP_START = 400
 const SWEEP = 1100
 
@@ -20,7 +19,6 @@ const items = computed(() =>
   props.technologies.map((name, i) => ({
     name,
     material: materialOf(name),
-    // the beam reaches each item a little after the one before
     delay: `${SWEEP_START + ((i + 0.5) / props.technologies.length) * SWEEP}ms`,
   })),
 )
@@ -28,7 +26,6 @@ const items = computed(() =>
 const legend: Material[] = ['lang', 'frame', 'infra']
 const belt = ref<HTMLElement>()
 
-// items wrap onto several rows, so each one lights up when the beam reaches where it sits
 function timeToBeam() {
   const box = belt.value?.getBoundingClientRect()
   if (!belt.value || !box?.width) return
@@ -137,7 +134,6 @@ function clear() {
   opacity: 0.7;
 }
 
-/* the scanner monitor: deep blue glass in the steel frame of the boards */
 .xray {
   --organic: #f5a04a;
   --metal: #5aa9ff;
@@ -159,12 +155,10 @@ function clear() {
   position: relative;
   container-type: inline-size;
   padding-block: var(--space-4);
-  /* the rollers of the conveyor */
   background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.05) 0 2px, transparent 2px 28px)
     bottom / 100% 10px no-repeat;
 }
 
-/* a soft-sided suitcase, outline only, the way the scanner draws it */
 .xray__bag {
   position: relative;
   max-width: 40rem;
@@ -214,7 +208,6 @@ function clear() {
   --tone: var(--other);
 }
 
-/* see-through shapes, brighter at the edges, like an x-ray image */
 .xray__shape {
   position: relative;
   display: block;
@@ -223,7 +216,6 @@ function clear() {
   box-shadow: 0 0 12px color-mix(in srgb, var(--tone) 45%, transparent);
 }
 
-/* a language is a book: a thick cover with a spine */
 .is-lang .xray__shape {
   width: 44px;
   height: 56px;
@@ -233,7 +225,6 @@ function clear() {
     0 0 12px color-mix(in srgb, var(--tone) 45%, transparent);
 }
 
-/* a framework is a laptop: lid and screen */
 .is-frame .xray__shape {
   width: 64px;
   height: 42px;
@@ -248,7 +239,6 @@ function clear() {
   border-radius: 2px;
 }
 
-/* data and infrastructure are a can, with its round top */
 .is-infra .xray__shape {
   width: 40px;
   height: 54px;
@@ -273,7 +263,6 @@ function clear() {
   text-transform: uppercase;
 }
 
-/* the scanning beam crosses the belt once */
 .xray__beam {
   position: absolute;
   inset-block: 0;
@@ -303,7 +292,6 @@ function clear() {
   animation: stamp 220ms var(--ease-out) both;
 }
 
-/* on a phone the corner is the bag's handle, so the stamp lands below the bag */
 @media (max-width: 600px) {
   .xray__stamp {
     position: static;

@@ -5,7 +5,6 @@ function parse(ym: string) {
   return { year, month }
 }
 
-/** 'YYYY-MM' as a count of months, so dates can be compared and placed */
 export function toMonthIndex(ym: string) {
   const { year, month } = parse(ym)
   return year * 12 + month - 1

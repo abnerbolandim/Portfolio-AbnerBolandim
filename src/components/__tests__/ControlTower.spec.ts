@@ -4,7 +4,6 @@ import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 import ControlTower from '../layout/ControlTower.vue'
 import { towerOpen } from '@/utils/tower'
 
-// jsdom may not have the modal methods of <dialog>
 beforeAll(() => {
   const proto = HTMLDialogElement.prototype
   proto.showModal ??= function (this: HTMLDialogElement) {

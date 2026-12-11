@@ -8,22 +8,18 @@ import { lang, t } from '@/i18n'
 import { earn } from '@/utils/miles'
 import { litByChar, litByTime, spokenLine, wordTimings } from '@/utils/announce'
 
-// the browser's own voice reads it: no audio file to download
 const supported = ref(false)
-// after the voice, the caption turns into a call to the contact gate
 const state = ref<'idle' | 'chime' | 'speaking' | 'gate'>('idle')
 const busy = computed(() => state.value === 'chime' || state.value === 'speaking')
 
 const RATE = 0.95
 const text = computed(() => t('announce.text'))
 const words = computed(() => wordTimings(text.value, RATE, lang.value))
-// how many words the voice has reached, so the caption lights up as it goes
 const lit = ref(0)
 let reported = false
 let startedAt = 0
 let frame = 0
 
-// the gate closes by itself, unless the visitor is reading it or about to click
 const GATE_MS = 10_000
 const held = ref(false)
 let wait: ReturnType<typeof setTimeout> | undefined
@@ -46,8 +42,6 @@ function voiceFor(code: string) {
 function play() {
   if (busy.value) return stop()
   clearTimeout(gateTimer)
-  // phones only let a page talk from inside the tap itself, so a silent line is
-  // spoken right now; the real one, a second later, is then allowed through
   if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel()
   const unlock = new SpeechSynthesisUtterance(' ')
   unlock.volume = 0
@@ -56,7 +50,6 @@ function play() {
   state.value = 'chime'
   lit.value = 0
   reported = false
-  // the chime first, then the voice, as in a real terminal
   wait = setTimeout(speak, chime())
 }
 
@@ -67,12 +60,10 @@ function speak() {
   const voice = voiceFor(code)
   if (voice) line.voice = voice
   line.rate = RATE
-  // the captain's voice from the miles shop: same words, lower
   if (wearing('captain')) line.pitch = 0.6
   line.onstart = () => {
     startedAt = performance.now()
   }
-  // a voice that says where it is wins over the estimate
   line.onboundary = (event) => {
     if (event.name && event.name !== 'word') return
     reported = true
@@ -82,7 +73,6 @@ function speak() {
     if (state.value !== 'speaking') return
     cancelAnimationFrame(frame)
     lit.value = words.value.length
-    // a beat with every word lit, then the gate flips in
     wait = setTimeout(openGate, 600)
   }
   line.onerror = () => {
@@ -108,7 +98,6 @@ function openGate() {
   gateTimer = setTimeout(closeGate, GATE_MS)
 }
 
-// pointing at it or tabbing into it keeps it open until closed by hand
 function hold() {
   if (state.value !== 'gate' || held.value) return
   held.value = true
@@ -146,7 +135,6 @@ function stop() {
 
     <Teleport to="body">
       <Transition name="caption" mode="out-in">
-        <!-- the words on screen too, like captions, for anyone who can't hear it -->
         <p v-if="busy" key="speech" class="caption">
           <span class="caption__tag">{{ t('announce.tag') }}</span>
           <span>
@@ -160,7 +148,6 @@ function stop() {
           </span>
         </p>
 
-        <!-- the last call: flips in like a board panel and flashes to catch the eye -->
         <div
           v-else-if="state === 'gate'"
           key="gate"
@@ -182,7 +169,6 @@ function stop() {
               {{ t('keys.close') }}
             </button>
           </div>
-          <!-- how long until it closes by itself -->
           <span v-if="!held" class="caption__timer" aria-hidden="true" />
         </div>
       </Transition>
@@ -191,7 +177,6 @@ function stop() {
 </template>
 
 <style scoped>
-/* the same small plate as the flip button beside it */
 .announce {
   display: inline-flex;
   align-items: center;
@@ -218,7 +203,6 @@ function stop() {
   color: var(--letter);
 }
 
-/* captions across the foot of the screen, like a terminal's information display */
 .caption {
   position: fixed;
   right: var(--space-4);
@@ -259,7 +243,6 @@ function stop() {
   color: var(--letter);
 }
 
-/* the gate call takes clicks, unlike the captions */
 .caption--gate {
   pointer-events: auto;
   overflow: hidden;
@@ -297,7 +280,6 @@ function stop() {
   background: var(--steel-dark);
 }
 
-/* a thin amber line along the bottom that runs out as the gate closes */
 .caption__timer {
   position: absolute;
   right: 0;
@@ -323,7 +305,6 @@ function stop() {
   max-width: none;
 }
 
-/* the warning lamp beside the call, blinking like the one over a gate desk */
 .caption__lamp {
   flex: none;
   width: 14px;
@@ -341,7 +322,6 @@ function stop() {
   }
 }
 
-/* the panel drops in from its top hinge, like a flap falling into place */
 .caption--gate.caption-enter-active {
   transform-origin: top;
   animation: gate-in 560ms var(--ease-out);
@@ -361,7 +341,6 @@ function stop() {
   }
 }
 
-/* then an amber frame flashes twice around it */
 .caption--gate::after {
   content: '';
   position: absolute;

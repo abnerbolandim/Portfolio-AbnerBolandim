@@ -21,8 +21,6 @@ const paragraphs = computed(() =>
   project.value ? tr(project.value, 'description').split(/\n\s*\n/) : [],
 )
 
-// "KodaPet · App" → "KodaPet"
-// on a phone the flaps shrink so the longest word of the title still fits on one line
 const fit = computed(() => {
   const words = project.value ? tr(project.value, 'title').split(/\s+/) : []
   const longest = Math.max(0, ...words.map((w) => w.length))
@@ -35,12 +33,10 @@ const siblings = computed(() => {
   return projectRows(store.projects.filter((p) => p.group === current.group && p !== current))
 })
 
-// list is newest first
 const index = computed(() => store.projects.findIndex((p) => p.slug === props.slug))
 const newer = computed<Project | undefined>(() => store.projects[index.value - 1])
 const older = computed<Project | undefined>(() => store.projects[index.value + 1])
 
-// phones open their own share sheet; computers copy the link, ready to paste in a post
 const shared = ref(false)
 let sharedTimer: ReturnType<typeof setTimeout> | undefined
 onBeforeUnmount(() => clearTimeout(sharedTimer))
@@ -51,9 +47,7 @@ async function share() {
   if (touch && navigator.share) {
     try {
       await navigator.share({ title: document.title, url })
-    } catch {
-      // the visitor closed the share sheet
-    }
+    } catch {}
     return
   }
   try {
@@ -78,7 +72,6 @@ const statusTone = computed(() => {
   <article v-if="project" :key="project.slug" class="detail">
     <RouterLink to="/projetos" class="detail__back">{{ t('detail.back') }}</RouterLink>
 
-    <!-- the gate screen: name on flaps, the departure facts in a strip below -->
     <header class="gate">
       <h1 class="gate__title" :style="{ '--fit': fit }">
         <SplitFlap :segments="[{ text: tr(project, 'title') }]" />
@@ -180,7 +173,6 @@ const statusTone = computed(() => {
           <p class="sr-only" aria-live="polite">{{ shared ? t('detail.linkCopied') : '' }}</p>
         </div>
 
-        <!-- paper can't follow a button, so the addresses are written out -->
         <dl class="info__print">
           <div v-if="project.demoUrl">
             <dt>{{ t('detail.printLive') }}</dt>
@@ -258,7 +250,6 @@ const statusTone = computed(() => {
   text-decoration: none;
 }
 
-/* a small arrow plate pointing back to the board */
 .detail__back::before {
   content: '';
   width: 0.7em;
@@ -349,7 +340,6 @@ const statusTone = computed(() => {
   line-height: 1.6;
 }
 
-/* the info panel: a small black board with ruled rows */
 .info {
   background: var(--board);
   color: var(--letter);
@@ -381,7 +371,6 @@ const statusTone = computed(() => {
   letter-spacing: 0.03em;
 }
 
-/* dates read in capitals everywhere on the board, so here too */
 .info__when {
   text-transform: uppercase;
 }
@@ -392,7 +381,6 @@ const statusTone = computed(() => {
   text-underline-offset: 0.25em;
 }
 
-/* share of the work as a row of lamps, lit up to the share */
 .info__share {
   display: block;
   height: 8px;
@@ -530,7 +518,6 @@ const statusTone = computed(() => {
   display: none;
 }
 
-/* the printed page: the facts and the picture, black on white, addresses written out */
 @media print {
   .detail__back,
   .info__links,

@@ -6,7 +6,6 @@ import { projectRows } from '@/utils/board'
 import { suggestProjects } from '@/utils/suggest'
 import { t } from '@/i18n'
 
-// what the visitor typed in the address, e.g. "/projetos/spotfy"
 const props = defineProps<{ typed: string }>()
 
 const store = useProjectsStore()
@@ -14,7 +13,6 @@ const rows = computed(() => projectRows(suggestProjects(props.typed, store.proje
 </script>
 
 <template>
-  <!-- the cancelled flight's board offers the nearest departures instead -->
   <section v-if="rows.length" class="alt" aria-labelledby="alt-title">
     <h2 id="alt-title" class="alt__title">{{ t('missing.alternatives') }}</h2>
     <DepartureBoard

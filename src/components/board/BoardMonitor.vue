@@ -4,7 +4,6 @@ import { screenSrcset } from '@/utils/screens'
 
 defineProps<{
   image?: string
-  /** with no screenshot, the screen shows these lines instead */
   info?: { period: string; text?: string }
   title: string
   x: number
@@ -13,7 +12,6 @@ defineProps<{
 </script>
 
 <template>
-  <!-- a station TV hung over the board, showing the project under the pointer -->
   <div class="monitor" :style="{ transform: `translate(${x}px, ${y}px)` }" aria-hidden="true">
     <div class="monitor__set">
       <div class="monitor__screen">
@@ -53,7 +51,6 @@ defineProps<{
   transition: transform 180ms var(--ease-out);
 }
 
-/* the set hangs above the row it shows */
 .monitor__set {
   translate: 0 calc(-100% - 8px);
 }
@@ -71,7 +68,6 @@ defineProps<{
   animation: power-on 220ms var(--ease-out);
 }
 
-/* a text screen, like the info channel at a gate */
 .monitor__text {
   display: grid;
   align-content: center;
@@ -116,7 +112,6 @@ defineProps<{
   object-position: top;
 }
 
-/* scanlines and a darker rim, so it reads as a screen and not a photo */
 .monitor__screen::after {
   content: '';
   position: absolute;
@@ -126,7 +121,6 @@ defineProps<{
     radial-gradient(ellipse at center, transparent 60%, rgb(0 0 0 / 0.45));
 }
 
-/* a flash of static every time the picture changes */
 .monitor__static {
   position: absolute;
   inset: 0;

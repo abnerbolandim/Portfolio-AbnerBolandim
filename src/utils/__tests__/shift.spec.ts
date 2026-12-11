@@ -6,7 +6,6 @@ afterEach(() => setLang('pt'))
 
 describe('escala noturna', () => {
   it('lê a hora de Brasília, seja qual for o fuso do visitante', () => {
-    // Brasília is UTC-3 all year (no daylight saving since 2019)
     expect(brasiliaHour(new Date('2026-12-09T01:00:00Z'))).toBe(22)
     expect(brasiliaHour(new Date('2026-12-09T03:00:00Z'))).toBe(0)
     expect(brasiliaHour(new Date('2026-07-01T14:30:00Z'))).toBe(11)

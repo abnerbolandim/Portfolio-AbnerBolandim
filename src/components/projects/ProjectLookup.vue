@@ -13,7 +13,6 @@ const store = useProjectsStore()
 const SUGGESTIONS = ['C#', 'React', 'Vue', 'TypeScript', 'Flutter', 'Python']
 
 const typed = ref('')
-// the board waits for a pause in typing, so it flips once per word and not per letter
 const query = ref('')
 let pause: ReturnType<typeof setTimeout> | undefined
 watch(typed, (value) => {
@@ -22,7 +21,6 @@ watch(typed, (value) => {
 })
 onBeforeUnmount(() => clearTimeout(pause))
 
-// the bags ride in on the belt the first time it comes into view, then stay put to be picked
 const belt = ref<HTMLElement>()
 const arrival = ref<'wait' | 'go' | 'done'>('done')
 let observer: IntersectionObserver | undefined
@@ -48,7 +46,6 @@ function pick(tech: string) {
   query.value = typed.value
 }
 
-// "vue" finds Vue 3, "net" finds .NET, accents and case don't matter
 const plain = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
 const matches = (project: Project, q: string) =>
@@ -135,7 +132,6 @@ const count = computed(() => {
 </template>
 
 <style scoped>
-/* the inquiry kiosk: a black strip where you type the destination */
 .lookup__kiosk {
   display: grid;
   gap: var(--space-3);
@@ -197,13 +193,11 @@ const count = computed(() => {
   box-shadow: 0 0 0 3px var(--amber);
 }
 
-/* room for the longest count, so the field never jumps as it flips */
 .lookup__count {
   --cell: clamp(16px, 2vw, 24px);
   min-width: calc(var(--cell) * 12);
 }
 
-/* the suggestions ride a short conveyor belt, rollers showing along the bottom */
 .lookup__chips {
   display: flex;
   flex-wrap: wrap;
@@ -218,7 +212,6 @@ const count = computed(() => {
   overflow: hidden;
 }
 
-/* each one a small suitcase: hard shell, handle on top, the technology on its side */
 .lookup__chip {
   --shell: #f5a623;
   position: relative;
@@ -278,7 +271,6 @@ const count = computed(() => {
   }
 }
 
-/* nudged by the mouse, a bag swings on its handle and settles */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .lookup__chip {
     transform-origin: 50% -9px;
@@ -308,7 +300,6 @@ const count = computed(() => {
   transform: scale(0.97);
 }
 
-/* the picked bag comes off the belt */
 .lookup__chip[aria-pressed='true'] {
   outline: 3px solid var(--letter);
   outline-offset: 2px;
@@ -320,7 +311,6 @@ const count = computed(() => {
   outline-offset: 2px;
 }
 
-/* arrival: the belt runs, the bags slide in one after another, then it all stops */
 .lookup__chips[data-arrival='wait'] li {
   opacity: 0;
 }
@@ -349,7 +339,6 @@ const count = computed(() => {
   }
 }
 
-/* nothing found: a cancelled sign, and a hint to try something else */
 .lookup__none {
   --cell: clamp(16px, 2.4vw, 28px);
   display: grid;

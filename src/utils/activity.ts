@@ -1,8 +1,6 @@
-/** the saved GitHub data: one count per day, starting at `from` */
 export interface Activity {
   user: string
   updated: string
-  /** public repositories, as the GitHub profile counts them */
   repos?: number
   from: string
   counts: number[]
@@ -11,7 +9,6 @@ export interface Activity {
 export type Level = 0 | 1 | 2 | 3 | 4
 
 export interface Day {
-  /** position in the year, for the readout */
   index: number
   date: string
   count: number
@@ -24,13 +21,8 @@ function addDays(date: string, n: number) {
   return new Date(Date.parse(date + 'T00:00:00Z') + n * DAY).toISOString().slice(0, 10)
 }
 
-/** 0 = Sunday, like the GitHub calendar */
 export const weekday = (date: string) => new Date(date + 'T00:00:00Z').getUTCDay()
 
-/**
- * four shades of amber, cut at the quarters of the busy days, the way GitHub does it;
- * a quiet year and a busy one both use the whole range
- */
 function levels(counts: number[]) {
   const busy = counts.filter((n) => n > 0).sort((a, b) => a - b)
   const at = (q: number) => busy[Math.floor((busy.length - 1) * q)] ?? 0
@@ -54,7 +46,6 @@ export function activityDays(activity: Activity): Day[] {
   }))
 }
 
-/** columns of seven, Sunday on top; the first week is padded so the rows line up */
 export function toWeeks(days: Day[]): (Day | null)[][] {
   const weeks: (Day | null)[][] = []
   let week: (Day | null)[] = Array.from({ length: weekday(days[0]?.date ?? '') || 0 }, () => null)
@@ -69,7 +60,6 @@ export function toWeeks(days: Day[]): (Day | null)[][] {
   return weeks
 }
 
-/** the column where each month begins, for the labels over the grid */
 export function monthStarts(weeks: (Day | null)[][]) {
   const starts: { column: number; month: number }[] = []
   let last = -1
@@ -80,7 +70,6 @@ export function monthStarts(weeks: (Day | null)[][]) {
     if (month !== last) starts.push({ column, month })
     last = month
   })
-  // a month that only shows its last few days would crowd the next label
   if (starts.length > 1 && starts[1]!.column - starts[0]!.column < 3) starts.shift()
   return starts
 }
@@ -98,7 +87,6 @@ export const totalOf = (days: Day[]) => days.reduce((sum, day) => sum + day.coun
 
 export const activeDays = (days: Day[]) => days.filter((day) => day.count > 0).length
 
-/** the most days in a row with at least one contribution */
 export function longestStreak(days: Day[]) {
   let best = 0
   let run = 0
@@ -109,7 +97,6 @@ export function longestStreak(days: Day[]) {
   return best
 }
 
-/** the week (a column of the grid) with the most contributions; the latest one wins a tie */
 export function busiestWeek(weeks: (Day | null)[][]) {
   let best: { start: string; total: number } | undefined
   for (const week of weeks) {
@@ -120,6 +107,5 @@ export function busiestWeek(weeks: (Day | null)[][]) {
   return best
 }
 
-/** the busiest day; the latest one wins a tie */
 export const busiest = (days: Day[]) =>
   days.reduce<Day | undefined>((best, day) => (!best || day.count >= best.count ? day : best), undefined)

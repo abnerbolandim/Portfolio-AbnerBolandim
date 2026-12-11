@@ -54,7 +54,6 @@ describe('milhas', () => {
     expect(nextTier.value).toBeUndefined()
   })
 
-  // the quick tour (every page, contact, CV and check-in) used to be enough for gold
   it('o passeio rápido não basta para o Ouro', () => {
     for (const feat of [
       'departures',
@@ -77,7 +76,6 @@ describe('milhas', () => {
     const listed = total - hidden.reduce((sum, f) => sum + FEATS[f], 0)
     const gold = TIERS[2].from
     expect(gold / total).toBeGreaterThan(0.6)
-    // reachable without secrets, but only by doing nearly everything on the list
     expect(listed).toBeGreaterThanOrEqual(gold)
     expect(listed - gold).toBeLessThan(300)
   })

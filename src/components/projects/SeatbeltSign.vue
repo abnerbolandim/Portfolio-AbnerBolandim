@@ -4,14 +4,11 @@ import { flapClick, seatbeltDing } from '@/audio/flapSound'
 import { t } from '@/i18n'
 import { earn } from '@/utils/miles'
 
-/** true for the moment the board shakes; the page puts the shake on the board */
 const bumpy = defineModel<boolean>('bumpy', { default: false })
 
 const FIRST_BUMP = 5000
-/** how long the sign stays lit waiting for the belt */
 const LIT_FOR = 6000
 const SHAKE_FOR = 2600
-/** an ignored sign gives up after a few bumps, so the page calms down on its own */
 const MAX_BUMPS = 6
 
 const lit = ref(false)
@@ -20,12 +17,10 @@ let bumps = 0
 let timers: ReturnType<typeof setTimeout>[] = []
 
 const later = (fn: () => void, ms: number) => timers.push(setTimeout(fn, ms))
-// the next bump comes somewhere between 14 and 24 seconds later
 const gap = () => 14_000 + Math.random() * 10_000
 
 function bump() {
   if (fastened.value) return
-  // nobody is looking at a hidden tab: wait for the next one
   if (document.hidden) return later(bump, gap())
   bumps++
   lit.value = true
@@ -59,7 +54,6 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
     <dt>{{ t('belt.label') }}</dt>
     <dd>
       <button type="button" class="belt-sign__lamp" :aria-disabled="!lit" @click="fasten">
-        <!-- a buckle between two straps, the cabin pictogram -->
         <svg class="belt-sign__icon" viewBox="0 0 40 20" aria-hidden="true">
           <rect x="1" y="7" width="12" height="6" rx="1" />
           <rect x="27" y="7" width="12" height="6" rx="1" />
@@ -75,7 +69,6 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
 </template>
 
 <style scoped>
-/* the same label as the other cells of the board's strip */
 .belt-sign dt {
   color: var(--letter-dim);
   font-size: 0.8125rem;
@@ -117,7 +110,6 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   stroke: currentColor;
 }
 
-/* lit: the lamp glows amber and asks to be pressed */
 .is-lit .belt-sign__lamp {
   background: var(--amber);
   color: var(--dark-ink);
@@ -131,13 +123,11 @@ onBeforeUnmount(() => timers.forEach(clearTimeout))
   transform: scale(0.97);
 }
 
-/* fastened: steady and calm, the flight goes on */
 .is-fastened .belt-sign__lamp {
   color: var(--letter);
   opacity: 1;
 }
 
-/* the old lamps flicker twice before they hold */
 @keyframes lamp-on {
   0%,
   34% {

@@ -32,7 +32,6 @@ const model = defineModel<Filter>({ required: true })
   gap: var(--space-2);
 }
 
-/* each platform is a small black sign with its own lamp */
 button {
   display: inline-flex;
   align-items: center;
@@ -80,7 +79,6 @@ button[aria-pressed='true']::before {
   font-variant-numeric: tabular-nums;
 }
 
-/* phones: one row of signs that scrolls sideways, edge to edge */
 @media (max-width: 600px) {
   .filter {
     flex-wrap: nowrap;

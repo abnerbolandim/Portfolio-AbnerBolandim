@@ -20,7 +20,6 @@ async function mountView() {
   return mount(HomeView, { global: { plugins: [router] } })
 }
 
-// the letters the board shows, read from the visible layer only
 const board = (wrapper: Awaited<ReturnType<typeof mountView>>) =>
   wrapper
     .find('.hero__layer:not(.hero__sizer)')
@@ -60,13 +59,11 @@ describe('HomeView', () => {
     await touch('pointerdown', 20)
     await touch('pointermove', 120)
     expect(hero.classes()).toContain('is-near')
-    // the swipe tip has done its job
     expect(wrapper.find('.touch-hint').exists()).toBe(false)
     await touch('pointerleave', 120)
     await hero.trigger('click')
     expect(board(wrapper)[0]).toBe('Abner Bolandim')
 
-    // a plain tap still flips the board
     await touch('pointerdown', 40)
     await touch('pointerleave', 40)
     await hero.trigger('click')

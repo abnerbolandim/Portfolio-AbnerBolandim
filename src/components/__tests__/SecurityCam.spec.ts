@@ -10,7 +10,6 @@ const router = createRouter({
 
 afterEach(() => document.body.replaceChildren())
 
-// a page with two sections; each heading reports where it sits on the screen
 function page(tops: number[]) {
   const main = document.createElement('main')
   const headings = ['Partidas', 'Projetos'].map((text, i) => {
@@ -39,7 +38,6 @@ describe('SecurityCam', () => {
     await wrapper.vm.$nextTick()
     expect(wrapper.find('.crt__label').text()).toBe('Partidas')
     expect(wrapper.find('.crt__top').text()).toContain('CAM 02')
-    // a burst of static marks the change of camera
     expect(wrapper.find('.crt__static').exists()).toBe(true)
     wrapper.unmount()
   })

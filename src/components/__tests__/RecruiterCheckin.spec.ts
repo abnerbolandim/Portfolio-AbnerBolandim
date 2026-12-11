@@ -11,7 +11,6 @@ function setup() {
   return mount(RecruiterCheckin, { global: { plugins: [router] } })
 }
 
-// the home page opened from a ready-made link
 async function setupFrom(path: string) {
   const router = createRouter({
     history: createMemoryHistory(),

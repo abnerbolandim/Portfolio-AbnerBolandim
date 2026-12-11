@@ -34,10 +34,8 @@ const points = ref(0)
 const best = ref(loadBest())
 const newBest = ref(false)
 
-// the top five board, and the pilot signing it after a good landing
 const PILOT_KEY = 'landing-pilot'
 const ranking = ref(loadRanking())
-// the record never sits below the top of the board
 best.value = Math.max(best.value, ranking.value[0]?.points ?? 0)
 const signing = ref(false)
 const initials = ref(loadPilot())
@@ -52,7 +50,6 @@ function loadPilot() {
   }
 }
 
-// every line of the board is five rows tall, empty ones wait with dashes
 const rows = computed(() =>
   Array.from({ length: RANK_SIZE }, (_, i) => {
     const entry = ranking.value[i]
@@ -76,40 +73,32 @@ const rows = computed(() =>
   }),
 )
 
-// a typed symbol leaves the cleaned value unchanged, so the field is set by hand too
 function typeInitials(event: Event) {
   const field = event.target as HTMLInputElement
   initials.value = cleanInitials(field.value)
   field.value = initials.value
-  // typing again calls security off
   rude.value = undefined
   denied.value = false
   clearTimeout(confiscate)
 }
 
-// which of the funny refusals is showing, when the initials are not allowed
 const rude = ref<1 | 2 | 3>()
-// airport security: the field shakes, a stamp lands on it, the letters are taken away
 const denied = ref(false)
 const denials = ref(0)
 let confiscate: ReturnType<typeof setTimeout> | undefined
 
 let lastJoke = 0
-/** how long security holds the field before handing it back, empty */
 const HOLD_MS = 5000
 
 function deny() {
-  // a different joke from the last one, so trying again still gets a laugh
   const pick = (Math.floor(Math.random() * 3) + 1) as 1 | 2 | 3
   rude.value = pick === lastJoke ? (((pick % 3) + 1) as 1 | 2 | 3) : pick
   lastJoke = rude.value
   denials.value++
   deniedBuzz()
-  // off and on again, so the shake runs every time
   denied.value = false
   requestAnimationFrame(() => (denied.value = true))
   clearTimeout(confiscate)
-  // the field stays locked while the alert reads, then comes back empty
   confiscate = setTimeout(() => {
     rude.value = undefined
     denied.value = false
@@ -130,9 +119,7 @@ function sign() {
   signing.value = false
   try {
     localStorage.setItem(PILOT_KEY, name)
-  } catch {
-    // next time they type it again
-  }
+  } catch {}
   earn('rank')
 }
 
@@ -151,7 +138,6 @@ function loadBest() {
   }
 }
 
-// the board's own colours, read once, so the game follows day and night
 function readColors() {
   const css = getComputedStyle(document.documentElement)
   const get = (name: string) => css.getPropertyValue(name).trim()
@@ -176,32 +162,26 @@ function draw() {
   ctx.fillStyle = colors.board!
   ctx.fillRect(0, 0, width, height)
 
-  // the ground, the runway and its centre line
   ctx.fillStyle = colors.flap!
   ctx.fillRect(0, GROUND, width, height - GROUND)
   ctx.fillStyle = colors.hinge!
   ctx.fillRect(RUNWAY.from, GROUND, RUNWAY.to - RUNWAY.from, 10)
   ctx.fillStyle = colors.dim!
   for (let x = RUNWAY.from + 10; x < RUNWAY.to - 10; x += 26) ctx.fillRect(x, GROUND + 4, 14, 2)
-  // the aiming mark, where a perfect landing touches down
   ctx.fillStyle = colors.amber!
   ctx.fillRect(RUNWAY.aim - 14, GROUND + 1, 6, 8)
   ctx.fillRect(RUNWAY.aim + 8, GROUND + 1, 6, 8)
-  // runway lights at both ends
   for (const x of [RUNWAY.from, RUNWAY.to]) {
     ctx.beginPath()
     ctx.arc(x, GROUND - 3, 3, 0, Math.PI * 2)
     ctx.fill()
   }
 
-  // the path flown so far, a dotted line
   ctx.fillStyle = colors.dim!
   for (const dot of trail) ctx.fillRect(dot.x, dot.y - 5, 2, 2)
 
   drawPlane(ctx)
 
-  // the readouts in the corners
-  // on a narrow screen the field shrinks, so the readouts grow to stay legible
   const size = Math.max(15, (16 * width) / (canvas.value!.clientWidth || width))
   ctx.font = `700 ${size}px ${colors.font}`
   ctx.textBaseline = 'top'
@@ -219,14 +199,12 @@ function draw() {
 
 function drawPlane(ctx: CanvasRenderingContext2D) {
   ctx.save()
-  // the wheels sit at plane.y; the nose points along the flight path
   ctx.translate(plane.x, plane.y - 7)
   ctx.rotate(Math.atan2(plane.vy, 95) * 0.6)
   ctx.fillStyle = colors.letter!
   ctx.beginPath()
   ctx.roundRect(-20, -4, 40, 8, 4)
   ctx.fill()
-  // tail fin and wing
   ctx.beginPath()
   ctx.moveTo(-20, -2)
   ctx.lineTo(-25, -13)
@@ -234,7 +212,6 @@ function drawPlane(ctx: CanvasRenderingContext2D) {
   ctx.fill()
   ctx.fillStyle = colors.dim!
   ctx.fillRect(-6, 0, 14, 3)
-  // a lit window line, amber like the board
   ctx.fillStyle = colors.amber!
   ctx.fillRect(-12, -2, 22, 1.5)
   ctx.restore()
@@ -265,9 +242,7 @@ function land(result: Outcome) {
     best.value = points.value
     try {
       localStorage.setItem(BEST_KEY, String(best.value))
-    } catch {
-      // the record just won't be kept
-    }
+    } catch {}
   }
   rattle(8)
   earn('game')
@@ -295,7 +270,6 @@ function start() {
   canvas.value?.focus({ preventScroll: true })
 }
 
-// space or the up arrow hold the plane up, but only while it flies
 function onKey(event: KeyboardEvent) {
   if (state.value !== 'flying' || (event.key !== ' ' && event.key !== 'ArrowUp')) return
   event.preventDefault()
@@ -351,7 +325,6 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <!-- a good landing signs the board; under the screen so it fits on a phone -->
     <form v-if="signing" class="game__sign" @submit.prevent="sign">
       <label for="pilot" class="game__sign-label">{{ t('game.sign') }}</label>
       <div class="game__sign-row" :class="{ 'is-denied': denied }">
@@ -372,7 +345,6 @@ onBeforeUnmount(() => {
         <button type="submit" class="sign sign--amber" :disabled="!initials || !!rude">
           {{ t('game.save') }}
         </button>
-        <!-- a new stamp each time, so it slams down again -->
         <Transition name="security">
           <span v-if="rude" :key="denials" class="game__stamp" aria-hidden="true">{{
             t(`game.stamp${rude}`)
@@ -399,7 +371,6 @@ onBeforeUnmount(() => {
           class="board__row"
           :class="{ 'is-fresh': row.isFresh }"
         >
-          <!-- one flap block per column, so short initials keep the points in line -->
           <SplitFlap
             v-for="(segment, c) in row.segments"
             :key="c"
@@ -452,7 +423,6 @@ onBeforeUnmount(() => {
     0 24px 48px -24px rgb(22 23 26 / 0.55);
 }
 
-/* holding a finger on the field must not scroll or select the page */
 .game__canvas {
   display: block;
   width: 100%;
@@ -465,7 +435,6 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 
-/* focus only moves here so the space bar flies the plane; no ring needed */
 .game__canvas:focus,
 .game__canvas:focus-visible {
   outline: none;
@@ -536,7 +505,6 @@ onBeforeUnmount(() => {
   gap: var(--space-3);
 }
 
-/* three letters on a flap-dark plate, typed big */
 .game__initials {
   width: 7ch;
   min-height: 52px;
@@ -551,7 +519,6 @@ onBeforeUnmount(() => {
   text-transform: uppercase;
 }
 
-/* "ABC" shows the shape of the answer, faint until typed over */
 .game__initials::placeholder {
   color: var(--letter-dim);
   opacity: 0.45;
@@ -567,7 +534,6 @@ onBeforeUnmount(() => {
   cursor: not-allowed;
 }
 
-/* security: the field shakes its head, the border goes red */
 .game__sign-row.is-denied .game__initials {
   border-color: var(--signal-red);
   animation: head-shake 420ms var(--ease-out);
@@ -588,7 +554,6 @@ onBeforeUnmount(() => {
   }
 }
 
-/* the stamp slams down across the letters, a little crooked */
 .game__stamp {
   position: absolute;
   top: 50%;
@@ -615,7 +580,6 @@ onBeforeUnmount(() => {
   }
 }
 
-/* the security desk's note, with its siren blinking a few times */
 .security {
   display: flex;
   align-items: flex-start;
@@ -647,7 +611,6 @@ onBeforeUnmount(() => {
   text-transform: uppercase;
 }
 
-/* after the hold, the stamp and the note fade away together */
 .security-leave-active {
   animation: none;
   transition: opacity 320ms var(--ease-out);
@@ -678,7 +641,6 @@ onBeforeUnmount(() => {
   }
 }
 
-/* the top five, a small departures board of its own */
 .board {
   --cell: clamp(18px, 5.2vw, 30px);
   justify-self: start;
@@ -709,7 +671,6 @@ onBeforeUnmount(() => {
   list-style: none;
 }
 
-/* the rows share the list's columns, the points flush right */
 .board__list {
   grid-template-columns: auto auto auto;
   column-gap: calc(var(--cell) * 0.8);

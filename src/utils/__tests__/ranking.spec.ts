@@ -34,7 +34,6 @@ describe('placar de pousos', () => {
   })
 
   it('recusa palavrões e ofensas, mesmo escritos com números', () => {
-    // the list left over must be empty: every one refused
     expect(
       ['fdp', 'Pqp', 'NIG', 'n1g', 'f4g', 'kkk', 'hdp', 'cu', '88', '455'].filter(
         (w) => !isRude(w),

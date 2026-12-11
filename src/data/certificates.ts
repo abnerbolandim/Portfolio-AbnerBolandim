@@ -4,13 +4,11 @@ export type CertificateArea =
 export interface Certificate {
   title: string
   issuer: string
-  /** 'YYYY-MM' */
   issuedAt: string
   area: CertificateArea
   code?: string
   url?: string
   note?: string
-  /** the title in English, when EN is on */
   en?: { title?: string }
 }
 
@@ -18,7 +16,6 @@ const udemy = (code: string) => `https://www.udemy.com/certificate/${code}/`
 
 export const CERTIFICATES_URL = 'https://www.linkedin.com/in/abnerbolandim/details/certifications/'
 
-// newest first, same as LinkedIn
 export const certificates: Certificate[] = [
   {
     title: 'Fundamentos de Cibersegurança',

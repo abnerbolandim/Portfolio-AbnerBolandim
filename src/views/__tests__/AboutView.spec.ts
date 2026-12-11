@@ -4,7 +4,6 @@ import AboutView from '../AboutView.vue'
 import { existsSync } from 'node:fs'
 import { endBoot } from '@/utils/later'
 
-// as if the site were already open, so every section renders at once (AfterPaint has its own test)
 beforeAll(endBoot)
 afterEach(() => vi.unstubAllGlobals())
 

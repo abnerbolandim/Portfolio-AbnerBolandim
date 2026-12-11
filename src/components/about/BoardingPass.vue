@@ -15,8 +15,6 @@ const props = defineProps<{ seat?: Seat }>()
 const email = profile.contacts.find((c) => c.href.startsWith('mailto:'))!
 const others = profile.contacts.filter((c) => c !== email)
 
-// the reader writes their company on the pass and picks a seat on the map;
-// the e-mail then opens with both in the subject and a first line to start from
 const company = ref('')
 const mailto = computed(() =>
   mailLink(
@@ -27,9 +25,7 @@ const mailto = computed(() =>
 )
 const code = computed(() => (props.seat ? `AB 2026 · ${props.seat.code}` : 'AB 2026'))
 
-// the wrapper is watched: the hidden pass itself never counts as on screen
 const wrap = ref<HTMLElement>()
-// 'wait' hides the pass until it scrolls into view, then it prints out of the slot
 const printed = ref<'wait' | 'print' | 'done'>('done')
 let observer: IntersectionObserver | undefined
 
@@ -41,7 +37,6 @@ onMounted(() => {
     ([entry]) => {
       if (!entry?.isIntersecting) return
       if (!reduce) printed.value = 'print'
-      // reaching the pass is the last stop in the passport
       stamp('contact')
       observer?.disconnect()
     },
@@ -51,8 +46,6 @@ onMounted(() => {
 })
 onBeforeUnmount(() => observer?.disconnect())
 
-// held in the hand: the pass leans toward the mouse and a hologram slides across it.
-// touch and reduced motion keep it flat
 const TILT = 7
 let pointer: { x: number; y: number } | undefined
 let frameId = 0
@@ -66,7 +59,6 @@ function lean() {
   const py = Math.min(1, Math.max(0, (pointer.y - box.top) / box.height))
   el.style.setProperty('--tilt-x', `${((px - 0.5) * TILT * 2).toFixed(2)}deg`)
   el.style.setProperty('--tilt-y', `${((0.5 - py) * TILT * 2).toFixed(2)}deg`)
-  // the rainbow band runs against the pointer, as on a real foil
   el.style.setProperty('--holo', `${(100 - px * 100).toFixed(1)}%`)
 }
 
@@ -89,7 +81,6 @@ function onPointerLeave() {
 }
 onBeforeUnmount(() => cancelAnimationFrame(frameId))
 
-// on a phone the pass follows the hand instead: tip the phone and the foil slides
 watch(tilt, (now) => {
   const el = wrap.value
   if (!el || !now || pointer) return
@@ -97,11 +88,9 @@ watch(tilt, (now) => {
   el.style.setProperty('--tilt-x', `${(now.x * TILT).toFixed(2)}deg`)
   el.style.setProperty('--tilt-y', `${(-now.y * TILT).toFixed(2)}deg`)
   el.style.setProperty('--holo', `${(50 - now.x * 50).toFixed(1)}%`)
-  // a real tip of the hand, not just a tremble, retires the tip
   if (Math.abs(now.x) > 0.4 || Math.abs(now.y) > 0.4) doneHint('tilt')
 })
 
-// the tip waits until the phone is known to report motion
 const tiltTip = computed(() => !!tilt.value && !hintsDone.value.includes('tilt'))
 
 const stamped = ref(false)
@@ -111,7 +100,7 @@ async function copyEmail() {
   try {
     await navigator.clipboard.writeText(email.text)
   } catch {
-    return // no clipboard access: the mailto link still works
+    return
   }
   stamped.value = true
   flapClick()
@@ -119,7 +108,6 @@ async function copyEmail() {
   timer = setTimeout(() => (stamped.value = false), 2400)
 }
 
-// the pass as a picture to keep: phones open their share sheet, computers download it
 const BAGGAGE = 'C# · .NET · React · TypeScript'
 const saving = ref(false)
 
@@ -141,7 +129,6 @@ async function savePass() {
         { label: t('pass.baggage'), value: BAGGAGE },
       ],
       stubTitle: t('pass.stub'),
-      // the other contacts as plain addresses, without https://www.
       contacts: [
         `${user}@`,
         domain!,
@@ -173,7 +160,6 @@ async function savePass() {
 
 <template>
   <div ref="wrap" class="pass-wrap" @pointermove="onPointerMove" @pointerleave="onPointerLeave">
-    <!-- above the pass: on a phone the pass is taller than the screen -->
     <button v-if="tiltAsk" type="button" class="pass-tilt" @click="askTilt">
       <span aria-hidden="true">↻</span> {{ t('pass.tilt') }}
     </button>
@@ -231,7 +217,6 @@ async function savePass() {
 
         <span class="pass__barcode" aria-hidden="true" />
 
-        <!-- a souvenir from the miles shop, stuck over the barcode where it hides no text -->
         <span v-if="wearing('sticker')" class="pass__sticker" aria-hidden="true">
           <span>{{ t('shop.stickerTop') }}</span>
           <b>✈</b>
@@ -242,8 +227,6 @@ async function savePass() {
       <div class="pass__stub">
         <p class="pass__stub-title">{{ t('pass.stub') }}</p>
 
-        <!-- the address breaks after the @, never inside a word; a click also copies it,
-             since most people have no mail app to open -->
         <a :href="mailto" class="pass__email" @click="copyEmail"
           >{{ email.text.split('@')[0] }}@<wbr />{{ email.text.split('@')[1] }}</a
         >
@@ -289,7 +272,6 @@ async function savePass() {
 </template>
 
 <style scoped>
-/* the mask below would cut a box-shadow, so the lift sits on a wrapper */
 .pass-wrap {
   max-width: 52rem;
   filter: drop-shadow(0 14px 22px rgb(0 0 0 / 0.22));
@@ -297,7 +279,6 @@ async function savePass() {
   transition: transform 400ms var(--ease-out);
 }
 
-/* iPhones ask before sharing motion, so the visitor turns it on here */
 .pass-tilt {
   display: inline-flex;
   align-items: center;
@@ -327,7 +308,6 @@ async function savePass() {
   }
 }
 
-/* a foil band in pastel rainbow, tinting the paper but never the ink, while the pass is held */
 .pass__holo {
   position: absolute;
   inset: 0;
@@ -352,11 +332,9 @@ async function savePass() {
   opacity: 0.7;
 }
 
-/* a paper boarding pass: the body on the left, the stub you keep on the right */
 .pass {
   --stub: 15.5rem;
   --paper: var(--letter);
-  /* paper stays paper at night */
   --ink: var(--dark-ink);
   --ink-soft: var(--dark-ink-soft);
   position: relative;
@@ -364,7 +342,6 @@ async function savePass() {
   grid-template-columns: minmax(0, 1fr) var(--stub);
   background: var(--paper);
   color: var(--ink);
-  /* the two notches where the stub tears off */
   mask:
     radial-gradient(circle 11px at calc(100% - var(--stub)) 0, #0000 10.5px, #000 11px) top / 100%
       51% no-repeat,
@@ -393,7 +370,6 @@ async function savePass() {
   text-transform: uppercase;
 }
 
-/* the flight code and seat stay together, like on a printed pass */
 .pass__band span:last-child {
   flex-shrink: 0;
   white-space: nowrap;
@@ -433,14 +409,12 @@ async function savePass() {
   font-size: clamp(1.75rem, 3vw, 2.5rem);
 }
 
-/* the one field the reader fills in, ruled like a line on paper */
 .pass__write {
   margin-left: 0.4em;
   color: var(--ink-soft);
   letter-spacing: 0.12em;
 }
 
-/* a 44px target that reaches up over its label, the text stays where it was */
 .pass__company {
   width: 100%;
   margin-top: -18px;
@@ -487,7 +461,6 @@ async function savePass() {
   box-shadow: 0 0 0 2px var(--ink);
 }
 
-/* printed bars, not a real code */
 .pass__barcode {
   height: 44px;
   margin: 0 var(--space-5) var(--space-5);
@@ -507,7 +480,6 @@ async function savePass() {
   align-content: start;
   gap: var(--space-3);
   padding: var(--space-5);
-  /* the perforation */
   border-left: 3px dashed var(--alu-lo);
 }
 
@@ -587,7 +559,6 @@ async function savePass() {
   text-decoration-thickness: 2px;
 }
 
-/* the gate stamp that lands when the e-mail is copied */
 .pass__stamp {
   position: absolute;
   top: 50%;
@@ -657,7 +628,6 @@ async function savePass() {
   opacity: 0;
 }
 
-/* printed out of a slot, top first, when it scrolls into view */
 .pass[data-print='wait'] {
   clip-path: inset(0 0 100% 0);
 }

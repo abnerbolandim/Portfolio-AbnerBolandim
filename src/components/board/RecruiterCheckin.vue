@@ -22,7 +22,6 @@ import {
   type Tech,
 } from '@/utils/checkin'
 
-// a link like ?checkin=fullstack-csharp-remoto arrives with the answers already in
 const ready = parseCheckin(String(useRoute().query.checkin ?? ''))
 const area = ref<Area | undefined>(ready.area)
 const tech = ref<Tech | undefined>(ready.tech)
@@ -31,7 +30,6 @@ const mode = ref<Mode | undefined>(ready.mode)
 const done = computed(() => !!(area.value && tech.value && mode.value))
 const pass = ref<HTMLElement>()
 
-// on a phone the pass prints below the questions, out of sight: bring it up once it's ready
 watch(done, async (now) => {
   if (!now) return
   earn('checkin')
@@ -54,7 +52,6 @@ function again() {
   area.value = tech.value = mode.value = undefined
 }
 
-// the same pass as a link, to send along with an application
 const copied = ref(false)
 let copiedTimer: ReturnType<typeof setTimeout> | undefined
 async function copyLink() {
@@ -62,7 +59,7 @@ async function copyLink() {
   try {
     await navigator.clipboard.writeText(checkinLink(SITE, area.value, tech.value, mode.value))
   } catch {
-    return // no clipboard access: nothing to confirm
+    return
   }
   copied.value = true
   clearTimeout(copiedTimer)
@@ -97,7 +94,6 @@ const questions = [
       </fieldset>
     </form>
 
-    <!-- the pass prints as soon as the third answer is in -->
     <div id="checkin-pass" ref="pass" class="checkin__pass" aria-live="polite">
       <p v-if="!done" class="checkin__waiting">{{ t('checkin.waiting') }}</p>
       <template v-else>
@@ -155,7 +151,6 @@ const questions = [
 </template>
 
 <style scoped>
-/* the questions on the left, the pass on the right; one column on phones */
 .checkin {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -191,7 +186,6 @@ const questions = [
   gap: var(--space-2);
 }
 
-/* each answer is a small black sign with a lamp, like the project filters */
 .checkin__option span {
   display: inline-flex;
   align-items: center;
@@ -240,7 +234,6 @@ const questions = [
   outline-offset: 2px;
 }
 
-/* the pass: a board plate that fills in once the answers are in */
 .checkin__pass {
   display: grid;
   gap: var(--space-3);
@@ -250,7 +243,6 @@ const questions = [
   border: 6px solid var(--steel);
   box-shadow: inset 0 0 0 2px var(--hinge);
   color: var(--letter);
-  /* a shared link lands here; side by side, the section title stays in view above */
   scroll-margin-top: 8rem;
 }
 
@@ -368,7 +360,6 @@ const questions = [
   }
 }
 
-/* the pass is for the screen; paper gets the CV instead */
 @media print {
   .checkin {
     display: none;

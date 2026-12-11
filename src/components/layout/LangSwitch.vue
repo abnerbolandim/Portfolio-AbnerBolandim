@@ -23,7 +23,6 @@ const options: { value: Lang; label: string; name: string }[] = [
 </template>
 
 <style scoped>
-/* two small signs; the chosen language has its lamp lit */
 .lang {
   display: inline-flex;
   gap: var(--space-1);

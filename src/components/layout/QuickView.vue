@@ -8,15 +8,12 @@ import { formatRange } from '@/utils/date'
 import { quickOpen } from '@/utils/quick'
 import { lang, t, tr } from '@/i18n'
 
-// the recruiter fast lane: the whole portfolio in one screen, no airport to walk through
 const dialog = ref<HTMLDialogElement>()
 const store = useProjectsStore()
 
 const skills = computed(() => (lang.value === 'en' ? profile.en.skills : profile.skills))
-// back-end and front-end are the stack; infra and tools stay on the full page
 const stack = computed(() => skills.value.slice(0, 2).flatMap((group) => group.items))
 
-// tech work only, newest first; the school in progress comes separately
 const jobs = computed(() =>
   career.filter((stage) => !stage.school && !stage.offTech).reverse(),
 )
@@ -26,7 +23,6 @@ const email = profile.contacts.find((c) => c.href.startsWith('mailto:'))!
 const others = profile.contacts.filter((c) => c !== email)
 
 const close = () => dialog.value?.close()
-// closing unmounts it, so the next opening starts fresh
 const closed = () => (quickOpen.value = false)
 
 onMounted(() => dialog.value?.showModal())
@@ -43,7 +39,6 @@ onMounted(() => dialog.value?.showModal())
     <div class="quick__body">
       <header class="quick__head">
         <p class="quick__kicker">{{ t('quick.kicker') }}</p>
-        <!-- focus starts on the name, so a phone opens at the top and a reader hears it first -->
         <h2 id="quick-title" class="quick__name" tabindex="-1" autofocus>{{ profile.name }}</h2>
         <p class="quick__role">{{ t('quick.role') }}</p>
         <p class="quick__line">{{ tr(profile, 'headline') }}</p>
@@ -239,7 +234,6 @@ onMounted(() => dialog.value?.showModal())
   gap: var(--space-2);
 }
 
-/* black signs on a black board need their steel edge */
 .quick__actions .sign:not(.sign--amber) {
   box-shadow: inset 0 0 0 2px var(--steel);
 }
@@ -274,7 +268,6 @@ onMounted(() => dialog.value?.showModal())
   cursor: pointer;
 }
 
-/* phones: each label sits above its answer */
 @media (max-width: 600px) {
   .quick__body {
     padding: var(--space-5) var(--space-4);
@@ -292,7 +285,6 @@ onMounted(() => dialog.value?.showModal())
   }
 }
 
-/* the close button has no use on paper */
 @media print {
   .quick::backdrop,
   .quick__close {

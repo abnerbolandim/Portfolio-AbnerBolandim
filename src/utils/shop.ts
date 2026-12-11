@@ -1,7 +1,6 @@
 import { computed, ref } from 'vue'
 import { miles } from './miles'
 
-/** the duty free: miles buy small changes to the site, kept in this browser */
 export const ITEMS = {
   green: 400,
   clack: 300,
@@ -13,9 +12,7 @@ export const ITEMS = {
 export type Item = keyof typeof ITEMS
 
 const KEY = 'shop'
-// one board, one lamp colour: putting one on takes the other off
 const LAMPS: Item[] = ['green', 'blue']
-// what the page itself shows; index.html sets these before the first paint
 const LOOKS: Item[] = ['green', 'blue', 'gold']
 const isItem = (value: unknown): value is Item => typeof value === 'string' && value in ITEMS
 
@@ -36,7 +33,6 @@ const saved = load()
 export const bought = ref<Item[]>(saved.bought)
 export const equipped = ref<Item[]>(saved.on)
 
-// spending never lowers the tier: that counts every mile ever earned
 export const spent = computed(() => bought.value.reduce((sum, item) => sum + ITEMS[item], 0))
 export const balance = computed(() => Math.max(0, miles.value - spent.value))
 
@@ -45,9 +41,7 @@ const root = typeof document === 'undefined' ? undefined : document.documentElem
 function save() {
   try {
     localStorage.setItem(KEY, JSON.stringify({ bought: bought.value, on: equipped.value }))
-  } catch {
-    // the purchase just won't survive a reload
-  }
+  } catch {}
   const looks = equipped.value.filter((i) => LOOKS.includes(i))
   if (looks.length) root?.setAttribute('data-shop', looks.join(' '))
   else root?.removeAttribute('data-shop')
@@ -60,7 +54,6 @@ function putOn(item: Item) {
   equipped.value = [...equipped.value.filter((i) => !others.includes(i)), item]
 }
 
-/** buying puts the item on straight away */
 export function buy(item: Item) {
   if (!canBuy(item)) return false
   bought.value = [...bought.value, item]
@@ -78,14 +71,11 @@ export function toggle(item: Item) {
 
 export const wearing = (item: Item) => equipped.value.includes(item)
 
-/** test helper: an empty bag */
 export function resetShop() {
   bought.value = []
   equipped.value = []
   try {
     localStorage.removeItem(KEY)
-  } catch {
-    // nothing saved
-  }
+  } catch {}
   root?.removeAttribute('data-shop')
 }

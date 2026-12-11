@@ -18,10 +18,6 @@ const LABELS: Record<Stop, keyof Messages> = {
   contact: 'nav.contact',
 }
 
-/**
- * each stop gets a city from the real journey: home now, where the code began,
- * the first real project, Portugal, and the next team
- */
 const VISAS: Record<
   Stop,
   { kind: 'round' | 'rect' | 'oval'; ink: string; city: string; tilt: number }
@@ -34,7 +30,6 @@ const VISAS: Record<
 }
 
 const dialog = ref<HTMLDialogElement>()
-// the contents only exist while it's open, so the page starts up without building them
 const shown = ref(false)
 const opened = ref(0)
 
@@ -56,7 +51,6 @@ const visas = computed(() =>
     }
   }),
 )
-// the book has two pages: three stamps on the first, two and the seal on the second
 const pages = computed(() => [visas.value.slice(0, 3), visas.value.slice(3)])
 const complete = computed(() => visited.value.length === STOPS.length)
 
@@ -71,8 +65,6 @@ async function open() {
 }
 const close = () => dialog.value?.close()
 
-// press and hold a stamp to ink it, let go to slam it down again: the longer the hold,
-// the harder it lands, and a second, slightly smudged print is left beside the first
 const HOLD_MS = 600
 const loading = ref<Stop>()
 let pressedAt = 0
@@ -137,7 +129,6 @@ defineExpose({ open })
         {{ t('hint.stamp') }}
       </p>
 
-      <!-- a new key each time it opens, so the stamps land again -->
       <div :key="opened" class="book__spread">
         <section
           v-for="(page, p) in pages"
@@ -162,7 +153,6 @@ defineExpose({ open })
               @contextmenu="visa.stamped && $event.preventDefault()"
             >
               <template v-if="visa.stamped">
-                <!-- the second print, a little off and blurred, under the hand-held stamp -->
                 <VisaStamp
                   v-if="smudges[visa.stop]"
                   :id="`${visa.stop}-smudge`"
@@ -194,7 +184,6 @@ defineExpose({ open })
                   >{{ visa.label }}: {{ t('passport.stampedOn', { date: visa.date }) }}</span
                 >
               </template>
-              <!-- not visited yet: an empty space and the way there -->
               <template v-else>
                 <span class="slot__name">{{ visa.label }}</span>
                 <RouterLink :to="STOP_ROUTES[visa.stop]" class="slot__go" @click="close">
@@ -221,7 +210,6 @@ defineExpose({ open })
 </template>
 
 <style scoped>
-/* the passport: a dark navy cover around two paper pages */
 .book {
   width: min(46rem, calc(100% - 32px));
   max-height: calc(100dvh - 32px);
@@ -289,7 +277,6 @@ defineExpose({ open })
   box-shadow: 0 2px 0 rgb(0 0 0 / 0.25);
 }
 
-/* paper with a faint security pattern and a crease down the middle */
 .page {
   display: grid;
   align-content: start;
@@ -339,7 +326,6 @@ defineExpose({ open })
   min-height: 7.5rem;
 }
 
-/* an empty space waits for its stamp, dashed like a form */
 .slot:not(.is-inked) {
   align-content: center;
   gap: var(--space-1);
@@ -368,14 +354,12 @@ defineExpose({ open })
   text-underline-offset: 0.3em;
 }
 
-/* a stamp lands crooked, slammed down one after another */
 .slot.is-inked :deep(.visa) {
   rotate: var(--tilt);
   animation: slam 260ms var(--ease-out) both;
   animation-delay: calc(120ms + var(--i) * 110ms);
 }
 
-/* a stamped space is a stamp in the hand: hold to ink it, let go to press it again */
 .slot.is-inked {
   cursor: pointer;
   user-select: none;
@@ -404,7 +388,6 @@ defineExpose({ open })
   }
 }
 
-/* the last space: an official seal once every stop is stamped */
 .seal {
   display: grid;
   place-items: center;
@@ -414,7 +397,6 @@ defineExpose({ open })
   text-align: center;
 }
 
-/* the letter spacing comes from the footer strip, so the line is measured wider */
 .seal__hint {
   max-width: 18ch;
   padding-inline: var(--space-2);

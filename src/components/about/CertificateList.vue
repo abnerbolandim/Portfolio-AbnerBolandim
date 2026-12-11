@@ -51,7 +51,6 @@ const groups = order
   align-items: start;
 }
 
-/* the area is a small black sign, like a platform number */
 .certs__area {
   padding: var(--space-1) var(--space-3);
   background: var(--board);
@@ -83,7 +82,6 @@ const groups = order
   letter-spacing: 0.02em;
 }
 
-/* padding on an inline link grows the finger's target without moving the line */
 .certs li a {
   padding-block: 6px;
   color: var(--ink);
@@ -127,7 +125,6 @@ const groups = order
     padding-block: 0;
   }
 
-  /* the credentials live online; paper only needs the list */
   .certs__all {
     display: none;
   }
@@ -143,7 +140,6 @@ const groups = order
     justify-self: start;
   }
 
-  /* on a phone the issuer always sits under the title, short title or long */
   .certs li {
     flex-direction: column;
   }

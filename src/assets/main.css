@@ -5,7 +5,6 @@
 @import '@fontsource/barlow/latin-500.css';
 @import '@fontsource/barlow/latin-600.css';
 
-/* painel de partidas: a station concourse in daylight */
 :root {
   color-scheme: light;
 
@@ -26,7 +25,6 @@
   --amber-hover: #ffb940;
   --signal-red: #e0574a;
   --stamp-ink: var(--signal-red);
-  /* dark ink stays dark at night: text on amber and on the paper pass */
   --dark-ink: #16171a;
   --dark-ink-soft: #464a50;
   --ink: var(--dark-ink);
@@ -53,7 +51,6 @@
   --gutter: clamp(20px, 5vw, 96px);
 }
 
-/* night: the concourse lights go down, the boards stay lit */
 :root[data-night] {
   color-scheme: dark;
 
@@ -64,7 +61,6 @@
   --ink-soft: #a4a7ad;
 }
 
-/* bought in the miles shop: other lamp colours, and gold ink for the passport */
 :root[data-shop~='green'] {
   --amber: #5fd38a;
   --amber-hover: #84e2a7;
@@ -90,8 +86,6 @@ html {
   scrollbar-color: var(--steel) var(--alu-lo);
 }
 
-/* brushed aluminium: fine horizontal grain over a soft top-to-bottom sheen.
-   the grain tile is wider than most screens, so its edges never show as a seam */
 body {
   min-height: 100vh;
   display: flex;
@@ -155,7 +149,6 @@ input {
   caret-color: var(--amber);
 }
 
-/* actions are signs: black plates, the main one lit amber */
 .sign {
   display: inline-flex;
   align-items: center;
@@ -189,7 +182,6 @@ input {
   background: var(--amber-hover);
 }
 
-/* a quiet tip for touch screens only, like a note taped beside the thing it explains */
 .touch-hint {
   display: none;
   max-width: none;
@@ -207,7 +199,6 @@ input {
   }
 }
 
-/* the black board plate used for page headlines: steel frame and a soft lift */
 .board-plate {
   display: inline-block;
   padding: clamp(10px, 1.4vw, 16px);
@@ -248,7 +239,6 @@ main.container {
   }
 }
 
-/* on paper the lights go off: black on white, and only what a CV needs */
 @media print {
   :root,
   :root[data-night] {
@@ -283,7 +273,6 @@ main.container {
     padding: 0;
   }
 
-  /* the controls and the games stay on the screen */
   .skip-link,
   .header__nav,
   .header__lang,

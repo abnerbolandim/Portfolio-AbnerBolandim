@@ -5,15 +5,11 @@ import { cursorTag } from '@/utils/cursorTag'
 import { t } from '@/i18n'
 import type { Messages } from '@/i18n/messages'
 
-// a plane trails the mouse across the page and leaves a contrail; a click on a link
-// or button sends it off like a takeoff. decoration only: it never takes a click
 const canvas = ref<HTMLCanvasElement>()
 const active = ref(false)
-// over a link or a named button the plane carries a tag saying what the click will do
 const tagEl = ref<HTMLElement>()
 const tag = ref<keyof Messages>()
 
-// it sits a little below and right of the pointer, so it never hides what is pointed at
 const OFFSET = 26
 const TAKEOFF_MS = 650
 const RETURN_MS = 250
@@ -34,7 +30,6 @@ let colours = { body: '#f5a623', edge: '#16171a', smoke: '#464a50' }
 const fine = () => window.matchMedia?.('(hover: hover) and (pointer: fine)').matches ?? false
 const still = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
-// the colours follow night mode and the lamps bought in the miles shop
 function readColours() {
   const css = getComputedStyle(document.documentElement)
   const get = (name: string, fallback: string) => css.getPropertyValue(name).trim() || fallback
@@ -84,7 +79,6 @@ function tick(now: number) {
   let alpha = away ? 0 : 1
 
   if (takeoff) {
-    // full throttle along the nose, climbing toward the viewer as it goes
     const p = Math.min(1, (now - takeoff.at) / TAKEOFF_MS)
     const run = 900 * p * p
     x = takeoff.x + Math.cos(takeoff.heading) * run
@@ -95,7 +89,6 @@ function tick(now: number) {
     trail.push({ x, y, at: now })
     if (p >= 1) {
       takeoff = undefined
-      // a fresh plane rolls in beside the pointer
       if (target) plane = { ...plane, x: target.x, y: target.y }
       back = now
     }
@@ -103,7 +96,6 @@ function tick(now: number) {
     plane = fly(plane, target, ms)
     ;({ x, y, heading } = plane)
     if (plane.speed > 40) {
-      // the contrail leaves from the tail, not the nose
       trail.push({ x: x - Math.cos(heading) * 12, y: y - Math.sin(heading) * 12, at: now })
     }
     if (back) {
@@ -130,14 +122,12 @@ function tick(now: number) {
   }
   ctx.globalAlpha = 1
   drawPlane(x, y, heading, scale, alpha)
-  // the tag rides just behind the plane and stays on the ground during a takeoff
   const label = tagEl.value
   if (label) {
     label.style.translate = `${Math.round(x + 16)}px ${Math.round(y + 8)}px`
     label.style.opacity = tag.value && !takeoff ? String(alpha) : '0'
   }
 
-  // the loop sleeps once the plane has landed and the smoke is gone
   const moving = takeoff || back || (plane.speed > 1 && !away) || trail.length
   if (moving) frame = requestAnimationFrame(tick)
   else last = 0
@@ -191,7 +181,6 @@ function stop() {
   takeoff = undefined
 }
 
-// the canvas exists only while flying; listeners come and go with it
 watch(canvas, (el) => {
   if (!el) {
     removeEventListener('pointermove', onMove)
@@ -238,7 +227,6 @@ onBeforeUnmount(stop)
   pointer-events: none;
 }
 
-/* a small luggage-style tag in the board's letters */
 .cursor-tag {
   position: fixed;
   top: 0;

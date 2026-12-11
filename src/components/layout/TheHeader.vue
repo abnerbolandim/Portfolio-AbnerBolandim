@@ -9,7 +9,6 @@ import { tapName } from '@/utils/secret'
 
 const route = useRoute()
 
-// contato is an anchor on /sobre, so it never counts as the current page
 const links = [
   { to: '/', label: 'nav.departures', match: '/' },
   { to: '/projetos', label: 'nav.projects', match: '/projetos' },
@@ -50,7 +49,6 @@ const isCurrent = (match?: string) =>
 </template>
 
 <style scoped>
-/* the concourse signage strip: black board, steel edge, amber lamp on the current page */
 .header {
   background: var(--board);
   border-bottom: 4px solid var(--steel);
@@ -105,7 +103,6 @@ const isCurrent = (match?: string) =>
   transition: color var(--dur-fast) var(--ease-out);
 }
 
-/* every link has a lamp; only the current page lights it */
 .header__link::before {
   content: '';
   width: 0.5em;
@@ -127,19 +124,16 @@ const isCurrent = (match?: string) =>
   background: var(--amber);
 }
 
-/* sound and language sit together at the end of the strip */
 .header__lang {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
 }
 
-/* desktop: name, menu, language in one row */
 .header__nav {
   margin-left: auto;
 }
 
-/* smaller screens: name and language on the first row, the menu below */
 @media (max-width: 960px) {
   .header__brand {
     flex: 1;
@@ -161,7 +155,6 @@ const isCurrent = (match?: string) =>
 }
 
 @media (max-width: 600px) {
-  /* phones: the four signs fit one row under the name */
   .header__nav {
     flex-wrap: nowrap;
     gap: 0 var(--space-3);
@@ -175,8 +168,6 @@ const isCurrent = (match?: string) =>
   }
 }
 
-/* the smallest phones: the menu may take two rows instead of running off the edge */
-/* phones: the switches pack a little tighter, so SOUND · PT · EN still sits beside the name */
 @media (max-width: 600px) {
   .header__lang {
     gap: 0;
@@ -191,7 +182,6 @@ const isCurrent = (match?: string) =>
     gap: 0;
   }
 
-  /* no room beside the name on phones: the night switch moves to the footer */
   .header__lang .header__night {
     display: none;
   }

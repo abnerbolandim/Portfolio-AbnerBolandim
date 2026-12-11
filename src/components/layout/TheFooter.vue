@@ -12,8 +12,6 @@ import { openQuick } from '@/utils/quick'
 
 const year = new Date().getFullYear()
 
-// most people have no mail app set up, so mailto alone often does nothing:
-// the click also copies the address and says so
 const copied = ref(false)
 let timer: ReturnType<typeof setTimeout> | undefined
 
@@ -22,7 +20,7 @@ async function copyEmail(contact: { href: string; text: string }) {
   try {
     await navigator.clipboard.writeText(contact.text)
   } catch {
-    return // no clipboard: the mailto link is all we have
+    return
   }
   copied.value = true
   flapClick()
@@ -60,7 +58,6 @@ async function copyEmail(contact: { href: string; text: string }) {
       <NightSwitch class="footer__night" />
       <span class="footer__years">2020 — {{ year }}</span>
     </div>
-    <!-- a small clue for the curious: typing on a computer, tapping on a phone -->
     <p class="container footer__psst">
       <span class="footer__psst-keys">{{ t('secret.hintKeys') }}</span>
       <span class="footer__psst-touch">{{ t('secret.hintTouch') }}</span>
@@ -69,7 +66,6 @@ async function copyEmail(contact: { href: string; text: string }) {
 </template>
 
 <style scoped>
-/* the clock band at the foot of the concourse */
 .footer {
   background: var(--board);
   border-top: 4px solid var(--steel);
@@ -109,7 +105,6 @@ async function copyEmail(contact: { href: string; text: string }) {
   color: var(--amber);
 }
 
-/* the recruiter summary, the one lit sign in the row */
 .footer__quick {
   min-height: 44px;
   padding: 0;
@@ -126,7 +121,6 @@ async function copyEmail(contact: { href: string; text: string }) {
   color: var(--amber-hover);
 }
 
-/* the phone copy of the night switch (the header has it on wider screens) */
 .footer .footer__night {
   display: none;
   padding: 0;

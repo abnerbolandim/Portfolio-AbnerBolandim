@@ -71,7 +71,7 @@ describe('DepartureBoard', () => {
   it('uma etapa abre o que foi feito sob o nome num clique ou toque, e fecha no seguinte', async () => {
     const wrapper = mountBoard()
     const more = wrapper.find('.board__more')
-    expect(wrapper.findAll('.board__more')).toHaveLength(1) // only the row with notes
+    expect(wrapper.findAll('.board__more')).toHaveLength(1)
     expect(more.attributes('aria-expanded')).toBe('false')
     expect(wrapper.find('.board__note').exists()).toBe(false)
 
@@ -80,7 +80,6 @@ describe('DepartureBoard', () => {
     expect(wrapper.find('.board__period').text()).toBe('jan 2020 — dez 2022')
     expect(wrapper.find('.board__note').text()).toContain('Onde comecei.')
 
-    // the mouse leaving the board does not close it
     await wrapper.find('table').trigger('pointerleave')
     expect(wrapper.find('.board__note').exists()).toBe(true)
 
@@ -98,7 +97,6 @@ describe('DepartureBoard', () => {
   it('a linha que o mouse alcança gira as plaquinhas do status', async () => {
     vi.useFakeTimers()
     const wrapper = mountBoard()
-    // the board finishes turning in first; a letter mid-turn is never interrupted
     await vi.advanceTimersByTimeAsync(3000)
     await wrapper.findAll('tbody tr')[1]!.trigger('pointerenter', { pointerType: 'mouse' })
     await vi.advanceTimersByTimeAsync(10)

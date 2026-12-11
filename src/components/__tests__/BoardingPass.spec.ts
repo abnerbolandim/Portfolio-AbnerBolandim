@@ -43,7 +43,6 @@ describe('BoardingPass', () => {
     wrap.element.getBoundingClientRect = () =>
       ({ left: 0, top: 0, width: 800, height: 400 }) as DOMRect
 
-    // the top right corner leans toward the viewer
     await wrap.trigger('pointermove', { pointerType: 'mouse', clientX: 800, clientY: 0 })
     const style = (wrap.element as HTMLElement).style
     expect(wrap.classes()).toContain('is-held')
@@ -70,14 +69,12 @@ describe('BoardingPass', () => {
     expect(wrapper.find('.touch-hint').exists()).toBe(false)
     tilt.value = { x: 0.1, y: 0 }
     await wrapper.vm.$nextTick()
-    // the phone reports motion, so the tip to tilt it shows
     expect(wrapper.find('.touch-hint').exists()).toBe(true)
     tilt.value = { x: 1, y: 0 }
     await wrapper.vm.$nextTick()
     const wrap = wrapper.find('.pass-wrap')
     expect(wrap.classes()).toContain('is-held')
     expect((wrap.element as HTMLElement).style.getPropertyValue('--tilt-x')).toBe('7.00deg')
-    // a real tip of the hand retires it
     expect(wrapper.find('.touch-hint').exists()).toBe(false)
     stopTilt()
   })

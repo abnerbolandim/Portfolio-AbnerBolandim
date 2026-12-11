@@ -1,8 +1,4 @@
 <script setup lang="ts">
-/**
- * one passport stamp, drawn in SVG: a round, rectangular or oval frame in ink,
- * with the part of the site, a city from the journey and the moment it was stamped
- */
 defineProps<{
   id: string
   kind: 'round' | 'rect' | 'oval'
@@ -24,7 +20,6 @@ defineProps<{
     aria-hidden="true"
   >
     <defs>
-      <!-- worn ink: the edges wobble and a few spots never took the ink -->
       <filter :id="`ink-${id}`" x="-5%" y="-5%" width="110%" height="110%">
         <feTurbulence
           type="fractalNoise"
@@ -54,7 +49,6 @@ defineProps<{
     </defs>
 
     <g :filter="`url(#ink-${id})`" fill="currentColor" stroke="currentColor">
-      <!-- round: two rings, the part of the site along the top, the city along the bottom -->
       <template v-if="kind === 'round'">
         <circle cx="75" cy="75" r="70" fill="none" stroke-width="4" />
         <circle cx="75" cy="75" r="44" fill="none" stroke-width="1.5" />
@@ -68,7 +62,6 @@ defineProps<{
             {{ city }}
           </textPath>
         </text>
-        <!-- a small plane across the middle -->
         <path
           d="M60 62 l12 -1 l6 -9 h4 l-3 9 l10 -1 l3 -4 h3 l-2 6 l2 6 h-3 l-3 -4 l-10 -1 l3 9 h-4 l-6 -9 l-12 -1 z"
           stroke="none"
@@ -77,7 +70,6 @@ defineProps<{
         <text x="75" y="100" class="visa__time" text-anchor="middle" stroke="none">{{ time }}</text>
       </template>
 
-      <!-- rect: a double frame, the tag on a band, the date big in the middle -->
       <template v-else-if="kind === 'rect'">
         <rect x="4" y="4" width="182" height="112" rx="6" fill="none" stroke-width="4" />
         <rect x="12" y="12" width="166" height="96" rx="3" fill="none" stroke-width="1.5" />
@@ -94,7 +86,6 @@ defineProps<{
         <text x="95" y="100" class="visa__city" text-anchor="middle" stroke="none">{{ city }}</text>
       </template>
 
-      <!-- oval: an arrival stamp, the arrow pointing in -->
       <template v-else>
         <ellipse cx="95" cy="60" rx="90" ry="55" fill="none" stroke-width="4" />
         <ellipse cx="95" cy="60" rx="80" ry="45" fill="none" stroke-width="1.5" />
@@ -120,7 +111,6 @@ defineProps<{
   overflow: visible;
   font-family: var(--font-board);
   text-transform: uppercase;
-  /* ink sits into the paper rather than on top of it */
   mix-blend-mode: multiply;
   opacity: 0.88;
 }

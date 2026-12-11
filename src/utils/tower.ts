@@ -7,10 +7,8 @@ import saved from '@/data/githubActivity.json'
 import { activityDays, totalOf } from './activity'
 import { suggestProjects } from './suggest'
 
-/** the tower is open; the T key and the footer sign both set it */
 export const towerOpen = ref(false)
 
-/** what the page does after the tower answers */
 export type TowerAction =
   | { go: string }
   | { open: string }
@@ -26,7 +24,6 @@ export interface TowerReply {
   action?: TowerAction
 }
 
-// "Trajetória" and "TRAJETORIA" are the same command
 const plain = (text: string) =>
   text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
 
@@ -60,7 +57,6 @@ function board(typed: string): TowerReply {
   }
 }
 
-/** the tower's answer to one typed line; the page carries out the action */
 export function answer(input: string, soundOn: boolean): TowerReply {
   const typed = input.trim()
   const [first = '', ...rest] = plain(typed).split(/\s+/)
@@ -131,7 +127,6 @@ export function answer(input: string, soundOn: boolean): TowerReply {
     case 'exit':
     case 'close':
       return { lines: [], action: { close: true } }
-    // a few for the curious, left out of the help on purpose
     case 'abner':
       return { lines: [t('tower.secret')], action: { secret: true } }
     case 'sudo':
@@ -144,7 +139,6 @@ export function answer(input: string, soundOn: boolean): TowerReply {
   const place = PLACES.find((p) => p.words.includes(first) && !rest.length)
   if (place) return { lines: [t('tower.go', { place: t(place.label) })], action: { go: place.to } }
 
-  // a project name on its own is close enough to a boarding request
   const [guess] = suggestProjects(typed, projects, 1)
   const lines = [t('tower.unknown', { typed })]
   if (guess) lines.push(t('tower.didYouMean', { slug: guess.slug.toUpperCase() }))
