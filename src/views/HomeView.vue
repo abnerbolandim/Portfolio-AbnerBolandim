@@ -20,6 +20,7 @@ import RecruiterCheckin from '@/components/board/RecruiterCheckin.vue'
 import { arrivalRows, careerRows } from '@/utils/board'
 import { brasiliaHour, nextRow, offDuty } from '@/utils/shift'
 import { t, tr } from '@/i18n'
+import { TAP, buzz } from '@/utils/haptics'
 
 const store = useProjectsStore()
 const playIntro = !introPlayed
@@ -148,6 +149,7 @@ function nextFrame() {
     return
   }
   touched.value = true
+  buzz(TAP)
   frame.value = (frame.value + 1) % frames.value.length
 }
 </script>

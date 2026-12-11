@@ -3,6 +3,7 @@ import { onBeforeUnmount, ref, watch } from 'vue'
 import { milesPing } from '@/audio/flapSound'
 import { t } from '@/i18n'
 import { arrivals } from '@/utils/miles'
+import { PING, buzz } from '@/utils/haptics'
 
 // one note at a time; the rest wait their turn
 const SHOW_MS = 2600
@@ -23,6 +24,7 @@ function pump() {
   arrivals.value = rest
   current.value = first
   milesPing(!!first?.upgrade)
+  buzz(PING)
   timer = setTimeout(() => {
     current.value = undefined
     // a short gap lets the old note leave before the next comes in

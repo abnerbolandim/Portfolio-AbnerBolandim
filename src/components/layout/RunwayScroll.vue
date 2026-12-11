@@ -2,6 +2,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { SHAPE } from '@/utils/plane'
 import { scrollProgress } from '@/utils/runway'
+import { RUMBLE, buzz } from '@/utils/haptics'
 
 // a runway that lights up as the page scrolls: a plane rolls
 // along it, and at the very bottom it takes off. decoration only: down the margin on wide
@@ -24,7 +25,11 @@ function measure() {
   const p = scrollProgress(scrollY, height, innerHeight)
   el.style.setProperty('--p', p.toFixed(4))
   lit.value = Math.round(p * LAMPS)
-  if (p >= 0.995) flight.value = 'airborne'
+  if (p >= 0.995) {
+    // the wheels leave the ground: a short rumble in the hand
+    if (flight.value === 'ground' && room.value) buzz(RUMBLE)
+    flight.value = 'airborne'
+  }
   // back up the page, a fresh plane waits at the start of the runway
   else if (p < 0.9) flight.value = 'ground'
 }
