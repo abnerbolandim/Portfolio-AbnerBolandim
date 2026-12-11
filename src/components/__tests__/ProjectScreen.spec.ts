@@ -36,4 +36,31 @@ describe('ProjectScreen', () => {
     await wrapper.vm.$nextTick()
     expect(wrapper.find('figure').attributes('data-power')).toBe('on')
   })
+
+  it('inclina para o mouse com o reflexo no vidro, e volta reto quando ele sai', async () => {
+    vi.stubGlobal('requestAnimationFrame', (run: FrameRequestCallback) => (run(0), 1))
+    const wrapper = mount(ProjectScreen, { props })
+    const tv = wrapper.find('figure')
+    tv.element.getBoundingClientRect = () =>
+      ({ left: 0, top: 0, width: 800, height: 500 }) as DOMRect
+
+    await tv.trigger('pointermove', { pointerType: 'mouse', clientX: 800, clientY: 0 })
+    const style = (tv.element as HTMLElement).style
+    expect(tv.classes()).toContain('is-held')
+    expect(style.getPropertyValue('--tilt-x')).toBe('4.00deg')
+    expect(style.getPropertyValue('--tilt-y')).toBe('4.00deg')
+    expect(style.getPropertyValue('--glare-x')).toBe('100.0%')
+    expect(style.getPropertyValue('--glare-y')).toBe('0.0%')
+
+    await tv.trigger('pointerleave')
+    expect(tv.classes()).not.toContain('is-held')
+    expect(style.getPropertyValue('--tilt-x')).toBe('0deg')
+  })
+
+  it('no toque, a TV fica parada', async () => {
+    const wrapper = mount(ProjectScreen, { props })
+    const tv = wrapper.find('figure')
+    await tv.trigger('pointermove', { pointerType: 'touch', clientX: 10, clientY: 10 })
+    expect(tv.classes()).not.toContain('is-held')
+  })
 })

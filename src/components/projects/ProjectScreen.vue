@@ -27,10 +27,54 @@ onMounted(() => {
   observer.observe(tv.value!)
 })
 onBeforeUnmount(() => observer?.disconnect())
+
+// the TV leans toward the mouse and the room light slides over its glass.
+// touch and reduced motion keep it still
+const TILT = 4
+let pointer: { x: number; y: number } | undefined
+let frameId = 0
+
+function lean() {
+  frameId = 0
+  const el = tv.value
+  if (!el || !pointer) return
+  const box = el.getBoundingClientRect()
+  const px = Math.min(1, Math.max(0, (pointer.x - box.left) / box.width))
+  const py = Math.min(1, Math.max(0, (pointer.y - box.top) / box.height))
+  el.style.setProperty('--tilt-x', `${((px - 0.5) * TILT * 2).toFixed(2)}deg`)
+  el.style.setProperty('--tilt-y', `${((0.5 - py) * TILT * 2).toFixed(2)}deg`)
+  el.style.setProperty('--glare-x', `${(px * 100).toFixed(1)}%`)
+  el.style.setProperty('--glare-y', `${(py * 100).toFixed(1)}%`)
+}
+
+function onPointerMove(event: PointerEvent) {
+  if (event.pointerType === 'touch') return
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+  pointer = { x: event.clientX, y: event.clientY }
+  tv.value?.classList.add('is-held')
+  frameId ||= requestAnimationFrame(lean)
+}
+
+function onPointerLeave() {
+  pointer = undefined
+  cancelAnimationFrame(frameId)
+  frameId = 0
+  const el = tv.value
+  el?.classList.remove('is-held')
+  el?.style.setProperty('--tilt-x', '0deg')
+  el?.style.setProperty('--tilt-y', '0deg')
+}
+onBeforeUnmount(() => cancelAnimationFrame(frameId))
 </script>
 
 <template>
-  <figure ref="tv" class="screen" :data-power="power">
+  <figure
+    ref="tv"
+    class="screen"
+    :data-power="power"
+    @pointermove="onPointerMove"
+    @pointerleave="onPointerLeave"
+  >
     <div class="screen__set">
       <!-- on phones the TV spans the page less its margins and frame -->
       <img
@@ -44,6 +88,7 @@ onBeforeUnmount(() => observer?.disconnect())
         class="screen__image"
       />
       <span v-if="power === 'on'" class="screen__static" aria-hidden="true" />
+      <span class="screen__glare" aria-hidden="true" />
     </div>
     <figcaption class="screen__label">
       <span class="screen__lamp" aria-hidden="true" />{{ t('board.onAir') }} · {{ title }}
@@ -58,6 +103,8 @@ onBeforeUnmount(() => observer?.disconnect())
 
 .screen__set {
   position: relative;
+  transform: perspective(1400px) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg));
+  transition: transform 400ms var(--ease-out);
   overflow: hidden;
   aspect-ratio: 16 / 10;
   background: #000;
@@ -83,6 +130,26 @@ onBeforeUnmount(() => observer?.disconnect())
   background:
     repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.08) 0 1px, transparent 1px 3px),
     radial-gradient(ellipse at center, transparent 70%, rgb(0 0 0 / 0.35));
+}
+
+/* the room light on the glass: a soft spot that follows the mouse */
+.screen__glare {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--glare-x, 50%) var(--glare-y, 50%),
+    rgb(255 255 255 / 0.22),
+    transparent 45%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity 300ms var(--ease-out);
+}
+
+.is-held .screen__glare {
+  opacity: 1;
 }
 
 .screen__static {
@@ -155,8 +222,13 @@ onBeforeUnmount(() => observer?.disconnect())
     outline: 0;
   }
 
+  .screen__set {
+    transform: none;
+  }
+
   .screen__set::after,
   .screen__static,
+  .screen__glare,
   .screen__label {
     display: none;
   }

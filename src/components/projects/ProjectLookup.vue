@@ -278,6 +278,32 @@ const count = computed(() => {
   }
 }
 
+/* nudged by the mouse, a bag swings on its handle and settles */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .lookup__chip {
+    transform-origin: 50% -9px;
+  }
+
+  .lookup__chip:hover {
+    animation: swing 900ms var(--ease-out);
+  }
+}
+
+@keyframes swing {
+  20% {
+    rotate: 7deg;
+  }
+  45% {
+    rotate: -4deg;
+  }
+  70% {
+    rotate: 2deg;
+  }
+  to {
+    rotate: 0deg;
+  }
+}
+
 .lookup__chip:active {
   transform: scale(0.97);
 }
