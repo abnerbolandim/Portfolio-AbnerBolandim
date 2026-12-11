@@ -1,11 +1,17 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { SHAPE, TRAIL_MS, fly, fresh, planeOn, type Flight, type Puff } from '@/utils/plane'
+import { cursorTag } from '@/utils/cursorTag'
+import { t } from '@/i18n'
+import type { Messages } from '@/i18n/messages'
 
 // a plane trails the mouse across the page and leaves a contrail; a click on a link
 // or button sends it off like a takeoff. decoration only: it never takes a click
 const canvas = ref<HTMLCanvasElement>()
 const active = ref(false)
+// over a link or a named button the plane carries a tag saying what the click will do
+const tagEl = ref<HTMLElement>()
+const tag = ref<keyof Messages>()
 
 // it sits a little below and right of the pointer, so it never hides what is pointed at
 const OFFSET = 26
@@ -124,6 +130,12 @@ function tick(now: number) {
   }
   ctx.globalAlpha = 1
   drawPlane(x, y, heading, scale, alpha)
+  // the tag rides just behind the plane and stays on the ground during a takeoff
+  const label = tagEl.value
+  if (label) {
+    label.style.translate = `${Math.round(x + 16)}px ${Math.round(y + 8)}px`
+    label.style.opacity = tag.value && !takeoff ? String(alpha) : '0'
+  }
 
   // the loop sleeps once the plane has landed and the smoke is gone
   const moving = takeoff || back || (plane.speed > 1 && !away) || trail.length
@@ -137,6 +149,8 @@ function wake() {
 
 function onMove(event: PointerEvent) {
   if (event.pointerType === 'touch' || still()) return
+  const next = cursorTag(event.target instanceof Element ? event.target : null)
+  if (next !== tag.value) tag.value = next
   target = { x: event.clientX + OFFSET, y: event.clientY + OFFSET }
   if (!plane) {
     plane = { ...target, heading: Math.PI / 4, speed: 0 }
@@ -209,6 +223,9 @@ onBeforeUnmount(stop)
 
 <template>
   <canvas v-if="active" ref="canvas" class="cursor-plane" aria-hidden="true" />
+  <span v-if="active" ref="tagEl" class="cursor-tag" aria-hidden="true">{{
+    tag ? t(tag) : ''
+  }}</span>
 </template>
 
 <style scoped>
@@ -221,8 +238,29 @@ onBeforeUnmount(stop)
   pointer-events: none;
 }
 
+/* a small luggage-style tag in the board's letters */
+.cursor-tag {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  padding: 2px 7px;
+  background: var(--board);
+  color: var(--amber);
+  font-family: var(--font-board);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 120ms var(--ease-out);
+}
+
 @media print {
-  .cursor-plane {
+  .cursor-plane,
+  .cursor-tag {
     display: none;
   }
 }

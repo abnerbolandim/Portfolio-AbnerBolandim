@@ -132,7 +132,14 @@ function stop() {
 
 <template>
   <span class="announce-wrap">
-    <button v-if="supported" type="button" class="announce" :aria-pressed="busy" @click.stop="play">
+    <button
+      v-if="supported"
+      type="button"
+      class="announce"
+      data-cursor="listen"
+      :aria-pressed="busy"
+      @click.stop="play"
+    >
       <span aria-hidden="true">{{ busy ? '■' : '▶' }}</span>
       {{ busy ? t('announce.stop') : t('announce.play') }}
     </button>
