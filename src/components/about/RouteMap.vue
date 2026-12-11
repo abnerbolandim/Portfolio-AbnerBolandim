@@ -54,14 +54,25 @@ const home = career.find((s) => s.from > firstAbroad.from && !inPortugal(s.place
 const outYear = firstAbroad.from.slice(0, 4)
 const backYear = home?.from.slice(0, 4) ?? ''
 
-const active = ref<Stop>()
+// a click or tap pins a city to the card, so the mouse can leave to scroll it;
+// pointing at the other city only previews it until the mouse moves off
+const pinned = ref<Stop>()
+const peek = ref<Stop>()
+const active = computed(() => peek.value ?? pinned.value)
 const region = computed(() =>
   active.value ? lamps(near(ground, active.value === 'br' ? BR : PT, 70)) : '',
 )
 
-function choose(stop: Stop | undefined) {
+function pin(stop: Stop) {
+  if (stop !== active.value) flapClick()
+  pinned.value = stop
+  peek.value = undefined
+}
+
+function preview(stop: Stop | undefined, event?: PointerEvent) {
+  if (event?.pointerType === 'touch') return
   if (stop && stop !== active.value) flapClick()
-  active.value = stop
+  peek.value = stop
 }
 
 // the mouse is a torch: lamps around it come on as it moves over the ocean
@@ -86,7 +97,7 @@ function onMove(event: PointerEvent) {
 function onLeave() {
   pointer = undefined
   torch.value = { land: '', sea: '' }
-  choose(undefined)
+  peek.value = undefined
 }
 
 // the routes draw themselves once the map is on screen, a plane flying each in turn
@@ -186,7 +197,8 @@ const pct = ([x, y]: Point) => ({
         </g>
       </svg>
 
-      <!-- the two stops are real buttons: hover, focus or a tap opens what happened there -->
+      <!-- the two stops are real buttons: a click, tap or focus pins what happened there,
+           pointing previews it -->
       <button
         v-for="stop in ['br', 'pt'] as const"
         :key="stop"
@@ -194,10 +206,11 @@ const pct = ([x, y]: Point) => ({
         class="routes__stop"
         :class="[`routes__stop--${stop}`, { 'is-on': active === stop }]"
         :style="pct(stop === 'br' ? BR : PT)"
-        :aria-pressed="active === stop"
-        @pointerenter="choose(stop)"
-        @focus="choose(stop)"
-        @click="choose(stop)"
+        :aria-pressed="pinned === stop"
+        @pointerenter="preview(stop, $event)"
+        @pointerleave="preview(undefined, $event)"
+        @focus="pin(stop)"
+        @click="pin(stop)"
       >
         <span class="routes__pin" aria-hidden="true" />
         <span class="routes__name">{{ t(`map.${stop}`) }}</span>
