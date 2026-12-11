@@ -230,16 +230,10 @@ async function savePass() {
         <a :href="mailto" class="pass__email" @click="copyEmail"
           >{{ email.text.split('@')[0] }}@<wbr />{{ email.text.split('@')[1] }}</a
         >
-        <button type="button" class="pass__copy" data-cursor="copy" @click="copyEmail">
+        <button type="button" class="pass__copy" @click="copyEmail">
           {{ t('contact.copy') }}
         </button>
-        <button
-          type="button"
-          class="pass__copy"
-          data-cursor="save"
-          :disabled="saving"
-          @click="savePass"
-        >
+        <button type="button" class="pass__copy" :disabled="saving" @click="savePass">
           <span aria-hidden="true">↓</span> {{ saving ? t('pass.saving') : t('pass.save') }}
         </button>
 

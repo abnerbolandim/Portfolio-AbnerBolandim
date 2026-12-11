@@ -188,7 +188,7 @@ function nextFrame() {
           </span>
         </span>
       </h1>
-      <button type="button" class="hero__flip" data-cursor="flip" @click.stop="nextFrame">
+      <button type="button" class="hero__flip" @click.stop="nextFrame">
         <span aria-hidden="true">↻</span> {{ t('hero.flip') }}
         <span class="hero__step">{{ frame + 1 }}/{{ frames.length }}</span>
       </button>

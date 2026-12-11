@@ -5,7 +5,6 @@ import { flapClick } from '@/audio/flapSound'
 import { t } from '@/i18n'
 import { earn } from '@/utils/miles'
 import { towerOpen } from '@/utils/tower'
-import { planeOn, setPlane } from '@/utils/plane'
 
 const STORAGE_KEY = 'shortcuts'
 const router = useRouter()
@@ -84,9 +83,6 @@ function onKey(event: KeyboardEvent) {
     event.preventDefault()
     close()
     towerOpen.value = true
-  } else if (event.key.toLowerCase() === 'a' && !event.shiftKey) {
-    event.preventDefault()
-    setPlane(!planeOn.value)
   } else if (event.key === ']') {
     event.preventDefault()
     if (dialog.value?.open) close()
@@ -129,10 +125,6 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
           <dd>{{ t('keys.tower') }}</dd>
         </div>
         <div>
-          <dt><kbd>A</kbd></dt>
-          <dd>{{ t('keys.plane') }}</dd>
-        </div>
-        <div>
           <dt><kbd>]</kbd></dt>
           <dd>{{ t('keys.help') }}</dd>
         </div>
@@ -151,14 +143,6 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
         {{ t('keys.on') }}
       </label>
       <p class="keys__note">{{ t('keys.note') }}</p>
-      <label class="keys__toggle">
-        <input
-          type="checkbox"
-          :checked="planeOn"
-          @change="setPlane(($event.target as HTMLInputElement).checked)"
-        />
-        {{ t('keys.planeOn') }}
-      </label>
 
       <button type="button" class="keys__close" @click="close">{{ t('keys.close') }}</button>
     </div>

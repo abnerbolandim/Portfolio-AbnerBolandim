@@ -14,12 +14,10 @@ import TerminalSky from '@/components/layout/TerminalSky.vue'
 import { t } from '@/i18n'
 import { rattle } from '@/audio/flapSound'
 import { endBoot } from '@/utils/later'
-import { planeOn } from '@/utils/plane'
 import { startMagnets } from '@/utils/magnet'
 import { startTilt, stopTilt } from '@/utils/tilt'
 import { openQuick, quickOpen, wantsQuick } from '@/utils/quick'
 
-const CursorPlane = defineAsyncComponent(() => import('@/components/layout/CursorPlane.vue'))
 const QuickView = defineAsyncComponent(() => import('@/components/layout/QuickView.vue'))
 const hasMouse = ref(false)
 let stopMagnets: (() => void) | undefined
@@ -60,7 +58,6 @@ onMounted(endBoot)
   <FrequentFlyer />
   <RunwayScroll />
   <FlightJourney />
-  <CursorPlane v-if="hasMouse && planeOn" />
   <QuickView v-if="quickOpen" />
 </template>
 

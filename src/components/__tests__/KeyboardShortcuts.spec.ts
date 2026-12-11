@@ -2,7 +2,6 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 import KeyboardShortcuts from '../layout/KeyboardShortcuts.vue'
-import { planeOn, setPlane } from '@/utils/plane'
 
 beforeAll(() => {
   const proto = HTMLDialogElement.prototype
@@ -93,15 +92,5 @@ describe('KeyboardShortcuts', () => {
     await flushPromises()
     expect(router.currentRoute.value.path).toBe('/')
     expect(localStorage.getItem('shortcuts')).toBe('off')
-  })
-
-  it('liga e desliga o avião do mouse com A, e lembra a escolha', async () => {
-    await setup()
-    setPlane(true)
-    press('a')
-    expect(planeOn.value).toBe(false)
-    expect(localStorage.getItem('plane')).toBe('off')
-    press('A')
-    expect(planeOn.value).toBe(true)
   })
 })
