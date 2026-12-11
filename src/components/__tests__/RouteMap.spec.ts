@@ -14,8 +14,10 @@ describe('RouteMap', () => {
   })
 
   it('o interior de São Paulo fica abaixo e à esquerda de Aveiro', () => {
-    expect(map.br[0]).toBeLessThan(map.pt[0])
-    expect(map.br[1]).toBeGreaterThan(map.pt[1])
+    const [brX, brY] = map.br as [number, number]
+    const [ptX, ptY] = map.pt as [number, number]
+    expect(brX).toBeLessThan(ptX)
+    expect(brY).toBeGreaterThan(ptY)
   })
 
   it('marca os anos da ida e da volta pela trajetória', () => {
