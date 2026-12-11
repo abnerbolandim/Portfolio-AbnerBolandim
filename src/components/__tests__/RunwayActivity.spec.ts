@@ -33,14 +33,30 @@ describe('RunwayActivity', () => {
     expect(first.classes()).toContain('is-picked')
   })
 
-  it('o toque mantém o dia no letreiro; só o mouse o devolve', async () => {
+  it('o mouse só de passagem devolve o dia mais movimentado ao sair', async () => {
+    const wrapper = mount(RunwayActivity)
+    await wrapper.find('.runway__lamps [data-i="0"]').trigger('pointerover', { pointerType: 'mouse' })
+    await wrapper.find('.runway__lamps').trigger('pointerleave', { pointerType: 'mouse' })
+    expect(wrapper.find('.runway__readout').text()).toMatch(/^Dia mais movimentado/)
+  })
+
+  it('o dia clicado ou tocado fica no letreiro mesmo com o mouse fora', async () => {
     const wrapper = mount(RunwayActivity)
     const lamps = wrapper.find('.runway__lamps')
-    await wrapper.find('.runway__lamps [data-i="0"]').trigger('pointerdown')
-    await lamps.trigger('pointerleave', { pointerType: 'touch' })
-    expect(wrapper.find('.runway__readout').text()).not.toMatch(/^Dia mais movimentado/)
+    const readout = () => wrapper.find('.runway__readout').text()
+    await wrapper.find('.runway__lamps [data-i="0"]').trigger('pointerdown', { pointerType: 'mouse' })
+    const clicked = readout()
+    expect(clicked).not.toMatch(/^Dia mais movimentado/)
+
+    // passing over another lamp previews it, and leaving goes back to the clicked one
+    await wrapper.find('.runway__lamps [data-i="3"]').trigger('pointerover', { pointerType: 'mouse' })
+    expect(readout()).not.toBe(clicked)
     await lamps.trigger('pointerleave', { pointerType: 'mouse' })
-    expect(wrapper.find('.runway__readout').text()).toMatch(/^Dia mais movimentado/)
+    expect(readout()).toBe(clicked)
+
+    // a finger passing over does not change the day
+    await wrapper.find('.runway__lamps [data-i="3"]').trigger('pointerover', { pointerType: 'touch' })
+    expect(readout()).toBe(clicked)
   })
 
   it('anda pelos dias com as setas: lado a lado é uma semana, para baixo é um dia', async () => {

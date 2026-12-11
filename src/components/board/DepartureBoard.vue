@@ -46,6 +46,19 @@ const keep = (id: string) => (el: Element | ComponentPublicInstance | null) => {
   if (el) flaps.set(id, el as unknown as { shuffle: () => void })
   else flaps.delete(id)
 }
+// a row with only notes to show opens them under its name on a click or tap,
+// so they stay to be read on any screen, mouse or not
+const open = ref<string>()
+function toggle(row: DepartureRow) {
+  open.value = open.value === row.id ? undefined : row.id
+  if (open.value) preview.value = undefined
+}
+
+// the + stays with the last word, so it never wraps onto a line of its own
+const cut = (text: string) => text.lastIndexOf(' ') + 1
+const head = (text: string) => text.slice(0, cut(text))
+const tail = (text: string) => text.slice(cut(text))
+
 function enter(row: DepartureRow, event: PointerEvent) {
   if (event.pointerType === 'mouse') flaps.get(row.id)?.shuffle()
   point(row, event)
@@ -55,7 +68,9 @@ function enter(row: DepartureRow, event: PointerEvent) {
 function point(row: DepartureRow, event: PointerEvent) {
   const box = wrap.value?.getBoundingClientRect()
   const wide = window.matchMedia?.('(min-width: 721px)').matches ?? true
-  if ((!row.image && !row.info) || !box || event.pointerType !== 'mouse' || !wide) {
+  // an open row already shows its notes, so the monitor stays off over it
+  const shown = open.value === row.id
+  if ((!row.image && !row.info) || shown || !box || event.pointerType !== 'mouse' || !wide) {
     preview.value = undefined
     return
   }
@@ -100,8 +115,24 @@ function point(row: DepartureRow, event: PointerEvent) {
             <RouterLink v-if="row.to" :to="row.to" class="board__link">{{
               row.destination
             }}</RouterLink>
+            <button
+              v-else-if="row.info"
+              type="button"
+              class="board__link board__more"
+              :aria-expanded="open === row.id"
+              @click="toggle(row)"
+            >
+              {{ head(row.destination)
+              }}<span class="board__tail"
+                >{{ tail(row.destination) }}<span class="board__plus" aria-hidden="true"
+              /></span>
+            </button>
             <template v-else>{{ row.destination }}</template>
             <span v-if="row.detail" class="board__detail">{{ row.detail }}</span>
+            <span v-if="row.info && open === row.id" class="board__note">
+              <span class="board__period">{{ row.info.period }}</span>
+              {{ row.info.text }}
+            </span>
           </td>
           <td class="board__place">{{ row.place }}</td>
           <td class="board__status">
@@ -262,6 +293,74 @@ tbody tr:has(.board__link:focus-visible) td:last-child {
     inset -4px 0 0 var(--amber),
     inset 0 4px 0 var(--amber),
     inset 0 -4px 0 var(--amber);
+}
+
+/* a row with notes: the name is a plain button, with a small + that turns to − when open */
+.board__more {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.board__plus {
+  position: relative;
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-left: 0.4em;
+  vertical-align: 0.12em;
+  color: var(--letter-dim);
+}
+
+.board__plus::before,
+.board__plus::after {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 1.5px) 0;
+  background: currentColor;
+  transition: rotate 200ms var(--ease-out);
+}
+
+.board__plus::after {
+  rotate: 90deg;
+}
+
+.board__more[aria-expanded='true'] .board__plus::after {
+  rotate: 0deg;
+}
+
+tbody tr:hover .board__plus,
+.board__more[aria-expanded='true'] .board__plus {
+  color: var(--amber);
+}
+
+/* the notes open in plain type under the name, like the gate's info channel */
+.board__note {
+  display: block;
+  max-width: 52ch;
+  margin-top: var(--space-2);
+  color: var(--letter);
+  font-family: var(--font-text);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1.5;
+  text-transform: none;
+}
+
+.board__tail {
+  white-space: nowrap;
+}
+
+.board__period {
+  display: block;
+  color: var(--amber);
+  font-weight: 700;
 }
 
 .board__detail {

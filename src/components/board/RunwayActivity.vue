@@ -35,8 +35,11 @@ function dayLabel(date: string, { withWeekday = true, withYear = true } = {}) {
 const countLabel = (n: number) =>
   n === 0 ? t('activity.none') : t(n === 1 ? 'activity.one' : 'activity.many', { n })
 
-// the readout under the lamps: the day pointed at, or the busiest one while nothing is
-const picked = ref<Day>()
+// the readout under the lamps: the day the mouse is over, else the day clicked,
+// tapped or walked to, else the busiest one
+const pinned = ref<Day>()
+const peek = ref<Day>()
+const picked = computed(() => peek.value ?? pinned.value)
 const readout = computed(() => {
   const day = picked.value ?? best
   if (!day) return ''
@@ -44,14 +47,29 @@ const readout = computed(() => {
   return picked.value ? line : `${t('activity.busiest')}: ${line}`
 })
 
-function point(event: Event) {
+const dayAt = (event: Event) => {
   const lamp = (event.target as HTMLElement).closest<HTMLElement>('[data-i]')
-  if (lamp) picked.value = days[Number(lamp.dataset.i)]
+  return lamp ? days[Number(lamp.dataset.i)] : undefined
 }
 
-// a finger "leaves" as soon as it lifts, so only the mouse puts the busiest day back
-function leave(event: PointerEvent) {
-  if (event.pointerType === 'mouse') picked.value = undefined
+// a finger only taps; the pass over the lamps is for the mouse
+function point(event: PointerEvent) {
+  if (event.pointerType !== 'touch') peek.value = dayAt(event) ?? peek.value
+}
+
+function pin(event: PointerEvent) {
+  const day = dayAt(event)
+  if (day) pinned.value = day
+}
+
+// leaving lets go of the preview only; a clicked day stays to be read
+function leave() {
+  peek.value = undefined
+}
+
+function clear() {
+  pinned.value = undefined
+  peek.value = undefined
 }
 
 // the keyboard walks the grid as it's drawn: a column is a week, a row is a weekday
@@ -65,14 +83,15 @@ function walk(event: KeyboardEvent) {
   if (event.key in STEPS) next = picked.value ? at + STEPS[event.key]! : last
   else if (event.key === 'Home') next = 0
   else if (event.key === 'End') next = last
-  else if (event.key === 'Escape') picked.value = undefined
+  else if (event.key === 'Escape') clear()
   else return
   event.preventDefault()
   if (next === undefined) return
-  picked.value = days[Math.min(Math.max(next, 0), last)]
+  peek.value = undefined
+  pinned.value = days[Math.min(Math.max(next, 0), last)]
   // on a phone the strip scrolls along, so the lit lamp is never off screen
   lampsEl.value
-    ?.querySelector(`[data-i="${picked.value!.index}"]`)
+    ?.querySelector(`[data-i="${pinned.value!.index}"]`)
     ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
 }
 
@@ -195,10 +214,10 @@ onBeforeUnmount(() => {
           :aria-label="t('activity.keys')"
           aria-describedby="runway-readout"
           @pointerover="point"
-          @pointerdown="point"
+          @pointerdown="pin"
           @pointerleave="leave"
           @keydown="walk"
-          @blur="picked = undefined"
+          @blur="clear"
         >
           <template v-for="(week, column) in weeks" :key="column">
             <span

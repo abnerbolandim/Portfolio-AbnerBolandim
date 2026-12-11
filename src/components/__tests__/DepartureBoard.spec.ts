@@ -68,6 +68,33 @@ describe('DepartureBoard', () => {
     expect(wrapper.find('.monitor__text').text()).toContain('Onde comecei.')
   })
 
+  it('uma etapa abre o que foi feito sob o nome num clique ou toque, e fecha no seguinte', async () => {
+    const wrapper = mountBoard()
+    const more = wrapper.find('.board__more')
+    expect(wrapper.findAll('.board__more')).toHaveLength(1) // only the row with notes
+    expect(more.attributes('aria-expanded')).toBe('false')
+    expect(wrapper.find('.board__note').exists()).toBe(false)
+
+    await more.trigger('click')
+    expect(more.attributes('aria-expanded')).toBe('true')
+    expect(wrapper.find('.board__period').text()).toBe('jan 2020 — dez 2022')
+    expect(wrapper.find('.board__note').text()).toContain('Onde comecei.')
+
+    // the mouse leaving the board does not close it
+    await wrapper.find('table').trigger('pointerleave')
+    expect(wrapper.find('.board__note').exists()).toBe(true)
+
+    await more.trigger('click')
+    expect(wrapper.find('.board__note').exists()).toBe(false)
+  })
+
+  it('o monitor não liga sobre a etapa já aberta', async () => {
+    const wrapper = mountBoard()
+    await wrapper.find('.board__more').trigger('click')
+    await wrapper.findAll('tbody tr')[2]!.trigger('pointerenter', { pointerType: 'mouse' })
+    expect(wrapper.find('.monitor').exists()).toBe(false)
+  })
+
   it('a linha que o mouse alcança gira as plaquinhas do status', async () => {
     vi.useFakeTimers()
     const wrapper = mountBoard()
