@@ -4,11 +4,12 @@ Meu portfólio: projetos, trajetória e contato.
 
 No ar em https://abnerbolandim.vercel.app
 
-O site é montado como um painel de partidas de aeroporto, com letras que viram (split-flap). Tem versão em português e inglês, modo noite e som opcional.
+O site é montado como um painel de partidas de aeroporto, com letras que viram (split-flap). Tem versão em português e inglês, modo noite e som opcional. Conforme a página desce, um avião faz a rota entre as seções e pousa no rodapé.
 
 ## Tecnologias
 
 - Vue 3 com TypeScript, Vite, Vue Router e Pinia
+- GSAP com ScrollTrigger nas animações de rolagem
 - Vitest e Vue Test Utils
 - ESLint, Oxlint e Prettier
 - GitHub Actions roda lint, testes e build a cada push
