@@ -6,6 +6,7 @@ import TheFooter from '@/components/layout/TheFooter.vue'
 import SecretBoard from '@/components/layout/SecretBoard.vue'
 import MilesToast from '@/components/layout/MilesToast.vue'
 import FrequentFlyer from '@/components/layout/FrequentFlyer.vue'
+import CursorPlane from '@/components/layout/CursorPlane.vue'
 import LostBag from '@/components/layout/LostBag.vue'
 import AfterPaint from '@/components/layout/AfterPaint.vue'
 import { t } from '@/i18n'
@@ -36,6 +37,7 @@ onMounted(endBoot)
   <SecretBoard />
   <MilesToast />
   <FrequentFlyer />
+  <CursorPlane />
 </template>
 
 <style>
