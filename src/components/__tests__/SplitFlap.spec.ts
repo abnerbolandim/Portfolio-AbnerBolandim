@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
-import { mount } from '@vue/test-utils'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
 import SplitFlap from '../board/SplitFlap.vue'
 import { flapClick } from '@/audio/flapSound'
 
@@ -16,6 +16,9 @@ const letters = (wrapper: ReturnType<typeof mount>) =>
         .join(''),
     )
     .join(' ')
+
+// each board is taken down after its test, so its timers never click into the next one
+enableAutoUnmount(afterEach)
 
 afterEach(() => {
   vi.useRealTimers()
