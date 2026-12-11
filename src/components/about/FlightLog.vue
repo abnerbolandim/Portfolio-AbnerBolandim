@@ -35,9 +35,9 @@ function tick() {
 
 onMounted(async () => {
   measure()
-  const resize = new ResizeObserver(measure)
-  resize.observe(document.body)
-  undo = () => resize.disconnect()
+  const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure)
+  resize?.observe(document.body)
+  undo = () => resize?.disconnect()
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true) return
 
   const { gsap } = await import('gsap')
@@ -46,7 +46,7 @@ onMounted(async () => {
   armed.value = true
   gsap.ticker.add(tick)
   undo = () => {
-    resize.disconnect()
+    resize?.disconnect()
     gsap.ticker.remove(tick)
   }
 })
