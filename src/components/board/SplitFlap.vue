@@ -47,8 +47,8 @@ interface Cell {
   red: boolean
   shown: string
   falling: string | null
-  /** until when the letter is turning; a stir leaves it alone till then */
-  busy: number
+  /** turning, or resting after a stir: the pointer leaves it alone till then */
+  busy: boolean
 }
 
 const ALPHABET = ' ABCDEFGHIJKLMNOPQRSTUVWXYZÁÂÃÉÊÍÓÔÕÚÇ0123456789#+·-.:'
@@ -86,8 +86,14 @@ function spin(cell: Cell, index: number, short = false, wait = props.delay) {
     if (k < steps) later(tick, STEP_MS)
   }
   const start0 = (short ? 0 : 200 + wait) + index * 40
-  cell.busy = performance.now() + start0 + steps * STEP_MS
+  hold(cell, start0 + steps * STEP_MS)
   later(tick, start0)
+}
+
+// timed by the same timers as the flips, so a cleared board never stays locked
+function hold(cell: Cell, ms: number) {
+  cell.busy = true
+  later(() => (cell.busy = false), ms)
 }
 
 // a pointer passing over the board stirs the letters near it: two random letters, then home
@@ -96,10 +102,9 @@ const STIR_REST = 500
 const randomLetter = () => STIR_LETTERS[Math.floor(Math.random() * STIR_LETTERS.length)]!
 
 function scatter(cell: Cell, wait: number) {
-  const now = performance.now()
-  if (cell.char === ' ' || now < cell.busy) return
+  if (cell.char === ' ' || cell.busy) return
   const flips = [randomLetter(), randomLetter(), cell.char]
-  cell.busy = now + wait + flips.length * STEP_MS + STIR_REST
+  hold(cell, wait + flips.length * STEP_MS + STIR_REST)
   flips.forEach((letter, k) =>
     later(
       () => {
@@ -136,7 +141,7 @@ function settled(): Cell[] {
         red: !!segment.red,
         shown: char,
         falling: null,
-        busy: 0,
+        busy: false,
       })
     }
     next.push({
@@ -146,7 +151,7 @@ function settled(): Cell[] {
       red: false,
       shown: ' ',
       falling: null,
-      busy: 0,
+      busy: false,
     })
   }
   return next
@@ -176,6 +181,7 @@ const words = computed(() => {
 
 function play(wait = props.delay) {
   clearTimers()
+  cells.value.forEach((cell) => (cell.busy = false))
   // the letters are already in place from the first render; rebuilding them would
   // redraw the whole word for nothing
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches

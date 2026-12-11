@@ -149,8 +149,6 @@ describe('SplitFlap mexido pelo mouse', () => {
 
   it('gira só as letras perto do ponteiro e devolve cada uma ao lugar', async () => {
     vi.useFakeTimers()
-    // the rest a letter takes is timed on the same fake clock as its flips
-    vi.spyOn(performance, 'now').mockImplementation(() => Date.now())
     const wrapper = mount(SplitFlap, { props: { segments: [{ text: 'ABCDE' }], animate: false } })
     laidOut(wrapper)
     const flaps = () => wrapper.findAll('.flap').map((f) => f.attributes('data-top'))
@@ -173,8 +171,6 @@ describe('SplitFlap mexido pelo mouse', () => {
 
   it('não gira de novo a mesma letra enquanto ela ainda descansa', async () => {
     vi.useFakeTimers()
-    // the rest a letter takes is timed on the same fake clock as its flips
-    vi.spyOn(performance, 'now').mockImplementation(() => Date.now())
     const wrapper = mount(SplitFlap, { props: { segments: [{ text: 'A' }], animate: false } })
     laidOut(wrapper)
     const { stir } = wrapper.vm as unknown as { stir: (x: number, y: number, r: number) => void }
