@@ -21,7 +21,6 @@ import { openQuick, quickOpen, wantsQuick } from '@/utils/quick'
 
 const CursorPlane = defineAsyncComponent(() => import('@/components/layout/CursorPlane.vue'))
 const QuickView = defineAsyncComponent(() => import('@/components/layout/QuickView.vue'))
-const SecurityCam = defineAsyncComponent(() => import('@/components/layout/SecurityCam.vue'))
 const hasMouse = ref(false)
 let stopMagnets: (() => void) | undefined
 onMounted(() => {
@@ -62,7 +61,6 @@ onMounted(endBoot)
   <RunwayScroll />
   <FlightJourney />
   <CursorPlane v-if="hasMouse && planeOn" />
-  <SecurityCam v-if="hasMouse" />
   <QuickView v-if="quickOpen" />
 </template>
 
