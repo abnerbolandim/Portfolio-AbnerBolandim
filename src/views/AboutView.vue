@@ -6,7 +6,6 @@ import GateSign from '@/components/about/GateSign.vue'
 import CvLinks from '@/components/about/CvLinks.vue'
 import BaggageBelt from '@/components/about/BaggageBelt.vue'
 import RouteStrip from '@/components/about/RouteStrip.vue'
-import RouteMap from '@/components/about/RouteMap.vue'
 import AfterPaint from '@/components/layout/AfterPaint.vue'
 import SplitFlap from '@/components/board/SplitFlap.vue'
 import { career, education } from '@/data/career'
@@ -15,7 +14,10 @@ import { profile } from '@/data/profile'
 import { formatRange } from '@/utils/date'
 import { SITE } from '@/utils/head'
 import type { Seat } from '@/utils/seats'
-import { ref } from 'vue'
+import { defineAsyncComponent, ref } from 'vue'
+
+// the map and its lamp grid only load on this page, once it is reached
+const RouteMap = defineAsyncComponent(() => import('@/components/about/RouteMap.vue'))
 
 // newest first, like a CV
 // the seat picked on the map goes onto the boarding pass

@@ -1,17 +1,24 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { defineAsyncComponent, onMounted, ref } from 'vue'
 import { RouterView } from 'vue-router'
 import TheHeader from '@/components/layout/TheHeader.vue'
 import TheFooter from '@/components/layout/TheFooter.vue'
 import SecretBoard from '@/components/layout/SecretBoard.vue'
 import MilesToast from '@/components/layout/MilesToast.vue'
 import FrequentFlyer from '@/components/layout/FrequentFlyer.vue'
-import CursorPlane from '@/components/layout/CursorPlane.vue'
 import LostBag from '@/components/layout/LostBag.vue'
 import AfterPaint from '@/components/layout/AfterPaint.vue'
 import { t } from '@/i18n'
 import { rattle } from '@/audio/flapSound'
 import { endBoot } from '@/utils/later'
+import { planeOn } from '@/utils/plane'
+
+// the mouse plane is only fetched where there is a mouse to follow; phones never download it
+const CursorPlane = defineAsyncComponent(() => import('@/components/layout/CursorPlane.vue'))
+const hasMouse = ref(false)
+onMounted(() => {
+  hasMouse.value = window.matchMedia?.('(hover: hover) and (pointer: fine)').matches ?? false
+})
 
 // from here on, pages render whole: only the first load holds parts back
 onMounted(endBoot)
@@ -37,7 +44,7 @@ onMounted(endBoot)
   <SecretBoard />
   <MilesToast />
   <FrequentFlyer />
-  <CursorPlane />
+  <CursorPlane v-if="hasMouse && planeOn" />
 </template>
 
 <style>
