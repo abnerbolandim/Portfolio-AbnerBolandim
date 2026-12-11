@@ -9,6 +9,7 @@ import FrequentFlyer from '@/components/layout/FrequentFlyer.vue'
 import LostBag from '@/components/layout/LostBag.vue'
 import AfterPaint from '@/components/layout/AfterPaint.vue'
 import RunwayScroll from '@/components/layout/RunwayScroll.vue'
+import FlightJourney from '@/components/layout/FlightJourney.vue'
 import TerminalSky from '@/components/layout/TerminalSky.vue'
 import { t } from '@/i18n'
 import { rattle } from '@/audio/flapSound'
@@ -59,6 +60,7 @@ onMounted(endBoot)
   <MilesToast />
   <FrequentFlyer />
   <RunwayScroll />
+  <FlightJourney />
   <CursorPlane v-if="hasMouse && planeOn" />
   <SecurityCam v-if="hasMouse" />
   <QuickView v-if="quickOpen" />

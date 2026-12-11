@@ -209,6 +209,12 @@ onBeforeUnmount(() => {
   }
 }
 
+@media (min-width: 1200px) and (prefers-reduced-motion: no-preference) {
+  .scroll-runway.is-on {
+    display: none;
+  }
+}
+
 @media print {
   .scroll-runway.is-on {
     display: none;
