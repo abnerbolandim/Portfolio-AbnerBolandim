@@ -14,9 +14,7 @@ const store = useProjectsStore()
 const skills = computed(() => (lang.value === 'en' ? profile.en.skills : profile.skills))
 const stack = computed(() => skills.value.slice(0, 2).flatMap((group) => group.items))
 
-const jobs = computed(() =>
-  career.filter((stage) => !stage.school && !stage.offTech).reverse(),
-)
+const jobs = computed(() => career.filter((stage) => !stage.school && !stage.offTech).reverse())
 const studying = computed(() => career.find((stage) => stage.school && stage.current))
 
 const email = profile.contacts.find((c) => c.href.startsWith('mailto:'))!
@@ -69,7 +67,6 @@ onMounted(() => dialog.value?.showModal())
           <dd>
             <strong>{{ tr(studying, 'title') }}</strong> · {{ studying.place }}
             <span class="quick__when">{{ formatRange(studying.from, studying.to) }}</span>
-            <span class="quick__next">{{ t('quick.next') }}</span>
           </dd>
         </div>
         <div>
@@ -221,12 +218,6 @@ onMounted(() => dialog.value?.showModal())
   display: block;
   color: var(--letter-dim);
   font-size: 0.875rem;
-}
-
-.quick__next {
-  display: block;
-  margin-top: var(--space-2);
-  color: var(--amber);
 }
 
 .quick__link {

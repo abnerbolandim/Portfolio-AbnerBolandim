@@ -18,7 +18,7 @@ import AfterPaint from '@/components/layout/AfterPaint.vue'
 import RunwayActivity from '@/components/board/RunwayActivity.vue'
 import RecruiterCheckin from '@/components/board/RecruiterCheckin.vue'
 import HeroTakeoff from '@/components/board/HeroTakeoff.vue'
-import { arrivalRows, careerRows, cloudRow } from '@/utils/board'
+import { arrivalRows, careerRows } from '@/utils/board'
 import { brasiliaHour, nextRow, offDuty } from '@/utils/shift'
 import { t, tr } from '@/i18n'
 import { TAP, buzz } from '@/utils/haptics'
@@ -50,7 +50,6 @@ onBeforeUnmount(() => clearTimeout(swap))
 
 const departures = computed<DepartureRow[]>(() => [
   nextRow(offShift.value, nextStatus.value),
-  cloudRow(),
   ...careerRows(career),
 ])
 

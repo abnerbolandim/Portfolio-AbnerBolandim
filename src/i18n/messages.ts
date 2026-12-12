@@ -445,7 +445,7 @@ export const pt = {
   'about.certificates': 'Certificados',
   'about.contact': 'Contato',
   'about.contactText':
-    'Aberto a vagas de dev júnior, inclusive Salesforce (admin ou dev): remoto, híbrido ou presencial na região de Campinas. Escolha o canal que preferir.',
+    'Aberto a vagas de dev júnior: remoto, híbrido ou presencial na região de Campinas. Escolha o canal que preferir.',
 
   'certs.all': 'Ver todos com as credenciais no LinkedIn',
   'gate.label': 'Portão',
@@ -480,11 +480,10 @@ export const pt = {
   'quick.role': 'Desenvolvedor Full Stack Júnior',
   'quick.available': 'Disponível',
   'quick.availableText':
-    "Vagas de dev júnior, inclusive Salesforce (admin ou dev): remoto, híbrido ou presencial na região de Campinas. Moro em Santa Bárbara d'Oeste.",
+    "Vagas de dev júnior: remoto, híbrido ou presencial na região de Campinas. Moro em Santa Bárbara d'Oeste.",
   'quick.stack': 'Stack',
   'quick.work': 'Experiência',
   'quick.study': 'Estudando',
-  'quick.next': 'Próximo: Salesforce (admin e dev), pelo Trailhead',
   'quick.projects': 'Projetos',
   'quick.email': 'Mandar e-mail',
   'quick.close': 'Fechar',
@@ -972,7 +971,7 @@ export const en: Messages = {
   'about.certificates': 'Certificates',
   'about.contact': 'Contact',
   'about.contactText':
-    'Open to junior developer roles, Salesforce included (admin or dev): remote, or hybrid or on-site around Campinas, Brazil. Pick whichever channel suits you.',
+    'Open to junior developer roles: remote, or hybrid or on-site around Campinas, Brazil. Pick whichever channel suits you.',
 
   'certs.all': 'See them all with credentials on LinkedIn',
   'gate.label': 'Gate',
@@ -1007,11 +1006,10 @@ export const en: Messages = {
   'quick.role': 'Junior Full Stack Developer',
   'quick.available': 'Available',
   'quick.availableText':
-    "Junior developer roles, Salesforce included (admin or dev): remote, hybrid or on-site around Campinas, Brazil. I live in Santa Bárbara d'Oeste.",
+    "Junior developer roles: remote, hybrid or on-site around Campinas, Brazil. I live in Santa Bárbara d'Oeste.",
   'quick.stack': 'Stack',
   'quick.work': 'Experience',
   'quick.study': 'Studying',
-  'quick.next': 'Next: Salesforce (admin and dev), on Trailhead',
   'quick.projects': 'Projects',
   'quick.email': 'Send an email',
   'quick.close': 'Close',
