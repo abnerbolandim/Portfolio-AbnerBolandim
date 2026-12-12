@@ -17,6 +17,8 @@ export const profile = {
   skills: [
     { area: 'Back-end', items: ['C#', '.NET', 'PHP', 'Laravel', 'Python'] },
     { area: 'Front-end', items: ['React', 'Vue', 'TypeScript'] },
+    { area: 'Banco de dados', items: ['PostgreSQL', 'Prisma'] },
+    { area: 'DevOps', items: ['Docker', 'Kubernetes'] },
     { area: 'Infra', items: ['Redes', 'Cisco Packet Tracer', 'Hardware'] },
     { area: 'Ferramentas', items: ['Git e GitHub', 'Jira', 'Confluence', 'Testes'] },
   ],
@@ -35,6 +37,8 @@ export const profile = {
     skills: [
       { area: 'Back-end', items: ['C#', '.NET', 'PHP', 'Laravel', 'Python'] },
       { area: 'Front-end', items: ['React', 'Vue', 'TypeScript'] },
+      { area: 'Databases', items: ['PostgreSQL', 'Prisma'] },
+      { area: 'DevOps', items: ['Docker', 'Kubernetes'] },
       { area: 'Infra', items: ['Networking', 'Cisco Packet Tracer', 'Hardware'] },
       { area: 'Tools', items: ['Git and GitHub', 'Jira', 'Confluence', 'Testing'] },
     ],

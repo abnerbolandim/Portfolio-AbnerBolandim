@@ -12,7 +12,7 @@ const dialog = ref<HTMLDialogElement>()
 const store = useProjectsStore()
 
 const skills = computed(() => (lang.value === 'en' ? profile.en.skills : profile.skills))
-const stack = computed(() => skills.value.slice(0, 2).flatMap((group) => group.items))
+const stack = computed(() => skills.value.slice(0, 4).flatMap((group) => group.items))
 
 const jobs = computed(() => career.filter((stage) => !stage.school && !stage.offTech).reverse())
 const studying = computed(() => career.find((stage) => stage.school && stage.current))
