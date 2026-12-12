@@ -9,17 +9,21 @@ import RouteStrip from '@/components/about/RouteStrip.vue'
 import FlightLog from '@/components/about/FlightLog.vue'
 import AfterPaint from '@/components/layout/AfterPaint.vue'
 import SplitFlap from '@/components/board/SplitFlap.vue'
+import DepartureBoard from '@/components/board/DepartureBoard.vue'
 import { career, education } from '@/data/career'
+import { legs, progress } from '@/data/trail'
+import { trailRows } from '@/utils/board'
 import { t, tr } from '@/i18n'
 import { profile } from '@/data/profile'
 import { formatRange } from '@/utils/date'
 import { SITE } from '@/utils/head'
 import type { Seat } from '@/utils/seats'
-import { defineAsyncComponent, ref } from 'vue'
+import { computed, defineAsyncComponent, ref } from 'vue'
 
 const RouteMap = defineAsyncComponent(() => import('@/components/about/RouteMap.vue'))
 
 const seat = ref<Seat>()
+const trail = computed(() => trailRows(legs, progress))
 const jobs = career.filter((s) => !s.school).reverse()
 
 const bare = (href: string) => href.replace(/^(mailto:|https:\/\/(www\.)?)/, '')
@@ -98,6 +102,20 @@ const printed = [
           </li>
         </ol>
       </FlightLog>
+    </section>
+  </AfterPaint>
+
+  <AfterPaint>
+    <section id="rota-salesforce" class="block" aria-labelledby="trail">
+      <h2 id="trail" class="block__title">{{ t('trail.title') }}</h2>
+      <div class="trail">
+        <p class="trail__intro">{{ t('trail.intro') }}</p>
+        <DepartureBoard
+          :rows="trail"
+          :columns="[t('trail.when'), t('trail.leg'), t('trail.track'), t('board.status')]"
+          labelledby="trail"
+        />
+      </div>
     </section>
   </AfterPaint>
 
@@ -256,6 +274,18 @@ const printed = [
 .entry__note {
   margin-top: var(--space-2);
   color: var(--ink);
+}
+
+.trail {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.trail__intro {
+  max-width: 46rem;
+  color: var(--ink-soft);
+  font-size: 1.125rem;
 }
 
 .skills-block {

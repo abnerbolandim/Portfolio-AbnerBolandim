@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { arrivalRows, careerRows, cloudRow, projectRows } from '../board'
+import { arrivalRows, careerRows, cloudRow, projectRows, trailRows } from '../board'
+import { legs } from '@/data/trail'
 import { career } from '@/data/career'
 import { certificates } from '@/data/certificates'
 import { projects } from '@/data/projects'
@@ -97,8 +98,43 @@ describe('arrivalRows', () => {
 describe('cloudRow', () => {
   it('mostra o Salesforce como próximo destino planejado, sem link e com a explicação', () => {
     const row = cloudRow()
-    expect(row).toMatchObject({ destination: 'Salesforce · admin e dev', status: 'Planejado', tone: 'planned' })
+    expect(row).toMatchObject({
+      destination: 'Salesforce · admin e dev',
+      status: 'Planejado',
+      tone: 'planned',
+    })
     expect(row.to).toBeUndefined()
     expect(row.info?.text).toContain('Trailhead')
+  })
+})
+
+describe('trailRows', () => {
+  it('marca a primeira etapa como próxima enquanto o estudo não começou', () => {
+    setLang('pt')
+    const rows = trailRows(legs, { started: false, at: 0 })
+    expect(rows).toHaveLength(legs.length)
+    expect(rows[0]).toMatchObject({
+      time: 'Sem. 1',
+      status: 'Próxima',
+      tone: 'now',
+      place: 'Admin e dev',
+    })
+    expect(rows[1]).toMatchObject({ time: 'Sem. 2–5', status: 'Planejada', tone: 'planned' })
+    expect(rows.every((row) => !row.to && row.info?.text)).toBe(true)
+  })
+
+  it('mostra o que já foi feito e a etapa em curso', () => {
+    setLang('pt')
+    const rows = trailRows(legs, { started: true, at: 2 })
+    expect(rows.slice(0, 2).map((row) => row.tone)).toEqual(['done', 'done'])
+    expect(rows[2]).toMatchObject({ status: 'Em curso', tone: 'now' })
+    expect(rows[3]?.tone).toBe('planned')
+  })
+
+  it('traduz as etapas para o inglês', () => {
+    setLang('en')
+    const rows = trailRows(legs, { started: false, at: 0 })
+    expect(rows[0]).toMatchObject({ time: 'Wk 1', destination: 'Getting ready', status: 'Next' })
+    setLang('pt')
   })
 })

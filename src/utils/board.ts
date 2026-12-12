@@ -1,6 +1,7 @@
 import type { DepartureRow, StatusTone } from '@/components/board/DepartureBoard.vue'
 import type { Stage } from '@/data/career'
 import type { Certificate } from '@/data/certificates'
+import type { Leg } from '@/data/trail'
 import { t, tr } from '@/i18n'
 import { CATEGORY_LABELS, type Project } from '@/types/project'
 import { formatMonth, formatRange } from './date'
@@ -24,6 +25,31 @@ export function cloudRow(): DepartureRow {
     tone: 'planned',
     info: { period: t('cloud.period'), text: t('cloud.note') },
   }
+}
+
+export function trailRows(legs: Leg[], progress: { started: boolean; at: number }): DepartureRow[] {
+  return legs.map((leg, i) => {
+    const weeks = leg.from === leg.to ? String(leg.from) : `${leg.from}–${leg.to}`
+    const [status, tone]: [string, StatusTone] =
+      i < progress.at
+        ? [t('trail.done'), 'done']
+        : i === progress.at
+          ? [t(progress.started ? 'trail.now' : 'trail.next'), 'now']
+          : [t('trail.planned'), 'planned']
+    return {
+      id: `trail-${i}`,
+      time: t('trail.week', { n: weeks }),
+      destination: tr(leg, 'title'),
+      detail: tr(leg, 'detail'),
+      place: t(`trail.${leg.track}`),
+      status,
+      tone,
+      info: {
+        period: t(leg.from === leg.to ? 'trail.oneWeek' : 'trail.weeks', { n: weeks }),
+        text: tr(leg, 'note'),
+      },
+    }
+  })
 }
 
 export function careerRows(stages: Stage[]): DepartureRow[] {
