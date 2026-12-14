@@ -15,10 +15,13 @@ export const profile = {
     'Em novembro de 2026 voltei para o Brasil. Hoje curso Análise e Desenvolvimento de Sistemas na UNINTER, sigo com projetos próprios (como o KodaPet, que fiz junto com o EduCsg) e procuro a próxima vaga.',
   ],
   skills: [
-    { area: 'Back-end', items: ['C#', '.NET', 'PHP', 'Laravel', 'Python'] },
+    {
+      area: 'Back-end',
+      items: ['C#', '.NET', 'Java', 'Spring Boot', 'RabbitMQ', 'PHP', 'Laravel', 'Python'],
+    },
     { area: 'Front-end', items: ['React', 'Vue', 'TypeScript'] },
     { area: 'Banco de dados', items: ['PostgreSQL', 'Prisma'] },
-    { area: 'DevOps', items: ['Docker', 'Kubernetes'] },
+    { area: 'DevOps', items: ['Docker', 'Kubernetes', 'GitHub Actions'] },
     { area: 'Infra', items: ['Redes', 'Cisco Packet Tracer', 'Hardware'] },
     { area: 'Ferramentas', items: ['Git e GitHub', 'Jira', 'Confluence', 'Testes'] },
   ],
@@ -35,10 +38,13 @@ export const profile = {
       "In November 2026 I moved back to Brazil. Now I study Systems Analysis and Development at UNINTER, keep building my own projects (like KodaPet, which I made with EduCsg) and I'm looking for my next role.",
     ],
     skills: [
-      { area: 'Back-end', items: ['C#', '.NET', 'PHP', 'Laravel', 'Python'] },
+      {
+        area: 'Back-end',
+        items: ['C#', '.NET', 'Java', 'Spring Boot', 'RabbitMQ', 'PHP', 'Laravel', 'Python'],
+      },
       { area: 'Front-end', items: ['React', 'Vue', 'TypeScript'] },
       { area: 'Databases', items: ['PostgreSQL', 'Prisma'] },
-      { area: 'DevOps', items: ['Docker', 'Kubernetes'] },
+      { area: 'DevOps', items: ['Docker', 'Kubernetes', 'GitHub Actions'] },
       { area: 'Infra', items: ['Networking', 'Cisco Packet Tracer', 'Hardware'] },
       { area: 'Tools', items: ['Git and GitHub', 'Jira', 'Confluence', 'Testing'] },
     ],
