@@ -36,7 +36,7 @@ describe('ProjectDetailView', () => {
   })
 
   it('não oferece projeto mais novo no primeiro da lista', () => {
-    const pager = mountDetail('koda-landing').find('.detail__pager').text()
+    const pager = mountDetail('gestao-oficina').find('.detail__pager').text()
     expect(pager).toContain('Mais antigo')
     expect(pager).not.toContain('Mais novo')
   })

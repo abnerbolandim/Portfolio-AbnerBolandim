@@ -5,6 +5,40 @@ const gh = (repo: string) => `https://github.com/abnerbolandim/${repo}`
 
 export const projects: Project[] = [
   {
+    slug: 'gestao-oficina',
+    image: '/projetos/gestao-oficina.webp',
+    title: 'Gestão de Oficina',
+    summary: 'Sistema de oficina mecânica com API em C#, serviço em Java e painel em React.',
+    description:
+      'Sistema para uma oficina mecânica fictícia. O atendente cadastra clientes, veículos e peças e abre a ordem de serviço; o mecânico lança serviços e peças e conclui. Na hora em que a OS é concluída, o cliente recebe o recibo em PDF por e-mail.\n\nA API em C# com .NET 10 e PostgreSQL tem login com JWT e dois perfis. Ao concluir uma OS, ela publica um evento no RabbitMQ usando o Outbox Pattern, e um serviço em Java com Spring Boot gera o PDF e manda o e-mail, com nova tentativa e fila de erro. O painel é em React com TypeScript.\n\nTudo roda em Docker Compose e em Kubernetes. O GitHub Actions roda os testes das três partes, publica as imagens no GHCR e sobe a oficina inteira num cluster kind para testar o fluxo de ponta a ponta.',
+    en: {
+      title: 'Auto Repair Shop Management',
+      summary: 'Auto repair shop system with a C# API, a Java service and a React panel.',
+      description:
+        'A system for a fictional auto repair shop. The front desk registers customers, vehicles and parts and opens the service order; the mechanic adds services and parts and completes it. As soon as the order is completed, the customer gets the PDF receipt by email.\n\nThe C# API on .NET 10 and PostgreSQL has JWT login with two roles. When an order is completed it publishes an event to RabbitMQ using the Outbox Pattern, and a Java Spring Boot service builds the PDF and sends the email, with retries and a dead letter queue. The panel is React with TypeScript.\n\nEverything runs on Docker Compose and Kubernetes. GitHub Actions runs the tests for all three parts, publishes the images to GHCR and deploys the whole shop to a kind cluster to test the flow end to end.',
+    },
+    category: 'csharp',
+    context: 'estudo',
+    technologies: [
+      'C#',
+      '.NET',
+      'PostgreSQL',
+      'Java',
+      'Spring Boot',
+      'RabbitMQ',
+      'React',
+      'TypeScript',
+      'Docker',
+      'Kubernetes',
+      'GitHub Actions',
+    ],
+    status: 'concluido',
+    startedAt: '2026-12',
+    endedAt: '2026-12',
+    repositoryUrl: gh('gestao-oficina'),
+    featured: true,
+  },
+  {
     slug: 'koda-landing',
     image: '/projetos/koda-landing.webp',
     title: 'KodaPet · Landing page',
@@ -247,7 +281,6 @@ export const projects: Project[] = [
     endedAt: '2024-04',
     repositoryUrl: gh('Portfolio-Edson'),
     demoUrl: 'https://portfolio-edson.vercel.app',
-    featured: true,
   },
   {
     slug: 'calculadora-topografia',

@@ -18,6 +18,7 @@ describe('checkin', () => {
     expect(slugs(matchProjects('fullstack', 'react', projects))).toEqual([
       'alfatrailer-app',
       'koda-mobile',
+      'gestao-oficina',
     ])
   })
 
