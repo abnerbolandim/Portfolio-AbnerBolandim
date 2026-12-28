@@ -210,7 +210,7 @@ function atualizar() {
   celular.style.setProperty('--marca', CORES[estado.cor]);
   $$('[name=ramo]').forEach((i) => { i.checked = i.value === estado.ramo; });
   $$('[name=cor]').forEach((i) => { i.checked = i.value === estado.cor; });
-  $$('[role=switch]').forEach((b) => b.setAttribute('aria-checked', !estado.sem.has(b.dataset.liga)));
+  $$('[data-liga]').forEach((b) => b.setAttribute('aria-checked', !estado.sem.has(b.dataset.liga)));
   $$('[data-parte]', celular).forEach((el) => {
     const fora = estado.sem.has(el.dataset.parte);
     el.classList.toggle('fora', fora);
@@ -371,7 +371,7 @@ $('#girar').onclick = () => { mexeu = true; parar(); vibrar(); proximo(); };
 $$('[name=ramo]').forEach((i) => { i.onchange = () => { mexeu = true; parar(); vibrar(); trocarRamo(i.value); rolo.scrollTo({ top: 0 }); }; });
 $$('[name=cor]').forEach((i) => { i.onchange = () => { mexeu = true; estado.cor = i.value; vibrar(); atualizar(); }; });
 campoNome.oninput = () => { mexeu = true; estado.nome = campoNome.value.slice(0, 32); atualizar(); };
-$$('[role=switch]').forEach((b) => {
+$$('[data-liga]').forEach((b) => {
   b.onclick = () => {
     mexeu = true;
     const p = b.dataset.liga;
