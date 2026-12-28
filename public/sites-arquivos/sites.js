@@ -98,15 +98,32 @@ function ligarSom() {
 let muro = null;
 let ramoNoMuro = 'barbearia';
 let tique = 0;
+function quebrarNome(nome, largura, maximo) {
+  return nome.split(' ').reduce((l, p) => {
+    if (l.length && `${l.at(-1)} ${p}`.length <= largura) l[l.length - 1] += ` ${p}`;
+    else {
+      const solta = l.at(-1)?.match(/^(.+) (e|de|do|da|dos|das|&)$/i);
+      const junto = solta ? `${solta[2]} ${p}` : p;
+      if (solta && junto.length <= largura) {
+        l[l.length - 1] = solta[1];
+        l.push(junto);
+      } else l.push(p.slice(0, largura));
+    }
+    return l;
+  }, []).slice(0, maximo);
+}
 const desenharRamo = (ramo, n) => (colunas, linhas) => {
   const mapa = [];
   const largo = colunas > 24;
   const coluna = largo ? 2 : Math.floor((colunas - 11) / 2);
-  const topo = largo ? Math.max(0, Math.floor(linhas / 2) - 2) : Math.max(0, Math.floor((linhas - 10) / 2));
+  const meuNome = ramo === estado.ramo && estado.nome.trim();
+  const nomes = meuNome ? quebrarNome(meuNome, largo ? 12 : 11, largo ? 4 : 3) : [RAMOS[ramo].placa];
+  const extra = nomes.length - 1;
+  const topo = largo ? Math.max(0, Math.floor((linhas - extra) / 2) - 2) : Math.max(0, Math.floor((linhas - 10 - extra) / 2));
   escreverNoMapa(mapa, colunas, 'Site para', coluna, topo, 1);
-  escreverNoMapa(mapa, colunas, RAMOS[ramo].placa, coluna, topo + 1, 2);
-  if (largo) escreverNoMapa(mapa, colunas, 'na região', coluna, topo + 2, 1);
-  pintarNoMapa(mapa, colunas, DESENHOS[ramo](n).slice(0, Math.max(0, largo ? linhas * 2 : (linhas - topo - 2) * 2)), largo ? 15 : coluna, largo ? Math.max(0, Math.floor((linhas - 8) / 2)) : topo + 2);
+  nomes.forEach((n, i) => escreverNoMapa(mapa, colunas, n, coluna, topo + 1 + i, 2));
+  if (largo && !meuNome) escreverNoMapa(mapa, colunas, 'na região', coluna, topo + 2, 1);
+  pintarNoMapa(mapa, colunas, DESENHOS[ramo](n).slice(0, Math.max(0, largo ? linhas * 2 : (linhas - topo - 2 - extra) * 2)), largo ? 15 : coluna, largo ? Math.max(0, Math.floor((linhas - 8) / 2)) : topo + 2 + extra);
   return mapa;
 };
 function painel(placa, origem) {
@@ -195,7 +212,7 @@ function link() {
   if (estado.nome.trim()) u.searchParams.set('nome', estado.nome.trim());
   if (estado.cor !== RAMOS[estado.ramo].cor) u.searchParams.set('cor', estado.cor);
   if (estado.sem.size) u.searchParams.set('sem', [...estado.sem].join('.'));
-  return `${u}#montar`;
+  return estado.nome.trim() ? `${u}` : `${u}#montar`;
 }
 
 function atualizar() {
@@ -275,11 +292,7 @@ const desenharFim = (colunas, linhas) => {
     return mapa;
   }
   for (let x = 0; x < colunas; x++) for (const y of [0, linhas - 1]) pintarNoMapa(mapa, colunas, [x % 2 ? 'A' : 'O', x % 2 ? 'O' : 'A'], x, y);
-  const linhasDoNome = nomeNaTela().split(' ').reduce((l, p) => {
-    if (l.length && `${l.at(-1)} ${p}`.length <= colunas - 2) l[l.length - 1] += ` ${p}`;
-    else l.push(p.slice(0, colunas - 2));
-    return l;
-  }, []).slice(0, Math.max(1, linhas - 3));
+  const linhasDoNome = quebrarNome(nomeNaTela(), colunas - 2, Math.max(1, linhas - 3));
   const topo = Math.max(1, Math.floor((linhas - linhasDoNome.length - 1) / 2));
   linhasDoNome.forEach((n, i) => centro(n, topo + i, 1));
   centro('no ar', topo + linhasDoNome.length, 2);
@@ -297,6 +310,7 @@ Promise.all([document.fonts.load('800 40px Placa'), document.fonts.ready]).then(
     console.warn(e.message);
     muro = null;
   }
+  if (!muro) document.documentElement.classList.remove('com-muro');
   painel(RAMOS[estado.ramo].placa, { x: 0.15, y: 0.3 });
   $('#pausar').hidden = calmo.matches;
   $('.comando-final').hidden = !muro;
@@ -313,7 +327,7 @@ Promise.all([document.fonts.load('800 40px Placa'), document.fonts.ready]).then(
   setInterval(() => {
     if (!autoplay || document.hidden || !muro.visivel) return;
     tique += 1;
-    if (tique % 7 === 0) painel(RAMOS[depoisDe(ramoNoMuro)].placa, { x: Math.random(), y: Math.random() });
+    if (tique % 7 === 0 && !estado.nome.trim()) painel(RAMOS[depoisDe(ramoNoMuro)].placa, { x: Math.random(), y: Math.random() });
     else muro.mostrar(desenharRamo(ramoNoMuro, tique), { pequeno: true });
   }, 900);
   new IntersectionObserver(([v], o) => {

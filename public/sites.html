@@ -13,13 +13,26 @@
     <meta property="og:url" content="https://abnerbolandim.vercel.app/sites">
     <meta property="og:title" content="Sites para negócios da região | Abner Bolandim">
     <meta property="og:description" content="Com WhatsApp, endereço próprio e tudo combinado antes de começar.">
-    <meta property="og:image" content="https://abnerbolandim.vercel.app/og/sites.jpg">
+    <meta property="og:image" content="https://abnerbolandim.vercel.app/og/sites.jpg?v=2">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="preload" href="/sites-arquivos/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="modulepreload" href="/sites-arquivos/muro.js">
+    <link rel="modulepreload" href="/sites-arquivos/desenhos.js">
+    <link rel="modulepreload" href="/sites-arquivos/cena.js">
     <link rel="stylesheet" href="/sites-arquivos/sites.css">
-    <script type="module" src="/sites-arquivos/sites.js"></script>
+    <script>
+      (() => {
+        const c = document.documentElement.classList;
+        c.add('viva');
+        if ('WebGL2RenderingContext' in window) c.add('com-muro');
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData) return;
+        c.add('com-filme');
+        if (matchMedia('(max-width: 48rem) and (orientation: portrait)').matches) c.add('filme-em-pe');
+      })();
+    </script>
+    <script type="module" src="/sites-arquivos/sites.js" onerror="document.documentElement.className = ''"></script>
   </head>
   <body>
     <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -161,11 +174,11 @@
         <h2>Um site que já trabalha</h2>
         <div class="vitrine">
           <a class="tela" href="https://portfolio-edson.vercel.app" target="_blank" rel="noopener" aria-label="Abrir o site de Edson Bolandim, pedreiro">
-            <img src="/sites-arquivos/edson.webp" width="1440" height="810" alt="Site de Edson Bolandim no computador, com uma casa em construção em 3D">
+            <img loading="lazy" src="/sites-arquivos/edson.webp" width="1440" height="810" alt="Site de Edson Bolandim no computador, com uma casa em construção em 3D">
             <canvas id="filme" width="960" height="540" aria-hidden="true"></canvas>
           </a>
           <a class="tela celular" href="https://portfolio-edson.vercel.app" target="_blank" rel="noopener" aria-label="Abrir o site de Edson Bolandim no celular">
-            <img src="/sites-arquivos/edson-celular.webp" width="640" height="1280" alt="Site de Edson Bolandim no celular">
+            <img loading="lazy" src="/sites-arquivos/edson-celular.webp" width="640" height="1280" alt="Site de Edson Bolandim no celular">
           </a>
         </div>
         <div class="etapa"><div class="etapa-placas" id="etapa" aria-hidden="true"></div><p>Continue rolando. É o site dele de verdade, construindo a casa.</p></div>
