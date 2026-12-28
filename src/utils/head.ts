@@ -16,7 +16,8 @@ export function setHead({
   description?: string
   path: string
 }) {
-  document.title = title ? `${title} | Abner Bolandim` : 'Abner Bolandim'
+  const suffix = path === '/' ? '' : ' | Abner Bolandim'
+  document.title = title ? title + suffix : 'Abner Bolandim'
 
   tag('meta[name="description"]', () =>
     Object.assign(document.createElement('meta'), { name: 'description' }),

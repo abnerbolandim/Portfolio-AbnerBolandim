@@ -18,6 +18,12 @@ describe('setHead', () => {
     expect(canonical()).toBe(`${SITE}/projetos`)
   })
 
+  it('deixa o nome na frente no título da página inicial', () => {
+    setHead({ title: 'Abner Bolandim · Desenvolvedor', path: '/' })
+
+    expect(document.title).toBe('Abner Bolandim · Desenvolvedor')
+  })
+
   it('volta para a descrição padrão e não duplica as tags', () => {
     setHead({ title: 'Projetos', description: 'Todos os projetos.', path: '/projetos' })
     setHead({ path: '/' })

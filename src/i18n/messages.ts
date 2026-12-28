@@ -1,5 +1,5 @@
 export const pt = {
-  'head.home': 'Início',
+  'head.home': 'Abner Bolandim · Desenvolvedor Full Stack Júnior',
   'head.projects': 'Projetos',
   'head.project': 'Projeto',
   'head.journey': 'Trajetória',
@@ -532,7 +532,7 @@ export const pt = {
 export type Messages = typeof pt
 
 export const en: Messages = {
-  'head.home': 'Home',
+  'head.home': 'Abner Bolandim · Junior Full Stack Developer',
   'head.projects': 'Projects',
   'head.project': 'Project',
   'head.journey': 'Journey',

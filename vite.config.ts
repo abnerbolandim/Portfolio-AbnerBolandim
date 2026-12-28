@@ -18,13 +18,14 @@ function sharePages(): Plugin {
   const meta = (html: string, pattern: RegExp, value: string) =>
     html.replace(pattern, (_match, start: string) => start + value)
 
-  const pages: { path: string; title: string; text: string; image?: string }[] = [
+  const pages: { path: string; title: string; text: string; image?: string; hidden?: boolean }[] = [
     { path: '/projetos', title: pt['head.projects'], text: pt['head.projectsDesc'] },
     { path: '/sobre', title: pt['head.journey'], text: pt['head.journeyDesc'] },
     ...projects.map((p) => ({
       path: `/projetos/${p.slug}`,
       title: p.title,
       text: p.summary,
+      hidden: true,
       image: existsSync(`public/og/${p.slug}.jpg`) ? `/og/${p.slug}.jpg` : undefined,
     })),
   ]
@@ -36,7 +37,12 @@ function sharePages(): Plugin {
       outDir = config.build.outDir
     },
     closeBundle() {
-      const base = readFileSync(join(outDir, 'index.html'), 'utf8')
+      const base = readFileSync(join(outDir, 'index.html'), 'utf8').replace(
+        /\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/,
+        '',
+      )
+      const hide = (html: string) =>
+        html.replace('</head>', '  <meta name="robots" content="noindex, follow">\n  </head>')
       for (const page of pages) {
         const title = attr(`${page.title} | Abner Bolandim`)
         const text = attr(page.text)
@@ -50,6 +56,7 @@ function sharePages(): Plugin {
         html = meta(html, /(<meta property="og:image:alt" content=")[^"]*/, title)
         if (page.image)
           html = meta(html, /(<meta property="og:image" content=")[^"]*/, SITE + page.image)
+        if (page.hidden) html = hide(html)
         const file = join(outDir, page.path + '.html')
         mkdirSync(dirname(file), { recursive: true })
         writeFileSync(file, html)
@@ -58,8 +65,7 @@ function sharePages(): Plugin {
       const lostTitle = attr(`${pt['head.missing']} | Abner Bolandim`)
       let lost = base.replace(/<title>.*?<\/title>/, `<title>${lostTitle}</title>`)
       lost = lost.replace(/\s*<link rel="canonical"[^>]*>/, '')
-      lost = lost.replace('</head>', '  <meta name="robots" content="noindex">\n  </head>')
-      writeFileSync(join(outDir, '404.html'), lost)
+      writeFileSync(join(outDir, '404.html'), hide(lost))
     },
   }
 }
@@ -69,8 +75,8 @@ function sitemap(): Plugin {
     name: 'sitemap',
     apply: 'build',
     generateBundle() {
-      const paths = ['/', '/projetos', '/sobre', '/sites', ...projects.map((p) => `/projetos/${p.slug}`)]
-      const dates = pageDates(projects.map((p) => p.slug))
+      const paths = ['/', '/projetos', '/sobre', '/sites']
+      const dates = pageDates([])
       const urls = paths.map((path) => {
         const lastmod = dates[path] ? `<lastmod>${dates[path]}</lastmod>` : ''
         return `  <url><loc>${SITE}${path}</loc>${lastmod}</url>`

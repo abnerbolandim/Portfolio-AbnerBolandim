@@ -89,5 +89,8 @@ describe('nome da aba', () => {
 
     await router.push('/projetos/quiz-flutter')
     expect(document.title).toBe('Simple Quiz | Abner Bolandim')
+
+    await router.push('/')
+    expect(document.title).toBe('Abner Bolandim · Junior Full Stack Developer')
   })
 })
