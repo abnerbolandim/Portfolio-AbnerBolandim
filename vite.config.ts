@@ -69,7 +69,7 @@ function sitemap(): Plugin {
     name: 'sitemap',
     apply: 'build',
     generateBundle() {
-      const paths = ['/', '/projetos', '/sobre', ...projects.map((p) => `/projetos/${p.slug}`)]
+      const paths = ['/', '/projetos', '/sobre', '/sites', ...projects.map((p) => `/projetos/${p.slug}`)]
       const dates = pageDates(projects.map((p) => p.slug))
       const urls = paths.map((path) => {
         const lastmod = dates[path] ? `<lastmod>${dates[path]}</lastmod>` : ''
