@@ -48,6 +48,7 @@ async function copyEmail(contact: { href: string; text: string }) {
               : contact.label
           }}</a
         >
+        <a href="/sites">{{ t('sites.footer') }}</a>
         <button type="button" class="footer__quick" @click="openQuick">
           {{ t('quick.footer') }}
         </button>

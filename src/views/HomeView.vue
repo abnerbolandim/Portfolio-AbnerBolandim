@@ -207,6 +207,9 @@ function nextFrame() {
       <button type="button" class="hero__quick" @click="openQuick">
         {{ t('quick.homeLink') }} <span aria-hidden="true">→</span>
       </button>
+      <a class="hero__quick hero__sites" href="/sites">
+        {{ t('sites.homeLink') }} <span aria-hidden="true">→</span>
+      </a>
     </div>
 
     <HeroTakeoff @roll="rollFlaps" />
@@ -401,6 +404,10 @@ function nextFrame() {
   text-decoration-thickness: 2px;
   text-underline-offset: 0.3em;
   cursor: pointer;
+}
+
+.hero__sites {
+  line-height: 44px;
 }
 
 .hero__lede {

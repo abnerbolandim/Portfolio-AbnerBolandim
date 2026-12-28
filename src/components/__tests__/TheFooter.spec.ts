@@ -5,7 +5,7 @@ import TheFooter from '../layout/TheFooter.vue'
 const opts = { global: { stubs: { KeyboardShortcuts: true, PassportBook: true } } }
 
 describe('TheFooter', () => {
-  it('mostra os três contatos com links reais', () => {
+  it('mostra os três contatos e a página de sites', () => {
     const hrefs = mount(TheFooter, opts)
       .findAll('a')
       .map((a) => a.attributes('href'))
@@ -14,6 +14,7 @@ describe('TheFooter', () => {
       'mailto:contato.abnerbolandim@gmail.com',
       'https://www.linkedin.com/in/abnerbolandim',
       'https://github.com/abnerbolandim',
+      '/sites',
     ])
   })
 
