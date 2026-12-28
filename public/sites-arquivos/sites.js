@@ -1,3 +1,7 @@
+import { criarMuro, escreverNoMapa, pintarNoMapa } from './muro.js';
+import { DESENHOS } from './desenhos.js';
+import { montarAlavanca, montarCena, montarFilme } from './cena.js';
+
 const RAMOS = {
   barbearia: { placa: 'BARBEARIA', nome: 'Sua barbearia', frase: 'Corte e barba com hora marcada', lista: 'Serviços', itens: ['Corte', 'Barba', 'Corte e barba'], foto: 'Foto da sua barbearia', cor: 'tinta', pedido: 'Quero marcar' },
   lanchonete: { placa: 'LANCHONETE', nome: 'Sua lanchonete', frase: 'Escolha e peça sem sair do lugar', lista: 'Cardápio', itens: ['Lanche da casa', 'Porção de batata', 'Suco natural'], foto: 'Foto do seu lanche', cor: 'tijolo', pedido: 'Quero pedir' },
@@ -62,7 +66,54 @@ function criarPlacas(alvo, tamanho) {
   };
 }
 
-const painel = criarPlacas($('#placas'), VAO);
+const placasDoTitulo = criarPlacas($('#placas'), VAO);
+const som = { ligado: false, contexto: null, ultimo: 0 };
+function estalo() {
+  if (!som.ligado) return;
+  const t = som.contexto.currentTime;
+  if (t - som.ultimo < 0.016) return;
+  som.ultimo = t;
+  const fonte = som.contexto.createBufferSource();
+  fonte.buffer = som.ruido;
+  fonte.playbackRate.value = 0.8 + Math.random() * 0.5;
+  const filtro = som.contexto.createBiquadFilter();
+  filtro.type = 'bandpass';
+  filtro.frequency.value = 1500 + Math.random() * 1400;
+  const volume = som.contexto.createGain();
+  volume.gain.value = 0.09;
+  fonte.connect(filtro).connect(volume).connect(som.contexto.destination);
+  fonte.start();
+}
+function ligarSom() {
+  som.contexto ??= new AudioContext();
+  som.contexto.resume();
+  if (!som.ruido) {
+    som.ruido = som.contexto.createBuffer(1, som.contexto.sampleRate * 0.025, som.contexto.sampleRate);
+    const onda = som.ruido.getChannelData(0);
+    for (let i = 0; i < onda.length; i++) onda[i] = (Math.random() * 2 - 1) * (1 - i / onda.length) ** 6;
+  }
+  som.ligado = true;
+}
+
+let muro = null;
+let ramoNoMuro = 'barbearia';
+let tique = 0;
+const desenharRamo = (ramo, n) => (colunas, linhas) => {
+  const mapa = [];
+  const largo = colunas > 24;
+  const coluna = largo ? 2 : Math.floor((colunas - 11) / 2);
+  const topo = largo ? Math.max(0, Math.floor(linhas / 2) - 2) : Math.max(0, Math.floor((linhas - 10) / 2));
+  escreverNoMapa(mapa, colunas, 'Site para', coluna, topo, 1);
+  escreverNoMapa(mapa, colunas, RAMOS[ramo].placa, coluna, topo + 1, 2);
+  if (largo) escreverNoMapa(mapa, colunas, 'na região', coluna, topo + 2, 1);
+  pintarNoMapa(mapa, colunas, DESENHOS[ramo](n).slice(0, Math.max(0, largo ? linhas * 2 : (linhas - topo - 2) * 2)), largo ? 15 : coluna, largo ? Math.max(0, Math.floor((linhas - 8) / 2)) : topo + 2);
+  return mapa;
+};
+function painel(placa, origem) {
+  ramoNoMuro = Object.keys(RAMOS).find((r) => RAMOS[r].placa === placa);
+  if (muro) muro.mostrar(desenharRamo(ramoNoMuro, tique), origem);
+  else placasDoTitulo(placa);
+}
 const celular = $('#celular');
 const rolo = $('#rolo');
 const campoNome = $('#nome');
@@ -151,6 +202,10 @@ function atualizar() {
   const r = RAMOS[estado.ramo];
   $$('[data-nome]').forEach((el) => { el.textContent = nomeNaTela(); });
   $('#frase').textContent = r.frase;
+  $('[data-frase]').textContent = r.frase;
+  $('.conjunto').style.setProperty('--marca', CORES[estado.cor]);
+  $('#cena-itens').replaceChildren(...r.itens.map((i) => Object.assign(document.createElement('p'), { textContent: i })));
+  if (noAr) mostrarFim();
   $('#rotulo-foto').textContent = r.foto;
   celular.style.setProperty('--marca', CORES[estado.cor]);
   $$('[name=ramo]').forEach((i) => { i.checked = i.value === estado.ramo; });
@@ -166,18 +221,21 @@ function atualizar() {
   $('#mandar').href = `mailto:${EMAIL}?subject=${encodeURIComponent(`Quero um site${estado.nome.trim() ? ` para ${estado.nome.trim()}` : ''}`)}&body=${encodeURIComponent(resumo())}`;
 }
 
-function trocarRamo(ramo) {
+function trocarRamo(ramo, origem) {
   estado.ramo = ramo;
   estado.cor = RAMOS[ramo].cor;
   fecharConversa();
   montarItens();
-  painel(RAMOS[ramo].placa);
+  painel(RAMOS[ramo].placa, origem);
   atualizar();
 }
 
-function proximo() {
+const depoisDe = (ramo) => {
   const ids = Object.keys(RAMOS);
-  trocarRamo(ids[(ids.indexOf(estado.ramo) + 1) % ids.length]);
+  return ids[(ids.indexOf(ramo) + 1) % ids.length];
+};
+function proximo(origem) {
+  trocarRamo(depoisDe(muro ? ramoNoMuro : estado.ramo), origem);
 }
 
 async function copiar(botao, texto) {
@@ -204,12 +262,113 @@ if (estado.nome) {
 }
 
 document.documentElement.classList.add('viva');
+let noAr = false;
+let muroFim = null;
+let autoplay = !calmo.matches;
+const desenharFim = (colunas, linhas) => {
+  const mapa = [];
+  const meio = Math.floor(linhas / 2);
+  const centro = (texto, linha, cor) => escreverNoMapa(mapa, colunas, texto, Math.floor((colunas - texto.length) / 2), linha, cor);
+  if (!noAr) {
+    centro('Puxe a', meio - 1, 1);
+    centro('alavanca', meio, 2);
+    return mapa;
+  }
+  for (let x = 0; x < colunas; x++) for (const y of [0, linhas - 1]) pintarNoMapa(mapa, colunas, [x % 2 ? 'A' : 'O', x % 2 ? 'O' : 'A'], x, y);
+  const linhasDoNome = nomeNaTela().split(' ').reduce((l, p) => {
+    if (l.length && `${l.at(-1)} ${p}`.length <= colunas - 2) l[l.length - 1] += ` ${p}`;
+    else l.push(p.slice(0, colunas - 2));
+    return l;
+  }, []).slice(0, Math.max(1, linhas - 3));
+  const topo = Math.max(1, Math.floor((linhas - linhasDoNome.length - 1) / 2));
+  linhasDoNome.forEach((n, i) => centro(n, topo + i, 1));
+  centro('no ar', topo + linhasDoNome.length, 2);
+  return mapa;
+};
+const mostrarFim = (origem) => muroFim?.mostrar(desenharFim, origem);
 montarItens();
 atualizar();
-document.fonts.ready.then(() => painel(RAMOS[estado.ramo].placa));
+montarCena($('#cena'));
+Promise.all([document.fonts.load('800 40px Placa'), document.fonts.ready]).then(() => {
+  try {
+    muro = criarMuro($('#tela-muro'), { aoVirar: estalo });
+    if (muro) document.documentElement.classList.add('com-muro');
+  } catch (e) {
+    console.warn(e.message);
+    muro = null;
+  }
+  painel(RAMOS[estado.ramo].placa, { x: 0.15, y: 0.3 });
+  $('#pausar').hidden = calmo.matches;
+  $('.comando-final').hidden = !muro;
+  if (!muro) return;
+  const area = $('#tela-muro');
+  area.onpointermove = (e) => muro.apontar(e.clientX, e.clientY, e.pointerType === 'mouse');
+  area.onpointerleave = muro.soltar;
+  area.onclick = (e) => {
+    const c = area.getBoundingClientRect();
+    parar();
+    vibrar();
+    proximo({ x: (e.clientX - c.left) / c.width, y: (e.clientY - c.top) / c.height });
+  };
+  setInterval(() => {
+    if (!autoplay || document.hidden || !muro.visivel) return;
+    tique += 1;
+    if (tique % 7 === 0) painel(RAMOS[depoisDe(ramoNoMuro)].placa, { x: Math.random(), y: Math.random() });
+    else muro.mostrar(desenharRamo(ramoNoMuro, tique), { pequeno: true });
+  }, 900);
+  new IntersectionObserver(([v], o) => {
+    if (!v.isIntersecting) return;
+    o.disconnect();
+    try { muroFim = criarMuro($('#tela-fim'), { aoVirar: estalo }); } catch { muroFim = null; }
+    $('.comando-final').hidden = !muroFim;
+    mostrarFim({ x: 0.5, y: 0.5 });
+    const fim = $('#tela-fim');
+    fim.onpointermove = (e) => muroFim?.apontar(e.clientX, e.clientY, e.pointerType === 'mouse');
+    fim.onpointerleave = () => muroFim?.soltar();
+  }, { rootMargin: '60% 0px' }).observe($('#contato'));
+});
+function parar() {
+  autoplay = false;
+  $('#pausar').textContent = 'Continuar';
+}
+$('#pausar').onclick = () => {
+  if (autoplay) return parar();
+  autoplay = true;
+  $('#pausar').textContent = 'Parar';
+};
+$('#som').onclick = () => {
+  if (som.ligado) som.ligado = false;
+  else ligarSom();
+  $('#som').textContent = som.ligado ? 'Desligar som' : 'Ligar som';
+  $('#som').setAttribute('aria-pressed', som.ligado);
+};
+montarAlavanca($('#alavanca'), (ligada) => {
+  noAr = ligada;
+  vibrar(ligada ? 30 : 10);
+  $('#contato').classList.toggle('no-ar', ligada);
+  $('#aviso-fim').textContent = ligada ? `${nomeNaTela()} no ar` : '';
+  mostrarFim({ x: 1, y: 0.5 });
+});
+const etapas = [[0, 'Paredes'], [0.19, 'Telhado'], [0.35, 'Azulejo'], [0.54, 'Acabamento'], [0.725, 'Do seu jeito'], [0.925, 'Casa pronta']];
+const emPe = matchMedia('(max-width: 48rem) and (orientation: portrait)').matches;
+const placasDaEtapa = criarPlacas($('#etapa'), 12);
+let etapa = -1;
+const temFilme = montarFilme($('#trilho'), $('#filme'), {
+  total: emPe ? 40 : 71,
+  medida: emPe ? [515, 850] : [960, 540],
+  caminho: (i) => `/sites-arquivos/casa${emPe ? '-celular' : ''}/${String(i).padStart(2, '0')}.webp`,
+  aoMudar: (p) => {
+    const nova = etapas.findLastIndex(([quadro]) => p >= quadro);
+    if (nova === etapa) return;
+    etapa = nova;
+    placasDaEtapa(etapas[nova][1].toUpperCase());
+  }
+});
+document.documentElement.classList.toggle('com-filme', temFilme);
+document.documentElement.classList.toggle('filme-em-pe', temFilme && emPe);
 
-$('#girar').onclick = () => { mexeu = true; vibrar(); proximo(); };
-$$('[name=ramo]').forEach((i) => { i.onchange = () => { mexeu = true; vibrar(); trocarRamo(i.value); rolo.scrollTo({ top: 0 }); }; });
+$('#girar').onclick = () => { mexeu = true; parar(); vibrar(); proximo(); };
+$$('[name=ramo]').forEach((i) => { i.onchange = () => { mexeu = true; parar(); vibrar(); trocarRamo(i.value); rolo.scrollTo({ top: 0 }); }; });
 $$('[name=cor]').forEach((i) => { i.onchange = () => { mexeu = true; estado.cor = i.value; vibrar(); atualizar(); }; });
 campoNome.oninput = () => { mexeu = true; estado.nome = campoNome.value.slice(0, 32); atualizar(); };
 $$('[role=switch]').forEach((b) => {
@@ -252,7 +411,6 @@ $('#foto').onchange = (e) => {
   mexeu = true;
 };
 
-if (!location.search && !calmo.matches) setTimeout(() => { if (!mexeu && scrollY < innerHeight / 2) proximo(); }, 3200);
 
 const olheiro = new IntersectionObserver((vistos) => {
   vistos.filter((v) => v.isIntersecting).forEach(({ target }) => {

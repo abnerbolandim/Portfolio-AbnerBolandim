@@ -36,9 +36,15 @@
     </header>
     <main id="conteudo">
       <section class="abertura">
+        <div class="muro" id="muro"><canvas id="tela-muro" aria-hidden="true"></canvas>
+          <div class="botoeira">
+            <button id="pausar" type="button">Parar</button>
+            <button id="som" type="button" aria-pressed="false">Ligar som</button>
+          </div>
+        </div>
         <div class="painel">
           <p class="para" id="para" hidden></p>
-          <h1><span class="linha">Sites para<span class="so-leitor"> negócios</span></span> <span class="placas-grandes" id="placas" aria-hidden="true"></span> <span class="linha menor">de Santa Bárbara d'Oeste e região</span></h1>
+          <h1><span class="linha">Sites para<span class="so-leitor negocios"> negócios</span></span> <span class="placas-grandes" id="placas" aria-hidden="true"></span> <span class="linha menor">de Santa Bárbara d'Oeste e região</span></h1>
           <button class="girar so-viva" id="girar" type="button">Girar as placas</button>
         </div>
         <div class="logo-abaixo">
@@ -50,8 +56,35 @@
         </div>
       </section>
 
+      <section class="cena so-viva" id="cena">
+        <div class="cena-fixa">
+          <div class="cena-texto">
+            <h2>Cada peça no lugar</h2>
+            <ol class="pecas">
+              <li><b>Suas fotos</b><span>Do seu trabalho, tiradas com o celular mesmo.</span></li>
+              <li><b>O que você faz</b><span>Serviços ou cardápio, com preço se você quiser.</span></li>
+              <li><b>Onde e quando</b><span>Horário e caminho, sem a pessoa precisar perguntar.</span></li>
+              <li><b>WhatsApp</b><span>O cliente toca e a conversa já começa pronta.</span></li>
+            </ol>
+          </div>
+          <div class="cena-palco" aria-hidden="true">
+            <div class="conjunto">
+              <div class="p-base"></div>
+              <div class="p-topo"><span data-nome></span></div>
+              <div class="p-foto"><i></i><i></i><i></i></div>
+              <div class="p-frase"><span data-frase></span></div>
+              <div class="p-lista" id="cena-itens"></div>
+              <div class="p-mapa"><div class="mapa"></div></div>
+              <div class="p-botao">Chamar no WhatsApp</div>
+              <div class="p-vidro"><div class="reflexo"></div></div>
+              <div class="balao"><b>Nova mensagem</b><span>Oi! Vi o site de vocês.</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="montar so-viva" id="montar">
-        <h2>Monte uma ideia do seu</h2>
+        <h2>Agora monte o seu</h2>
         <div class="maquina">
           <div class="comandos">
             <fieldset>
@@ -124,15 +157,19 @@
       </section>
 
       <section class="trabalho" id="trabalho">
+        <div class="trilho" id="trilho"><div class="trilho-fixo">
         <h2>Um site que já trabalha</h2>
         <div class="vitrine">
           <a class="tela" href="https://portfolio-edson.vercel.app" target="_blank" rel="noopener" aria-label="Abrir o site de Edson Bolandim, pedreiro">
             <img src="/sites-arquivos/edson.webp" width="1440" height="810" alt="Site de Edson Bolandim no computador, com uma casa em construção em 3D">
+            <canvas id="filme" width="960" height="540" aria-hidden="true"></canvas>
           </a>
           <a class="tela celular" href="https://portfolio-edson.vercel.app" target="_blank" rel="noopener" aria-label="Abrir o site de Edson Bolandim no celular">
             <img src="/sites-arquivos/edson-celular.webp" width="640" height="1280" alt="Site de Edson Bolandim no celular">
           </a>
         </div>
+        <div class="etapa"><div class="etapa-placas" id="etapa" aria-hidden="true"></div><p>Continue rolando. É o site dele de verdade, construindo a casa.</p></div>
+        </div></div>
         <div class="dupla">
           <p class="lede">Fiz este para o meu pai, pedreiro há mais de 30 anos aqui na região.</p>
           <div>
@@ -145,10 +182,10 @@
       <section class="como" id="como">
         <h2>Como funciona</h2>
         <ol class="painel tabela">
-          <li><b>Conversa</b><span>Você me conta o que faz e o que quer mostrar. Eu digo o que cabe e quanto custa.</span></li>
-          <li><b>Material</b><span>Você manda fotos, preços e horário pelo WhatsApp. Foto de celular serve.</span></li>
-          <li><b>Primeira versão</b><span>Você abre no seu celular e aponta o que quer mudar.</span></li>
-          <li><b>No ar</b><span>Só publico depois do seu sim. O endereço fica registrado no seu nome.</span></li>
+          <li><i class="mec fala-mec" aria-hidden="true"><s></s><s></s><s></s></i><b>Conversa</b><span>Você me conta o que faz e o que quer mostrar. Eu digo o que cabe e quanto custa.</span></li>
+          <li><i class="mec fotos-mec" aria-hidden="true"><s></s><s></s><s></s></i><b>Material</b><span>Você manda fotos, preços e horário pelo WhatsApp. Foto de celular serve.</span></li>
+          <li><i class="mec tela-mec" aria-hidden="true"><s></s><s></s><s></s></i><b>Primeira versão</b><span>Você abre no seu celular e aponta o que quer mudar.</span></li>
+          <li><i class="mec chave-mec" aria-hidden="true"><s></s></i><b>No ar</b><span>Só publico depois do seu sim. O endereço fica registrado no seu nome.</span></li>
         </ol>
         <div class="dupla">
           <p class="lede">Valor, prazo e o que entra ficam por escrito antes de começar.</p>
@@ -168,6 +205,11 @@
       </section>
 
       <section class="contato" id="contato">
+        <div class="comando-final so-viva">
+          <div class="muro-fim"><canvas id="tela-fim" aria-hidden="true"></canvas></div>
+          <button class="alavanca" id="alavanca" type="button" role="switch" aria-checked="false" aria-label="Pôr o site no ar"><span class="fenda" aria-hidden="true"></span><span class="haste" aria-hidden="true"></span></button>
+          <p class="so-leitor" id="aviso-fim" role="status"></p>
+        </div>
         <div class="painel">
           <h2>Me conte sobre o seu negócio</h2>
           <p>Diga o nome da empresa, a cidade e o que você gostaria que o cliente fizesse no site. Se já conversamos pelo WhatsApp, é só responder por lá.</p>
