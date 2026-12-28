@@ -206,7 +206,7 @@ legend, .campo label { display: block; padding: 0; margin-bottom: .75rem; font: 
 .balao { top: -3.5em; left: 2em !important; right: -2em !important; display: grid; gap: .1em; padding: .9em 1.2em; background: var(--amber); color: var(--ink); box-shadow: 0 1em 2em -.5em rgb(0 0 0 / .7); opacity: 0; will-change: transform, opacity; }
 .balao span { font-weight: 600; }
 .celular-vivo { transition: transform .35s cubic-bezier(.23, 1, .32, 1); }
-.com-filme .trilho { height: 330svh; }
+.com-filme .trilho { height: 420svh; }
 .com-filme .trilho-fixo { position: sticky; top: 0; display: grid; align-content: center; min-height: 100svh; }
 .com-filme .vitrine { display: block; margin: 0 auto; width: min(100%, calc((100svh - 14rem) * 1.7778)); }
 .com-filme .vitrine .celular { display: none; }

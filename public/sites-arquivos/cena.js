@@ -3,21 +3,34 @@ const entre = (v, a, b) => Math.min(1, Math.max(0, (v - a) / (b - a)));
 const sair = (p) => 1 - (1 - p) ** 3;
 const encaixar = (p) => (p >= 1 ? 1 : 1 + 1.9 * (p - 1) ** 3 + 0.9 * (p - 1) ** 2);
 
-export function acompanharRolagem(el, fazer) {
+export function acompanharRolagem(el, fazer, firmeza = 14) {
   let alvo = 0;
   let valor = -1;
+  let embalo = 0;
+  let antes = 0;
   let quadro = 0;
   let perto = false;
   const medir = () => {
     const c = el.getBoundingClientRect();
     alvo = entre(-c.top, 0, Math.max(1, c.height - innerHeight));
   };
-  const andar = () => {
+  const andar = (agora) => {
     quadro = 0;
-    valor = valor < 0 ? alvo : valor + (alvo - valor) * 0.16;
-    if (Math.abs(alvo - valor) < 0.0006) valor = alvo;
+    const dt = Math.min(0.05, antes ? (agora - antes) / 1000 : 1 / 60);
+    antes = agora;
+    if (valor < 0) valor = alvo;
+    const distancia = valor - alvo;
+    const puxao = (embalo + firmeza * distancia) * dt;
+    const freio = Math.exp(-firmeza * dt);
+    valor = alvo + (distancia + puxao) * freio;
+    embalo = (embalo - firmeza * puxao) * freio;
+    if (Math.abs(alvo - valor) < 0.0004 && Math.abs(embalo) < 0.002) {
+      valor = alvo;
+      embalo = 0;
+    }
     fazer(valor);
     if (valor !== alvo) quadro = requestAnimationFrame(andar);
+    else antes = 0;
   };
   const chamar = () => {
     if (!perto) return;
@@ -89,7 +102,8 @@ export function montarCena(cena) {
   acompanharRolagem(cena, desenhar);
 }
 
-const FOLGA = 2;
+const FOLGA = matchMedia('(pointer: coarse)').matches ? 2 : 3;
+const VIZINHOS = Array.from({ length: FOLGA * 2 + 1 }, (_, i) => (i % 2 ? (i + 1) / 2 : -i / 2));
 
 async function abrirVideo(endereco, aoChegar) {
   if (!('VideoDecoder' in window) || !('createImageBitmap' in window)) return null;
@@ -99,7 +113,10 @@ async function abrirVideo(endereco, aoChegar) {
   const inicio = 4 + new DataView(dados).getUint32(0, true);
   const { codec, largura, altura, grupo, ajuste, tamanhos } = JSON.parse(new TextDecoder().decode(new Uint8Array(dados, 4, inicio - 4)));
   const config = { codec, codedWidth: largura, codedHeight: altura, description: Uint8Array.from(atob(ajuste), (x) => x.charCodeAt(0)) };
-  if (!(await VideoDecoder.isConfigSupported(config)).supported) return null;
+  const leve = { ...config, hardwareAcceleration: 'prefer-software' };
+  const noProcessador = matchMedia('(pointer: fine)').matches && (await VideoDecoder.isConfigSupported(leve)).supported;
+  if (noProcessador) config.hardwareAcceleration = 'prefer-software';
+  else if (!(await VideoDecoder.isConfigSupported(config)).supported) return null;
   const posicoes = [];
   tamanhos.reduce((soma, t) => { posicoes.push(soma); return soma + t; }, inicio);
   const total = tamanhos.length;
@@ -107,6 +124,7 @@ async function abrirVideo(endereco, aoChegar) {
   const grupos = Math.ceil(total / grupo);
   const prontos = new Set();
   let centro = 0;
+  let sentido = 1;
   let ocupado = false;
   let quebrou = null;
 
@@ -147,7 +165,7 @@ async function abrirVideo(endereco, aoChegar) {
     ocupado = true;
     try {
       for (;;) {
-        const falta = [0, 1, -1, 2, -2].map((d) => centro + d).find((g) => g >= 0 && g < grupos && !prontos.has(g));
+        const falta = VIZINHOS.map((d) => centro + d * sentido).find((g) => g >= 0 && g < grupos && !prontos.has(g));
         if (falta === undefined) break;
         await decodificar(falta);
         prontos.add(falta);
@@ -166,7 +184,9 @@ async function abrirVideo(endereco, aoChegar) {
     medida: [largura, altura],
     pegar: (n) => quadros[n],
     ir(n) {
-      centro = Math.floor(n / grupo);
+      const novo = Math.floor(n / grupo);
+      if (novo !== centro) sentido = novo > centro ? 1 : -1;
+      centro = novo;
       return trabalhar();
     }
   };
@@ -234,7 +254,7 @@ export function montarFilme(trilho, tela, { video, fotos, aoMudar }) {
     parte = entre(p, 0.04, 0.94);
     andar();
     aoMudar(parte);
-  });
+  }, matchMedia('(pointer: fine)').matches ? 6 : 14);
   return true;
 }
 
