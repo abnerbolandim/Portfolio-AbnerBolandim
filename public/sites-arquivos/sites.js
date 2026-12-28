@@ -384,6 +384,13 @@ const temFilme = montarFilme($('#trilho'), $('#filme'), {
 document.documentElement.classList.toggle('com-filme', temFilme);
 document.documentElement.classList.toggle('filme-em-pe', temFilme && emPe);
 
+const cobertas = new Set([$('.abertura')]);
+const guarda = new IntersectionObserver((vistas) => {
+  vistas.forEach((v) => cobertas[v.isIntersecting ? 'add' : 'delete'](v.target));
+  $('#atalho').classList.toggle('a-mao', !cobertas.size);
+}, { rootMargin: '0px 0px -25% 0px' });
+[$('.abertura'), $('#montar'), $('#contato')].forEach((s) => guarda.observe(s));
+
 $('#girar').onclick = () => { mexeu = true; parar(); vibrar(); proximo(); };
 $$('[name=ramo]').forEach((i) => { i.onchange = () => { mexeu = true; parar(); vibrar(); trocarRamo(i.value); rolo.scrollTo({ top: 0 }); }; });
 $$('[name=cor]').forEach((i) => { i.onchange = () => { mexeu = true; estado.cor = i.value; vibrar(); atualizar(); }; });

@@ -93,6 +93,7 @@
               <div class="balao"><b>Nova mensagem</b><span>Oi! Vi o site de vocês.</span></div>
             </div>
           </div>
+          <p class="role" id="role" aria-hidden="true">Role para encaixar as peças <i></i></p>
         </div>
       </section>
 
@@ -101,7 +102,7 @@
         <div class="maquina">
           <div class="comandos">
             <fieldset>
-              <legend>Seu ramo</legend>
+              <legend><i class="num">1</i>Seu ramo</legend>
               <div class="teclas">
                 <label><input type="radio" name="ramo" value="barbearia"><span>Barbearia</span></label>
                 <label><input type="radio" name="ramo" value="lanchonete"><span>Lanchonete</span></label>
@@ -113,11 +114,11 @@
               </div>
             </fieldset>
             <div class="campo">
-              <label for="nome">Nome do negócio</label>
-              <input id="nome" type="text" maxlength="32" autocomplete="organization" enterkeyhint="done">
+              <label for="nome"><i class="num">2</i>Nome do negócio</label>
+              <input id="nome" type="text" placeholder="Ex.: Oficina do Zé" maxlength="32" autocomplete="organization" enterkeyhint="done">
             </div>
             <fieldset>
-              <legend>O que entra no site</legend>
+              <legend><i class="num">3</i>O que entra no site</legend>
               <div class="alavancas">
                 <button type="button" role="switch" aria-checked="true" data-liga="foto"><span>Foto</span><i aria-hidden="true"></i></button>
                 <button type="button" role="switch" aria-checked="true" data-liga="lista"><span>Serviços ou cardápio</span><i aria-hidden="true"></i></button>
@@ -127,7 +128,7 @@
               </div>
             </fieldset>
             <fieldset>
-              <legend>Cor</legend>
+              <legend><i class="num">4</i>Cor</legend>
               <div class="cores">
                 <label class="tinta"><input type="radio" name="cor" value="tinta"><span>Preto</span></label>
                 <label class="tijolo"><input type="radio" name="cor" value="tijolo"><span>Tijolo</span></label>
@@ -158,10 +159,11 @@
             </div>
           </div>
           <div class="saida">
+            <h3 class="passo"><i class="num">5</i>Gostou? Mande para mim</h3>
             <p id="aviso-foto" role="status">É um exemplo para testar. Toque nos serviços e no botão do WhatsApp dentro do celular.</p>
             <div class="placas">
               <a class="placa ambar" id="mandar" href="mailto:contato.abnerbolandim@gmail.com">Mandar por e-mail</a>
-              <button class="placa" id="copiar" type="button">Copiar o resumo</button>
+              <button class="placa" id="copiar" type="button">Copiar para o WhatsApp</button>
               <button class="placa" id="copiar-link" type="button">Copiar o link</button>
             </div>
             <p class="so-leitor" id="aviso" role="status"></p>
@@ -231,5 +233,9 @@
         </div>
       </section>
     </main>
+    <nav class="atalho so-viva" id="atalho" aria-label="Atalhos">
+      <a class="placa ambar" href="#montar">Montar o meu</a>
+      <a class="placa" href="#contato">Falar comigo</a>
+    </nav>
   </body>
 </html>

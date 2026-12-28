@@ -69,6 +69,7 @@ export function montarCena(cena) {
   const balao = conjunto.querySelector('.balao');
   const brilho = conjunto.querySelector('.reflexo');
   const passos = [...cena.querySelectorAll('.pecas li')];
+  const role = cena.querySelector('.role');
   let ativo = -2;
   const desenhar = (p) => {
     const aperto = innerWidth < 960 ? 0.45 : 1;
@@ -81,6 +82,7 @@ export function montarCena(cena) {
       const [x, y, z] = paraDentro([de[0] * aperto, de[1] + boia, de[2]]);
       el.style.transform = `translate3d(${x * falta}em, ${y * falta}em, ${z * falta + 0.05}em) rotateZ(${-TOMBO[1] * falta}deg) rotateX(${(giro[0] - TOMBO[0] + boia * 5) * falta}deg) rotateY(${giro[1] * falta}deg) rotateZ(${giro[2] * falta}deg)`;
     });
+    role.style.opacity = 1 - entre(p, 0.03, 0.09);
     const chega = encaixar(entre(p, 0.8, 0.92));
     balao.style.opacity = entre(p, 0.8, 0.84);
     balao.style.transform = `translate3d(0, ${(chega - 1) * 5}em, ${4 * chega}em) scale(${0.7 + 0.3 * chega})`;
