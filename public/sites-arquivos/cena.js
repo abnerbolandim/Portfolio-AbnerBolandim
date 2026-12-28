@@ -104,94 +104,40 @@ export function montarCena(cena) {
   acompanharRolagem(cena, desenhar);
 }
 
-const FOLGA = matchMedia('(pointer: coarse)').matches ? 2 : 3;
-const VIZINHOS = Array.from({ length: FOLGA * 2 + 1 }, (_, i) => (i % 2 ? (i + 1) / 2 : -i / 2));
-
-async function abrirVideo(endereco, aoChegar) {
-  if (!('VideoDecoder' in window) || !('createImageBitmap' in window)) return null;
-  const resposta = await fetch(endereco);
-  if (!resposta.ok) return null;
-  const dados = await resposta.arrayBuffer();
-  const inicio = 4 + new DataView(dados).getUint32(0, true);
-  const { codec, largura, altura, grupo, ajuste, tamanhos } = JSON.parse(new TextDecoder().decode(new Uint8Array(dados, 4, inicio - 4)));
-  const config = { codec, codedWidth: largura, codedHeight: altura, description: Uint8Array.from(atob(ajuste), (x) => x.charCodeAt(0)) };
-  const leve = { ...config, hardwareAcceleration: 'prefer-software' };
-  const noProcessador = matchMedia('(pointer: fine)').matches && (await VideoDecoder.isConfigSupported(leve)).supported;
-  if (noProcessador) config.hardwareAcceleration = 'prefer-software';
-  else if (!(await VideoDecoder.isConfigSupported(config)).supported) return null;
-  const posicoes = [];
-  tamanhos.reduce((soma, t) => { posicoes.push(soma); return soma + t; }, inicio);
-  const total = tamanhos.length;
-  const quadros = new Array(total).fill(null);
-  const grupos = Math.ceil(total / grupo);
-  const prontos = new Set();
-  let centro = 0;
-  let sentido = 1;
-  let ocupado = false;
-  let quebrou = null;
-
-  async function decodificar(g) {
-    const copias = [];
-    let erro = null;
-    const leitor = new VideoDecoder({
-      output: (f) => {
-        const n = Math.round(f.timestamp / 1000);
-        copias.push(createImageBitmap(f).then((b) => { quadros[n] = b; }).finally(() => f.close()));
-      },
-      error: (e) => { erro = e; }
-    });
-    try {
-      leitor.configure(config);
-      for (let n = g * grupo; n < Math.min(total, (g + 1) * grupo); n++) {
-        leitor.decode(new EncodedVideoChunk({ type: n % grupo ? 'delta' : 'key', timestamp: n * 1000, data: new Uint8Array(dados, posicoes[n], tamanhos[n]) }));
+function abrirVideo(endereco, aoChegar, aoQuebrar) {
+  if (!('VideoDecoder' in window) || !('createImageBitmap' in window) || !('Worker' in window)) return Promise.resolve(null);
+  return new Promise((resolver) => {
+    const ajudante = new Worker('/sites-arquivos/filme.js');
+    let quadros = null;
+    const quebrar = () => {
+      ajudante.terminate();
+      quadros?.forEach((q) => q?.close());
+      if (quadros) aoQuebrar();
+      else resolver(null);
+    };
+    ajudante.onerror = quebrar;
+    ajudante.onmessage = ({ data }) => {
+      if (data.quebrou) return quebrar();
+      if (data.medida) {
+        quadros = new Array(data.total).fill(null);
+        return resolver({
+          total: data.total,
+          medida: data.medida,
+          pegar: (n) => quadros[n],
+          ir: (n) => ajudante.postMessage({ ir: n })
+        });
       }
-      await leitor.flush();
-      await Promise.all(copias);
-      if (erro) throw erro;
-    } finally {
-      if (leitor.state !== 'closed') leitor.close();
-    }
-  }
-  function soltarLonge() {
-    for (const g of prontos) {
-      if (Math.abs(g - centro) <= FOLGA) continue;
-      for (let n = g * grupo; n < Math.min(total, (g + 1) * grupo); n++) {
+      data.soltar?.forEach((n) => {
         quadros[n]?.close();
         quadros[n] = null;
-      }
-      prontos.delete(g);
-    }
-  }
-  async function trabalhar() {
-    if (ocupado || quebrou) return;
-    ocupado = true;
-    try {
-      for (;;) {
-        const falta = VIZINHOS.map((d) => centro + d * sentido).find((g) => g >= 0 && g < grupos && !prontos.has(g));
-        if (falta === undefined) break;
-        await decodificar(falta);
-        prontos.add(falta);
-        soltarLonge();
-        aoChegar();
-      }
-    } catch (e) {
-      quebrou = e;
-      throw e;
-    } finally {
-      ocupado = false;
-    }
-  }
-  return {
-    total,
-    medida: [largura, altura],
-    pegar: (n) => quadros[n],
-    ir(n) {
-      const novo = Math.floor(n / grupo);
-      if (novo !== centro) sentido = novo > centro ? 1 : -1;
-      centro = novo;
-      return trabalhar();
-    }
-  };
+      });
+      if (!data.quadro) return;
+      quadros[data.n]?.close();
+      quadros[data.n] = data.quadro;
+      aoChegar();
+    };
+    ajudante.postMessage({ endereco: new URL(endereco, location.href).href, mouse: matchMedia('(pointer: fine)').matches });
+  });
 }
 
 async function abrirFotos({ total, caminho, medida }, aoChegar) {
@@ -206,7 +152,7 @@ async function abrirFotos({ total, caminho, medida }, aoChegar) {
     }
   };
   for (let i = 0; i < 4; i++) buscar();
-  return { total, medida, pegar: (n) => quadros[n], ir: async () => {} };
+  return { total, medida, pegar: (n) => quadros[n], ir() {} };
 }
 
 export function montarFilme(trilho, tela, { video, fotos, aoMudar }) {
@@ -215,6 +161,7 @@ export function montarFilme(trilho, tela, { video, fotos, aoMudar }) {
   let fonte = null;
   let parte = 0;
   let ultimo = null;
+  let pedido = -1;
   const pintar = () => {
     if (!fonte) return;
     const n = Math.round(parte * (fonte.total - 1));
@@ -228,13 +175,20 @@ export function montarFilme(trilho, tela, { video, fotos, aoMudar }) {
   const usar = (nova) => {
     fonte = nova;
     ultimo = null;
+    pedido = -1;
     [tela.width, tela.height] = nova.medida;
   };
-  const usarFotos = async () => { usar(await abrirFotos(fotos, pintar)); };
+  const usarFotos = async () => {
+    usar(await abrirFotos(fotos, pintar));
+    andar();
+  };
   const andar = () => {
     if (!fonte) return;
     pintar();
-    fonte.ir(Math.round(parte * (fonte.total - 1))).catch(usarFotos);
+    const n = Math.round(parte * (fonte.total - 1));
+    if (n === pedido) return;
+    pedido = n;
+    fonte.ir(n);
   };
   new IntersectionObserver(async ([v], o) => {
     if (!v.isIntersecting) return;
@@ -247,9 +201,9 @@ export function montarFilme(trilho, tela, { video, fotos, aoMudar }) {
       c.drawImage(capa, 0, 0, tela.width, tela.height);
       tela.classList.add('pronta');
     }, () => {});
-    const nova = await abrirVideo(video, pintar).catch(() => null);
-    if (nova) usar(nova);
-    else await usarFotos();
+    const nova = await abrirVideo(video, pintar, usarFotos).catch(() => null);
+    if (!nova) return usarFotos();
+    usar(nova);
     andar();
   }, { rootMargin: '120% 0px' }).observe(trilho);
   acompanharRolagem(trilho, (p) => {
