@@ -368,7 +368,7 @@ tbody tr:hover .board__plus,
   font-weight: 700;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 900px) {
   thead {
     position: absolute;
     width: 1px;
@@ -418,6 +418,12 @@ tbody tr:hover .board__plus,
     grid-column: 2;
     padding-top: var(--space-1);
     padding-bottom: var(--space-3);
+  }
+}
+
+@media (max-width: 350px) {
+  .board__status {
+    --cell: 0.9rem;
   }
 }
 
