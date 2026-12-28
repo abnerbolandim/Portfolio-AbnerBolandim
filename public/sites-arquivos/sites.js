@@ -354,9 +354,12 @@ const emPe = matchMedia('(max-width: 48rem) and (orientation: portrait)').matche
 const placasDaEtapa = criarPlacas($('#etapa'), 12);
 let etapa = -1;
 const temFilme = montarFilme($('#trilho'), $('#filme'), {
-  total: emPe ? 40 : 71,
-  medida: emPe ? [515, 850] : [960, 540],
-  caminho: (i) => `/sites-arquivos/casa${emPe ? '-celular' : ''}/${String(i).padStart(2, '0')}.webp`,
+  video: `/sites-arquivos/casa-${emPe ? 'celular' : 'computador'}.bin`,
+  fotos: {
+    total: emPe ? 40 : 71,
+    medida: emPe ? [515, 850] : [960, 540],
+    caminho: (i) => `/sites-arquivos/casa${emPe ? '-celular' : ''}/${String(i).padStart(2, '0')}.webp`
+  },
   aoMudar: (p) => {
     const nova = etapas.findLastIndex(([quadro]) => p >= quadro);
     if (nova === etapa) return;
