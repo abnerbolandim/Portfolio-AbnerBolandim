@@ -134,11 +134,18 @@ const count = computed(() => {
 <style scoped>
 .lookup__kiosk {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   margin-bottom: var(--space-4);
   padding: var(--space-4) var(--space-5);
   background: var(--board);
   border: 6px solid var(--steel);
+}
+
+@media (max-width: 340px) {
+  .lookup__kiosk {
+    padding-inline: var(--space-4);
+  }
 }
 
 .lookup__label {
@@ -178,6 +185,12 @@ const count = computed(() => {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+@media (max-width: 400px) {
+  .lookup__input {
+    flex-basis: 10rem;
+  }
 }
 
 .lookup__input::placeholder {
