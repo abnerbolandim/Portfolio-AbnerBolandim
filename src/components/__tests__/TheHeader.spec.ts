@@ -30,6 +30,11 @@ describe('TheHeader', () => {
     expect(current(await mountAt('/sobre#contato'))).toEqual(['Trajetória'])
   })
 
+  it('leva para a página de sites para negócios', async () => {
+    const link = (await mountAt('/')).findAll('nav a').find((a) => a.text() === 'Sites')
+    expect(link?.attributes('href')).toBe('/sites')
+  })
+
   it('marca só Partidas na página inicial', async () => {
     expect(current(await mountAt('/'))).toEqual(['Partidas'])
   })

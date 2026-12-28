@@ -17,6 +17,7 @@ import AnnounceButton from '@/components/board/AnnounceButton.vue'
 import AfterPaint from '@/components/layout/AfterPaint.vue'
 import RunwayActivity from '@/components/board/RunwayActivity.vue'
 import RecruiterCheckin from '@/components/board/RecruiterCheckin.vue'
+import SitesGate from '@/components/board/SitesGate.vue'
 import HeroTakeoff from '@/components/board/HeroTakeoff.vue'
 import { arrivalRows, careerRows } from '@/utils/board'
 import { brasiliaHour, nextRow, offDuty } from '@/utils/shift'
@@ -214,6 +215,13 @@ function nextFrame() {
 
     <HeroTakeoff @roll="rollFlaps" />
   </section>
+
+  <AfterPaint>
+    <section id="sites" class="block" aria-labelledby="sites-title">
+      <h2 id="sites-title" class="block__title">{{ t('sites.title') }}</h2>
+      <SitesGate />
+    </section>
+  </AfterPaint>
 
   <AfterPaint>
     <section id="check-in" class="block" aria-labelledby="checkin-title">

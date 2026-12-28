@@ -13,6 +13,7 @@ const links = [
   { to: '/', label: 'nav.departures', match: '/' },
   { to: '/projetos', label: 'nav.projects', match: '/projetos' },
   { to: '/sobre', label: 'nav.journey', match: '/sobre' },
+  { to: '/sites', label: 'nav.sites', match: '', page: true },
   { to: '/sobre#contato', label: 'nav.contact', match: '' },
 ] as const
 
@@ -28,7 +29,8 @@ const isCurrent = (match?: string) =>
       </div>
       <nav class="header__nav" :aria-label="t('nav.main')">
         <template v-for="link in links" :key="link.to">
-          <RouterLink v-slot="{ href, navigate }" :to="link.to" custom>
+          <a v-if="'page' in link" :href="link.to" class="header__link">{{ t(link.label) }}</a>
+          <RouterLink v-else v-slot="{ href, navigate }" :to="link.to" custom>
             <a
               :href="href"
               :aria-current="isCurrent(link.match) ? 'page' : undefined"
